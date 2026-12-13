@@ -1,0 +1,256 @@
+-- Obsidian-Features für das PDF auflösen:
+--   ![[Notiz]], ![[Notiz#Abschnitt]], ![[Notiz#^block]]  → Inhalt wird eingebettet (rekursiv)
+--   ![[bild.png]], ![[bild.png|300]], ![[bild.png|wide]]  → Grafik aus dem Vault
+--   [[Notiz]], [[Notiz#Abschnitt|Text]]                  → Querverweis mit Seitenzahl, wenn im Buch, sonst Text
+--   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
+-- Dateien werden wie in Obsidian über den Dateinamen gefunden, egal in welchem Ordner.
+
+local path, system, utils = pandoc.path, pandoc.system, pandoc.utils
+local reader = dofile(path.join { path.directory(PANDOC_SCRIPT_FILE), "..", "reader", "obsidian-reader.lua" })
+
+local IMAGE_EXT = { png = true, jpg = true, jpeg = true, pdf = true }
+local index      -- kleingeschriebener Dateiname -> Liste von Pfaden
+local ids = {}   -- im Buch vorhandene Sprungziele
+local stack = {} -- aktuelle Einbettungskette, gegen Zyklen
+
+local function warn(msg) io.stderr:write("[obsidian] " .. msg .. "\n") end
+
+local function slug(s)
+  s = pandoc.text.lower(s)
+  for from, to in pairs { ["ä"] = "ae", ["ö"] = "oe", ["ü"] = "ue", ["ß"] = "ss" } do s = s:gsub(from, to) end
+  return (s:gsub("[^%w]+", "-"):gsub("^%-+", ""):gsub("%-+$", ""))
+end
+
+local function is_dir(p) return (pcall(system.list_directory, p)) end
+
+local function abs(p)
+  return path.is_absolute(p) and p or path.normalize(path.join { system.get_working_directory(), p })
+end
+
+-- Vault-Wurzel: erster Ordner oberhalb der Buch-Notiz, der .obsidian enthält.
+local function find_vault_root()
+  local input = PANDOC_STATE.input_files[1]
+  local dir = path.directory(abs(input or "."))
+  local d = dir
+  while true do
+    if is_dir(path.join { d, ".obsidian" }) then return d end
+    local parent = path.directory(d)
+    if parent == d then return dir end
+    d = parent
+  end
+end
+
+local function scan(dir, acc)
+  for _, name in ipairs(system.list_directory(dir)) do
+    if not name:match("^[%._]") then -- versteckte Ordner, _build, _generate.py usw. überspringen
+      local p = path.join { dir, name }
+      if is_dir(p) then
+        scan(p, acc)
+      else
+        local key = pandoc.text.lower(name)
+        acc[key] = acc[key] or {}
+        table.insert(acc[key], p)
+      end
+    end
+  end
+  return acc
+end
+
+-- Datei per Name finden (wie Obsidian). Ohne Endung wird .md angenommen.
+local function resolve(name)
+  local base = path.filename(name)
+  if not base:match("%.%w+$") then base = base .. ".md" end
+  local hits = index[pandoc.text.lower(base)]
+  if not hits then return nil end
+  if #hits > 1 then
+    error("[obsidian] Name nicht eindeutig: '" .. base .. "' gibt es mehrfach:\n  " .. table.concat(hits, "\n  "))
+  end
+  return hits[1]
+end
+
+local function ext_of(name) return (name:match("%.(%w+)$") or ""):lower() end
+
+local function has_content(inlines)
+  for _, il in ipairs(inlines) do
+    if il.t ~= "Space" and il.t ~= "SoftBreak" and il.t ~= "LineBreak" then return true end
+  end
+  return false
+end
+
+local process -- vorwärts deklariert (Rekursion)
+
+-- Blöcke unter einer Überschrift bis zur nächsten gleich- oder höherrangigen.
+local function section(blocks, heading)
+  local out, level = pandoc.Blocks {}, nil
+  for _, b in ipairs(blocks) do
+    if level then
+      if b.t == "Header" and b.level <= level then break end
+      out:insert(b)
+    elseif b.t == "Header" and pandoc.text.lower(utils.stringify(b)) == pandoc.text.lower(heading) then
+      level = b.level
+      out:insert(b)
+    end
+  end
+  return level and out or nil
+end
+
+-- Absatz, der mit " ^id" endet.
+local function block_ref(blocks, id)
+  local found
+  blocks:walk {
+    Para = function(p)
+      local last = p.content[#p.content]
+      if not found and last and last.t == "Str" and last.text == "^" .. id then found = p end
+    end,
+  }
+  return found and pandoc.Blocks { found } or nil
+end
+
+local function missing(target)
+  warn("Embed nicht gefunden: " .. target)
+  return pandoc.Blocks { pandoc.Para { pandoc.Strong { pandoc.Str("[Fehlt: " .. target .. "]") } } }
+end
+
+local function embed_note(target)
+  local note, frag = target:match("^([^#]*)#?(.*)$")
+  local file = resolve(note)
+  if not file then return missing(target) end
+  for _, f in ipairs(stack) do
+    if f == file then error("[obsidian] Zyklische Einbettung: " .. table.concat(stack, " -> ") .. " -> " .. file) end
+  end
+
+  local fh = assert(io.open(file, "r"))
+  local doc = reader.read(fh:read("a"))
+  fh:close()
+
+  local nslug = slug(path.filename(file):gsub("%.md$", ""))
+  local blocks = doc.blocks:walk {
+    Header = function(h)
+      h.identifier = "n-" .. nslug .. "--" .. slug(utils.stringify(h))
+      return h
+    end,
+  }
+
+  if frag:match("^%^") then
+    blocks = block_ref(blocks, frag:sub(2))
+  elseif frag ~= "" then
+    blocks = section(blocks, frag)
+  end
+  if not blocks then return missing(target) end
+
+  -- Sprungziele nur für tatsächlich eingebettete Überschriften, und nur beim ersten Mal
+  blocks = blocks:walk {
+    Header = function(h)
+      if ids[h.identifier] then h.identifier = "" else ids[h.identifier] = true end
+      return h
+    end,
+  }
+
+  table.insert(stack, file)
+  blocks = process(blocks)
+  table.remove(stack)
+
+  local nid = "n-" .. nslug
+  if frag == "" and not ids[nid] then
+    ids[nid] = true
+    return pandoc.Blocks { pandoc.Div(blocks, pandoc.Attr(nid)) }
+  end
+  return blocks
+end
+
+-- Bild-Wikilink in eine normale Grafik umwandeln. Gibt bei |wide einen Block zurück.
+local function image(img)
+  local file = resolve(img.src)
+  if not file then
+    warn("Bild nicht gefunden: " .. img.src)
+    return pandoc.Strong { pandoc.Str("[Fehlt: " .. img.src .. "]") }
+  end
+  local opt = utils.stringify(img.caption)
+  img.src, img.caption, img.classes = file, {}, {}
+  if opt == "wide" then
+    return nil, pandoc.RawBlock("latex",
+      "\\begin{figure*}[tbp]\\centering\\includegraphics[width=\\textwidth,height=0.45\\textheight,keepaspectratio]{"
+      .. file .. "}\\end{figure*}")
+  end
+  local w = opt:match("^(%d+)")
+  if w then img.attributes.width = w .. "px" end
+  return img
+end
+
+local function is_note_embed(il)
+  return il.t == "Image" and il.classes:includes("wikilink") and not IMAGE_EXT[ext_of(il.src)]
+end
+
+-- Absatz mit Embeds in mehrere Blöcke aufteilen; Bild-Wikilinks auflösen.
+local function expand(par)
+  local out, cur, changed = pandoc.Blocks {}, pandoc.Inlines {}, false
+  local function flush()
+    if has_content(cur) then out:insert(pandoc.Para(cur)) end
+    cur = pandoc.Inlines {}
+  end
+  for _, il in ipairs(par.content) do
+    if is_note_embed(il) then
+      changed = true
+      flush()
+      out:extend(embed_note(il.src))
+    elseif il.t == "Image" and il.classes:includes("wikilink") then
+      changed = true
+      local inline, block = image(il)
+      if block then flush(); out:insert(block) else cur:insert(inline) end
+    else
+      cur:insert(il)
+    end
+  end
+  if not changed then return nil end
+  flush()
+  return out
+end
+
+process = function(blocks)
+  return blocks:walk { Para = expand, Plain = expand }
+end
+
+-- Zweiter Durchgang: Links, Tags, Block-IDs, Markierungen.
+local function link(l)
+  if not l.classes:includes("wikilink") then return nil end
+  local note, frag = l.target:match("^([^#]*)#?(.*)$")
+  local file = resolve(note)
+  local nslug = file and slug(path.filename(file):gsub("%.md$", "")) or slug(note)
+  local id = "n-" .. nslug
+  if frag ~= "" and not frag:match("^%^") then id = id .. "--" .. slug(frag) end
+  -- Ohne Alias zeigt Obsidian "Notiz > Abschnitt"; wir nehmen den Abschnitt bzw. den Notiznamen
+  local text = l.content
+  if utils.stringify(text) == l.target then
+    text = pandoc.Inlines { pandoc.Str(frag ~= "" and frag:gsub("^%^", "") or path.filename(note)) }
+  end
+  if not ids[id] then return text end -- nicht im Buch: nur Text
+  return pandoc.Inlines {
+    pandoc.Link(text, "#" .. id),
+    pandoc.RawInline("latex", "~(S.~\\pageref{" .. id .. "})"),
+  }
+end
+
+local function strip_markers(el)
+  local c = el.content
+  local last = c[#c]
+  if last and last.t == "Str" and last.text:match("^%^[%w%-]+$") then
+    c:remove(#c)
+    if c[#c] and c[#c].t == "Space" then c:remove(#c) end
+    return el
+  end
+end
+
+function Pandoc(doc)
+  index = scan(find_vault_root(), {})
+  local book = PANDOC_STATE.input_files[1]
+  if book then table.insert(stack, abs(book)) end
+  doc.blocks = process(doc.blocks)
+  doc.blocks = doc.blocks:walk {
+    Link = link,
+    Str = function(s) if s.text:match("^#[%a_][%w_/%-]*$") then return {} end end,
+    Span = function(s) if s.classes:includes("mark") then return pandoc.Strong(s.content) end end,
+    Para = strip_markers,
+    Plain = strip_markers,
+  }
+  return doc
+end

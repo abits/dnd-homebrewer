@@ -1,0 +1,24 @@
+name: D&D Homebrewer
+description: Baut Obsidian-Buch-Notizen mit Pandoc und dem rpgtex-Template (D&D 5e) zu PDFs.
+author: abits
+branding:
+  icon: book-open
+  color: red
+
+inputs:
+  books:
+    description: Buch-Notiz(en) relativ zum Repo, Leerzeichen-getrennt, Globs erlaubt (z. B. "books/*.md")
+    required: false
+    default: books/*.md
+  output:
+    description: Ausgabeordner für .tex und .pdf
+    required: false
+    default: _build
+
+runs:
+  using: docker
+  image: docker://ghcr.io/abits/dnd-homebrewer:v1
+  env:
+    DND_OUT: ${{ inputs.output }}
+  args:
+    - ${{ inputs.books }}

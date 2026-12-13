@@ -7,12 +7,24 @@
 
 % Von Pandocs LaTeX-Writer erwartete Makros
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\providecommand{\pandocbounded}[1]{#1}
-% shortcut: longtable geht nicht im twocolumn-Modus; bis Phase 2 (DndTable-Filter) als nicht umbrechende Tabelle setzen
 \makeatletter
+% Grafiken auf Spaltenbreite bzw. Seitenhöhe begrenzen (aus Pandocs Standard-Template)
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi}
+% shortcut: longtable geht nicht im twocolumn-Modus; bis Phase 2 (DndTable-Filter) als nicht umbrechende Tabelle setzen
 \renewenvironment{longtable}[1][]{\par\noindent\begin{tabular}}{\end{tabular}\par}
 \def\endhead{}\def\endfirsthead{}\def\endfoot{}\def\endlastfoot{}
 \makeatother
+% shortcut: Homebrewery-Umbrüche als Platzhalter, bis dnd-layout.lua sie in Phase 2 übernimmt
+\providecommand{\page}{\clearpage}
+\providecommand{\column}{\newpage}
 
 $if(title)$\title{$title$}$endif$
 $if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
