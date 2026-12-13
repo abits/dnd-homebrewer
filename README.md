@@ -39,7 +39,7 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Stand
 
-**Phase 1** (Fundament): Embeds, Links, Bilder und Karten, Kommentare, Docker, GitHub Action. Boxen, Tabellen und Stat Blocks erscheinen noch schlicht, sie kommen in Phase 2 und 3. Was genau geht, steht in den [Layout-Features](docs/layout-features.md).
+**Phase 2** (Boxen und Seitenlayout): Embeds, Links, Bilder und Karten, Docker, GitHub Action, dazu Vorlesetext, Kommentar- und Sidebar-Boxen, Tabellen, Teile, Inhaltsverzeichnis, Initialen, Areas, Abstände und Ausrichtung. Monster, Zauber und Gegenstände erscheinen noch ohne eigenes Layout, sie kommen in Phase 3. Was genau geht, steht in den [Layout-Features](docs/layout-features.md).
 
 ## Aufbau
 
@@ -48,7 +48,7 @@ Als GitHub Action in deinem Vault-Repo:
 | `_toolchain/bin/dnd-build` | Build-Skript: Buch-Notiz → `.tex` → `.pdf` |
 | `_toolchain/reader/obsidian-reader.lua` | Pandoc-Reader: bereitet Callouts und Kommentare zeilenweise auf |
 | `_toolchain/filters/obsidian.lua` | Embeds, Wikilinks, Bilder, Tags |
-| `_toolchain/filters/dnd-layout.lua` | Layout für rpgtex (wächst in Phase 2) |
+| `_toolchain/filters/dnd-layout.lua` | Layout für rpgtex: Boxen, Tabellen, Areas, Homebrewery-Zeilen |
 | `_toolchain/template/dnd.latex` | Pandoc-Template, lädt die Klasse `dndbook` |
 | `_toolchain/tex/dnd-fixes.sty` | Workaround für rpgtex-Bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) mit TeX Live 2026 |
 | `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |

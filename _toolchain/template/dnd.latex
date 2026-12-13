@@ -27,9 +27,16 @@
 $if(title)$\title{$title$}$endif$
 $if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
 
+% Bereichsnummern (Areas) beginnen in jedem Kapitel bei 1
+\AddToHook{cmd/chapter/before}{\DndResetAreas}
+$if(theme-color)$\DndSetThemeColor[$theme-color$]$endif$
+
 \begin{document}
 $if(title)$
 \maketitle
+$endif$
+$if(toc)$
+\tableofcontents
 $endif$
 $body$
 \end{document}

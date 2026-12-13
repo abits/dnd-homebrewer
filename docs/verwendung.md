@@ -29,7 +29,7 @@ lang: de
 bg: full
 ---
 
-# Teil I: Das Dorf {.part}
+# Das Dorf {.part}
 
 ![[01 Einleitung]]
 
@@ -44,9 +44,9 @@ bg: full
 | `author` | Text oder Liste | Autor(en) auf der Titelseite | ✓ |
 | `lang` | `de`, `en`, `fr`, `es`, `it`, `pt`, `ru`, `ja` | Silbentrennung und Begriffe im Stat Block („Rüstungsklasse“) | ✓ |
 | `bg` | `full`, `print`, `none` | Pergament-Hintergrund und Fußzeilen-Grafik; `print` ist die druckerfreundliche Variante | ✓ |
-| `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil | Phase 2 |
-| `dropcap` | `true`, `false` | Initiale am ersten Absatz jedes Kapitels | Phase 2 |
-| `theme-color` | rpgtex-Farbname, z. B. `PhbLightGreen` | Grundfarbe aller Boxen und Tabellen | Phase 2 |
+| `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil | ✓ |
+| `dropcap` | `true`, `false` | Initiale am ersten Absatz jedes Kapitels | ✓ |
+| `theme-color` | rpgtex-Farbname, z. B. `PhbLightGreen` | Grundfarbe aller Boxen und Tabellen | ✓ |
 | `cover`, `subtitle` | Bilddatei, Text | Titelseite mit Coverbild | Phase 4 |
 | beliebige weitere | Text | Variablen für `$[name]` im Text | Phase 4 |
 

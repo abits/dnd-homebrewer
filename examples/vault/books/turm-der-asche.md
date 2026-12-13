@@ -14,13 +14,13 @@ schurke: Vaelra die Glutzunge
 
 %% Buch-Notiz: Frontmatter steuert das Template, die Embeds bestimmen Reihenfolge und Inhalt. %%
 
-# Teil I: Das Dorf {.part}
+# Das Dorf {.part}
 
 ![[01 Einleitung]]
 
 ![[02 Aschenfurt]]
 
-# Teil II: Der Turm {.part}
+# Der Turm {.part}
 
 ![[03 Der Turm]]
 

@@ -29,20 +29,20 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Spaltenumbruch | `\column` | neue Spalte | ✓ |
 | Erster Absatz ohne Einzug | automatisch nach jeder Überschrift, auch wenn erst ein Bild kommt | `\noindent` | ✓ |
 | Tabelle mit Titel | Pipe-Tabelle + `Table: Titel` | `DndTable[header=…]` | ✓ auf Spaltenbreite, lange Spalten brechen um |
-| Teil | `# Teil I {.part}` | `\part` | ◐ wird Kapitel · ○ Phase 2 |
-| Inhaltsverzeichnis | `toc: true` | `\tableofcontents` | ○ Phase 2 |
-| Initiale | `dropcap: true` | `\DndDropCapLine` | ○ Phase 2 |
-| Kommentarbox | `> [!note] Titel` | `DndComment` | ◐ Zitatblock · ○ Phase 2 |
-| Vorlesetext | `> [!descriptive]` | `DndReadAloud` | ◐ · ○ Phase 2 |
-| Sidebar | `> [!sidebar\|float] Titel` | `DndSidebar` | ◐ · ○ Phase 2 |
-| Zitat mit Quelle | `> [!quote]` | kursiver Block | ◐ · ○ Phase 2 |
-| Volle Breite | `\|wide` an jedem Block | `float*` | ○ Phase 2 |
-| Boxfarbe | `\|PhbMauve`, `theme-color:` | `\DndSetThemeColor` | ○ Phase 2 |
-| Tabelle mit Farbe, volle Breite | `> [!table\|frame wide PhbLightCyan]` | `DndTable[color=…]`, `strip` | ✓ Farbe, `wide` · ○ `frame` (Rahmen) Phase 2 |
-| Areas | `### Torhaus {.area}`, `{.subarea}` | `\DndArea`, `\DndSubArea` | ◐ normale Überschrift · ○ Phase 2 |
-| Abstand | `:` / `::` auf eigener Zeile | `\vspace` | ◐ erscheint als Text · ○ Phase 2 |
-| Ausrichtung | `:-: Text`, `-: Text` | `center`, `flushright` | ◐ · ○ Phase 2 |
-| Definitionen | `Begriff :: Text` | fett + Text | ◐ · ○ Phase 2 |
+| Teil | `# Das Dorf {.part}` | `\part` | ✓ eigene Seite „Teil 1 – Das Dorf“; Nummer nicht in den Titel schreiben |
+| Inhaltsverzeichnis | `toc: true` | `\tableofcontents` | ✓ |
+| Initiale | `dropcap: true` | `\DndDropCapLine` | ✓ erster Absatz jedes Kapitels |
+| Kommentarbox | `> [!note] Titel` | `DndComment` | ✓ auch andere Obsidian-Typen (`tip`, `warning` …) |
+| Vorlesetext | `> [!descriptive]` | `DndReadAloud` | ✓ |
+| Sidebar | `> [!sidebar\|float] Titel` | `DndSidebar` | ✓ `float` = unten auf der Seite |
+| Zitat mit Quelle | `> [!quote]` | kursiver Block | ✓ Zeile mit `—` wird rechtsbündige Quelle |
+| Volle Breite | `\|wide` an jedem Block | `strip` (an Ort und Stelle) | ✓ |
+| Boxfarbe | `\|PhbMauve`, `theme-color:` | `color=…`, `\DndSetThemeColor` | ✓ |
+| Tabelle mit Rahmen, Farbe, volle Breite | `> [!table\|frame wide PhbLightCyan]` | `DndTable[color=…]`, `strip` | ✓ |
+| Areas | `### Torhaus {.area}`, `{.subarea}` | `\DndArea`, `\DndSubArea` | ✓ Nummern 1, 2, 2a …, je Kapitel neu |
+| Abstand | `:` / `::` auf eigener Zeile | `\vspace` | ✓ |
+| Ausrichtung | `:-: Text`, `-: Text` | `center`, `flushright` | ✓ |
+| Definitionen | `Begriff :: Text` | fett + Text | ✓ |
 | Monster | `> [!monster\|frame wide]` | `DndMonster` | ◐ · ○ Phase 3 |
 | Würfel | `` `dice:3d8+3` `` | `\DndDice` → „16 (3d8 + 3)“ | ◐ Code-Schrift · ○ Phase 3 |
 | Zauber | `> [!spell]` | `\DndSpellHeader` | ◐ · ○ Phase 3 |
@@ -59,8 +59,8 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 ```markdown
 # Der Turm der Asche          ← Kapitel („Kapitel 3: Der Turm der Asche“)
 ## Allgemeine Merkmale        ← Abschnitt
-### Wachstube {.area}         ← nummerierter Bereich auf der Karte (Phase 2)
-#### Geheimfach {.subarea}    ← Unterbereich (Phase 2)
+### Wachstube {.area}         ← nummerierter Bereich auf der Karte („1. Wachstube“)
+#### Geheimfach {.subarea}    ← Unterbereich („1a. Geheimfach“)
 ```
 
 Fußnoten schreibst du wie gewohnt mit `[^1]` und `[^1]: Text`.
@@ -98,6 +98,8 @@ Erlaubte Formate: PNG, JPG, PDF. SVG und WebP kann pdfLaTeX nicht einbinden, exp
 > [!descriptive|wide]
 > Vorlesetext über beide Spalten.
 ```
+
+Ohne Titel hinter dem Marker wird eine Überschrift in der ersten Zeile des Callouts zum Titel (wie in Homebrewery `#### Titel`). Optionen lassen sich kombinieren: `> [!note|wide PhbMauve]`.
 
 Homebrewery-Entsprechungen: `{{note}}` → `[!note]`, `{{descriptive}}` → `[!descriptive]`, `{{quote}}` → `[!quote]`, `{{wide}}` → Option `wide`.
 
