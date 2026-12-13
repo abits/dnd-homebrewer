@@ -1,0 +1,11 @@
+\ProvidesPackage{dnd-fixes}[2026/12/13 Workarounds for rpgtex on current LaTeX]
+% rpgtex compares an omitted optional argument with the string "-NoValue-". Newer LaTeX kernels
+% (TeX Live 2026) changed that marker, so tcolorbox receives "\NoValue" as a key and aborts.
+% Upstream: rpgtex/DND-5e-LaTeX-Template#391 (fix in PR #392). Remove this file once that is merged.
+% Workaround: give the optional argument an empty default, so the marker never appears.
+\NewEnvironmentCopy{DndCommentOrig}{DndComment}
+\RenewDocumentEnvironment{DndComment}{O{} m}{\begin{DndCommentOrig}[#1]{#2}}{\end{DndCommentOrig}}
+\NewEnvironmentCopy{DndReadAloudOrig}{DndReadAloud}
+\RenewDocumentEnvironment{DndReadAloud}{O{}}{\begin{DndReadAloudOrig}[#1]}{\end{DndReadAloudOrig}}
+\NewEnvironmentCopy{DndSidebarOrig}{DndSidebar}
+\RenewDocumentEnvironment{DndSidebar}{O{} m}{\begin{DndSidebarOrig}[#1]{#2}}{\end{DndSidebarOrig}}

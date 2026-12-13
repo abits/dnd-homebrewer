@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Docker-Image bauen
+        run: docker build -t dnd-homebrewer:ci .
+
+      - name: Beispiel-Buch und rpgtex-Beispiel bauen
+        run: |
+          for target in "pdf hallo-welt" "example"; do
+            docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp dnd-homebrewer:ci $target
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfs
+          path: _build/*.pdf
