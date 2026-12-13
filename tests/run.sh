@@ -3,6 +3,7 @@
 #   tests/run.sh           prüfen
 #   tests/run.sh --update  erwartete Ausgabe neu schreiben (danach Diff ansehen!)
 set -euo pipefail
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
 cd "$(dirname "$0")/.."
 tc=_toolchain
 mkdir -p tests/expected

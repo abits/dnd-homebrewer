@@ -3,6 +3,8 @@
 #   dnd-build <buch.md|glob>...      Ausgabe nach $DND_OUT (Standard: _build)
 # Die Vault-Wurzel ist der erste Ordner über der Buch-Notiz, der .obsidian enthält.
 set -euo pipefail
+# Pandoc liest Dateinamen nur mit UTF-8-Locale richtig (sonst werden Embeds wie ![[Gerüchte]] nicht gefunden)
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
 shopt -s nullglob
 
 tc="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # _toolchain

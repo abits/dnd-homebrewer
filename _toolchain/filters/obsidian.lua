@@ -13,7 +13,11 @@ local index      -- kleingeschriebener Dateiname -> Liste von Pfaden
 local ids = {}   -- im Buch vorhandene Sprungziele
 local stack = {} -- aktuelle Einbettungskette, gegen Zyklen
 
-local function warn(msg) io.stderr:write("[obsidian] " .. msg .. "\n") end
+-- Mit DND_STRICT=1 (z. B. in CI) bricht ein fehlendes Embed oder Bild den Build ab.
+local function warn(msg)
+  if os.getenv("DND_STRICT") == "1" then error("[obsidian] " .. msg) end
+  io.stderr:write("[obsidian] " .. msg .. "\n")
+end
 
 local function slug(s)
   s = pandoc.text.lower(s)

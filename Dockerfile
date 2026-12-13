@@ -17,7 +17,8 @@ RUN apt-get update \
 COPY _toolchain /opt/dnd-homebrewer/_toolchain
 RUN test -f /opt/dnd-homebrewer/_toolchain/vendor/dnd/dndbook.cls \
  || (echo "rpgtex fehlt: git submodule update --init" >&2; exit 1)
-ENV PATH="/opt/dnd-homebrewer/_toolchain/bin:${PATH}"
+ENV PATH="/opt/dnd-homebrewer/_toolchain/bin:${PATH}" \
+    LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 WORKDIR /data
 ENTRYPOINT ["dnd-build"]
