@@ -123,7 +123,14 @@ end
 
 local ALIGN = { center = "center", right = "flushright" }
 
-local function para(p)
+local para
+para = function(p)
+  -- ein vorangestelltes \noindent (noindent_after_headings) überspringen
+  local lead = p.content[1]
+  if lead and lead.t == "RawInline" and lead.text:match("^\\noindent") and p.content[2] then
+    local rest = pandoc.Para { table.unpack(p.content, 2) }
+    return para(rest) or nil
+  end
   local first = p.content[1]
   if not (first and first.t == "Span") then return nil end
   if first.classes:includes("dt") then
@@ -180,8 +187,33 @@ local function add_dropcaps(blocks)
   return blocks
 end
 
+-- Erster Textabsatz nach einer Überschrift ohne Einzug. LaTeX macht das selbst,
+-- verliert es aber, wenn erst ein Bild oder Float kommt; Embeds (Divs) werden durchlaufen.
+local function noindent_after_headings(doc)
+  local pending = false
+  local function walk(blocks)
+    for _, b in ipairs(blocks) do
+      if b.t == "Header" then
+        pending = true
+      elseif b.t == "Div" then
+        walk(b.content)
+      elseif b.t == "Para" or b.t == "Plain" then
+        -- reine Bild-Absätze zählen nicht als erster Absatz
+        if pending and pandoc.utils.stringify(b) ~= "" then
+          b.content:insert(1, pandoc.RawInline("latex", "\\noindent "))
+          pending = false
+        end
+      elseif b.t ~= "RawBlock" then
+        pending = false
+      end
+    end
+  end
+  walk(doc.blocks)
+  return doc
+end
+
 -- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen,
--- dann Initialen (vor dem Umbau der Überschriften), zuletzt Überschriften und Absätze
+-- dann Initialen und \noindent (vor dem Umbau der Überschriften), zuletzt Überschriften und Absätze
 return {
   { BlockQuote = table_callout },
   { Table = dndtable },
@@ -192,5 +224,6 @@ return {
       return doc
     end,
   },
+  { Pandoc = noindent_after_headings },
   { Header = header, Para = para },
 }

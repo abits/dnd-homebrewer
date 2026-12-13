@@ -27,6 +27,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
 | Seitenumbruch | `\page` | neue Seite, Floats wandern mit | ✓ |
 | Spaltenumbruch | `\column` | neue Spalte | ✓ |
+| Erster Absatz ohne Einzug | automatisch nach jeder Überschrift, auch wenn erst ein Bild kommt | `\noindent` | ✓ |
 | Tabelle mit Titel | Pipe-Tabelle + `Table: Titel` | `DndTable[header=…]` | ✓ |
 | Tabelle mit Rahmen, Farbe, volle Breite | `> [!table\|frame wide PhbLightCyan]` | `DndFrame`, `DndTable[color=…]`, `DndWide` | ✓ |
 | Teil | `# Teil I: Name {.part}` | `\part` („Teil 1: Name“) | ✓ |
