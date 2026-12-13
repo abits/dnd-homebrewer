@@ -34,4 +34,4 @@ docker-build:
 
 # Beliebiges just-Ziel im Container ausführen, z. B. just docker pdf hallo-welt
 docker *args:
-    docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" {{image}} {{args}}
+    docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp {{image}} {{args}}
