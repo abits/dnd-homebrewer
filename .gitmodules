@@ -1,0 +1,3 @@
+[submodule "_toolchain/vendor/dnd"]
+	path = _toolchain/vendor/dnd
+	url = https://github.com/rpgtex/DND-5e-LaTeX-Template
