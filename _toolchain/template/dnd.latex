@@ -1,0 +1,24 @@
+% Pandoc-Template für rpgtex (dndbook). Variablen kommen aus dem Frontmatter der Buch-Notiz.
+\documentclass[10pt,twoside,twocolumn,openany,nodeprecatedcode$if(bg)$,bg=$bg$$endif$]{dndbook}
+\usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
+\usepackage{graphicx,longtable,booktabs,array,calc}
+\usepackage[hidelinks]{hyperref}
+
+% Von Pandocs LaTeX-Writer erwartete Makros
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+% shortcut: longtable geht nicht im twocolumn-Modus; bis Phase 2 (DndTable-Filter) als nicht umbrechende Tabelle setzen
+\makeatletter
+\renewenvironment{longtable}[1][]{\par\noindent\begin{tabular}}{\end{tabular}\par}
+\def\endhead{}\def\endfirsthead{}\def\endfoot{}\def\endlastfoot{}
+\makeatother
+
+$if(title)$\title{$title$}$endif$
+$if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
+
+\begin{document}
+$if(title)$
+\maketitle
+$endif$
+$body$
+\end{document}
