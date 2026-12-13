@@ -27,7 +27,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
 | Seitenumbruch | `\page` | `\clearpage` | ✓ |
 | Spaltenumbruch | `\column` | neue Spalte | ✓ |
-| Tabelle mit Titel | Pipe-Tabelle + `Table: Titel` | `DndTable[header=…]` | ◐ Titel fett darüber, Tabelle bricht nicht um · ○ Phase 2 |
+| Tabelle mit Titel | Pipe-Tabelle + `Table: Titel` | `DndTable[header=…]` | ✓ auf Spaltenbreite, lange Spalten brechen um |
 | Teil | `# Teil I {.part}` | `\part` | ◐ wird Kapitel · ○ Phase 2 |
 | Inhaltsverzeichnis | `toc: true` | `\tableofcontents` | ○ Phase 2 |
 | Initiale | `dropcap: true` | `\DndDropCapLine` | ○ Phase 2 |
@@ -37,7 +37,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Zitat mit Quelle | `> [!quote]` | kursiver Block | ◐ · ○ Phase 2 |
 | Volle Breite | `\|wide` an jedem Block | `float*` | ○ Phase 2 |
 | Boxfarbe | `\|PhbMauve`, `theme-color:` | `\DndSetThemeColor` | ○ Phase 2 |
-| Tabelle mit Rahmen/Farbe | `> [!table\|frame PhbLightCyan]` | `DndTable[color=…]` | ◐ · ○ Phase 2 |
+| Tabelle mit Farbe, volle Breite | `> [!table\|frame wide PhbLightCyan]` | `DndTable[color=…]`, `strip` | ✓ Farbe, `wide` · ○ `frame` (Rahmen) Phase 2 |
 | Areas | `### Torhaus {.area}`, `{.subarea}` | `\DndArea`, `\DndSubArea` | ◐ normale Überschrift · ○ Phase 2 |
 | Abstand | `:` / `::` auf eigener Zeile | `\vspace` | ◐ erscheint als Text · ○ Phase 2 |
 | Ausrichtung | `:-: Text`, `-: Text` | `center`, `flushright` | ◐ · ○ Phase 2 |
@@ -119,6 +119,14 @@ Mit Rahmen oder Farbe, wie Homebrewerys `{{classTable,frame}}`:
 > |:-----:|:-----------:|----------|
 > | 2. | +2 | Aschenmantel |
 ```
+
+So wird gesetzt:
+
+- Jede Tabelle wird eine `DndTable` mit Zebrastreifen und ist nie breiter als die Spalte. Spalten mit kurzem Text (bis 14 Zeichen) bekommen ihre natürliche Breite, längere teilen sich den Rest und brechen um.
+- Die Ausrichtung kommt aus der Trennzeile: `:--:` zentriert, `--:` rechtsbündig.
+- Titel: `Table: …` unter der Tabelle oder die erste Überschrift im `[!table]`-Callout.
+- `wide` setzt die Tabelle über beide Spalten, an genau dieser Stelle im Text (nicht als Float). Viele schmale Spalten passen oft nur so.
+- Ein Farbname (z. B. `PhbLightCyan`) färbt die Streifen.
 
 ## Seitenlayout
 

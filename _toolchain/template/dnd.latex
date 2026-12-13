@@ -1,7 +1,8 @@
 % Pandoc-Template für rpgtex (dndbook). Variablen kommen aus dem Frontmatter der Buch-Notiz.
 \documentclass[10pt,twoside,twocolumn,openany,nodeprecatedcode$if(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
-\usepackage{graphicx,longtable,booktabs,array,calc}
+\usepackage{graphicx,booktabs,array,calc}
+\usepackage{cuted} % strip: Block über beide Spalten mitten auf der Seite
 \usepackage[hidelinks]{hyperref}
 \usepackage{dnd-fixes}
 
@@ -18,9 +19,6 @@
   \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
   \else\usebox{\pandoc@box}%
   \fi}
-% shortcut: longtable geht nicht im twocolumn-Modus; bis Phase 2 (DndTable-Filter) als nicht umbrechende Tabelle setzen
-\renewenvironment{longtable}[1][]{\par\noindent\begin{tabular}}{\end{tabular}\par}
-\def\endhead{}\def\endfirsthead{}\def\endfoot{}\def\endlastfoot{}
 \makeatother
 % shortcut: Homebrewery-Umbrüche als Platzhalter, bis dnd-layout.lua sie in Phase 2 übernimmt
 \providecommand{\page}{\clearpage}
