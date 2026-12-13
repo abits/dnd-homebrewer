@@ -37,6 +37,7 @@ just pdf hallo-welt
 | `books/` | Buch-Notizen: Frontmatter (`title`, `author`, `lang`) + Inhalt |
 | `_toolchain/template/dnd.latex` | Pandoc-Template, lädt die Klasse `dndbook` |
 | `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |
+| `_toolchain/tex/dnd-fixes.sty` | Workaround für rpgtex-Bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) mit TeX Live 2026 |
 | `_build/` | erzeugte `.tex` und `.pdf` (nicht im Git) |
 
 ## Bekannte Grenzen

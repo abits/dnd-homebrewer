@@ -3,6 +3,7 @@
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,longtable,booktabs,array,calc}
 \usepackage[hidelinks]{hyperref}
+\usepackage{dnd-fixes}
 
 % Von Pandocs LaTeX-Writer erwartete Makros
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}

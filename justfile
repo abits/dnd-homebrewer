@@ -1,7 +1,7 @@
 # Obsidian → LaTeX → PDF. Aufruf: just pdf hallo-welt
 set positional-arguments
 
-export TEXINPUTS := "./_toolchain/vendor/dnd//:"
+export TEXINPUTS := "./_toolchain/vendor/dnd//:./_toolchain/tex//:"
 image := "dnd-homebrewer:latest"
 
 default:
@@ -23,7 +23,7 @@ pdf name: (tex name)
 # rpgtex-Beispiel bauen (prüft die TeX-Installation)
 example:
     mkdir -p _build
-    latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=_build _toolchain/vendor/dnd/example.tex
+    latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=_build -usepretex='\AddToHook{begindocument/before}{\RequirePackage{dnd-fixes}}' _toolchain/vendor/dnd/example.tex
 
 clean:
     rm -rf _build
