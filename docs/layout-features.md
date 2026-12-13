@@ -27,6 +27,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
 | Seitenumbruch | `\page` | `\clearpage` | ✓ |
 | Spaltenumbruch | `\column` | neue Spalte | ✓ |
+| Erster Absatz ohne Einzug | automatisch nach jeder Überschrift, auch wenn erst ein Bild kommt | `\noindent` | ✓ |
 | Tabelle mit Titel | Pipe-Tabelle + `Table: Titel` | `DndTable[header=…]` | ✓ auf Spaltenbreite, lange Spalten brechen um |
 | Teil | `# Teil I {.part}` | `\part` | ◐ wird Kapitel · ○ Phase 2 |
 | Inhaltsverzeichnis | `toc: true` | `\tableofcontents` | ○ Phase 2 |
