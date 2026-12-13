@@ -91,4 +91,6 @@ Wird dieselbe Notiz mehrmals eingebettet, erscheint sie mehrmals; Verweise zeige
 | `[obsidian] Zyklische Einbettung: …` | Notizen betten sich gegenseitig ein |
 | `! LaTeX Error …` | Im `.tex` an der genannten Zeile nachsehen; oft rohes LaTeX in einer Notiz |
 
+Mit `DND_STRICT=1` (z. B. `DND_STRICT=1 just pdf books/abenteuer.md`) bricht der Build bei jeder `[obsidian]`-Warnung ab statt ein PDF mit Lücken zu bauen. Die CI nutzt das.
+
 Wie die einzelnen Layout-Elemente geschrieben werden, steht in [Layout-Features](layout-features.md).
