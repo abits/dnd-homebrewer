@@ -64,6 +64,8 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 
 Fußnoten schreibst du wie gewohnt mit `[^1]` und `[^1]: Text`.
 
+Der erste Textabsatz nach einer Überschrift steht ohne Einzug, wie in den offiziellen Büchern. Bilder zwischen Überschrift und Text zählen dabei nicht mit.
+
 ## Bilder und Karten
 
 ```markdown

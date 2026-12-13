@@ -92,8 +92,41 @@ local function table_callout(bq)
   return out
 end
 
--- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen
+-- Erster Textabsatz nach einer Überschrift ohne Einzug, wie in den offiziellen Büchern.
+-- Bilder dazwischen zählen nicht. Embeds stecken in Divs, darum läuft der Zustand durch sie hindurch.
+local function is_image_block(b)
+  if b.t == "Figure" then return true end
+  if b.t == "RawBlock" then return b.text:find("\\includegraphics") ~= nil end
+  if b.t ~= "Para" and b.t ~= "Plain" then return false end
+  local img = false
+  for _, il in ipairs(b.content) do
+    if il.t == "Image" then img = true
+    elseif il.t ~= "Space" and il.t ~= "SoftBreak" and il.t ~= "LineBreak" then return false end
+  end
+  return img
+end
+
+local after_header = false
+local function noindent(blocks)
+  for _, b in ipairs(blocks) do
+    if b.t == "Header" then
+      after_header = true
+    elseif b.t == "Div" then
+      noindent(b.content)
+    elseif is_image_block(b) then
+      -- Zustand bleibt
+    elseif b.t == "Para" and after_header then
+      b.content:insert(1, pandoc.RawInline("latex", "\\noindent "))
+      after_header = false
+    else
+      after_header = false
+    end
+  end
+end
+
+-- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen, zuletzt Einzüge
 return {
   { BlockQuote = table_callout },
   { Table = dndtable },
+  { Pandoc = function(doc) noindent(doc.blocks); return doc end },
 }
