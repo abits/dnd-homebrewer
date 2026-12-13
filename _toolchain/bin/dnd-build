@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Baut Buch-Notizen zu PDFs.
+#   dnd-build <buch.md|glob>...      Ausgabe nach $DND_OUT (Standard: _build)
+# Die Vault-Wurzel ist der erste Ordner über der Buch-Notiz, der .obsidian enthält.
+set -euo pipefail
+# Pandoc liest Dateinamen nur mit UTF-8-Locale richtig (sonst werden Embeds wie ![[Gerüchte]] nicht gefunden)
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
+shopt -s nullglob
+
+tc="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # _toolchain
+out="${DND_OUT:-_build}"
+export TEXINPUTS="$tc/vendor/dnd//:$tc/tex//:${TEXINPUTS:-}"
+
+[ $# -gt 0 ] || { echo "Aufruf: dnd-build <buch.md|glob>..." >&2; exit 2; }
+mkdir -p "$out"
+built=0
+for pattern in "$@"; do
+  # Muster wie books/*.md selbst auflösen (die GitHub Action übergibt sie in Anführungszeichen)
+  files=($pattern)
+  [ ${#files[@]} -gt 0 ] || { echo "Keine Datei passt zu: $pattern" >&2; exit 1; }
+  for book in "${files[@]}"; do
+    name="$(basename "$book" .md)"
+    echo "==> $book"
+    pandoc "$book" \
+      -f "$tc/reader/obsidian-reader.lua" -t latex \
+      --top-level-division=chapter \
+      --template "$tc/template/dnd.latex" \
+      -L "$tc/filters/obsidian.lua" \
+      -L "$tc/filters/dnd-layout.lua" \
+      -o "$out/$name.tex"
+    latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" "$out/$name.tex"
+    built=$((built + 1))
+  done
+done
+echo "Fertig: $built PDF(s) in $out/"

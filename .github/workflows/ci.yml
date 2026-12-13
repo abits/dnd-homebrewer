@@ -16,11 +16,13 @@ jobs:
       - name: Docker-Image bauen
         run: docker build -t dnd-homebrewer:ci .
 
-      - name: Beispiel-Buch und rpgtex-Beispiel bauen
+      - name: Filter-Tests
+        run: docker run --rm -v "$PWD":/data --entrypoint bash dnd-homebrewer:ci tests/run.sh
+
+      - name: Beispiel-PDFs bauen
         run: |
-          for target in "pdf hallo-welt" "example"; do
-            docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp dnd-homebrewer:ci $target
-          done
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci books/hallo-welt.md examples/vault/books/turm-der-asche.md
+          docker run --rm -v "$PWD":/data --entrypoint just dnd-homebrewer:ci example
 
       - uses: actions/upload-artifact@v4
         with:

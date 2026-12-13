@@ -1,0 +1,40 @@
+name: Release
+
+# Ein Tag v1.2.3 veröffentlicht das Image als ghcr.io/abits/dnd-homebrewer:v1.2.3 und :v1.
+# action.yml zeigt auf :v1, Nutzer schreiben uses: abits/dnd-homebrewer@v1.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image bauen und pushen
+        run: |
+          tag="${GITHUB_REF_NAME}"            # v1.2.3
+          major="${tag%%.*}"                  # v1
+          img="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -t "$img:$tag" -t "$img:$major" .
+          docker push "$img:$tag"
+          docker push "$img:$major"
+
+      - name: Major-Tag nachziehen (v1 → dieser Commit)
+        run: |
+          major="${GITHUB_REF_NAME%%.*}"
+          git tag -f "$major"
+          git push -f origin "$major"
