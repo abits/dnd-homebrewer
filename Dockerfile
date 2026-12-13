@@ -6,7 +6,7 @@ RUN tlmgr update --self \
  && tlmgr install \
       bookman courier gillius kpfonts initials cfr-initials \
       babel-german contour enumitem environ fontaxes gensymb hang lettrine lipsum \
-      ms numprint pdfcol ragged2e sttools tcolorbox tikzfill titlesec tocloft \
+      multitoc numprint pdfcol ragged2e sttools tcolorbox tikzfill titlesec tocloft \
       trimspaces xkeyval
 
 RUN apt-get update \
