@@ -1,0 +1,379 @@
+-- Homebrewery-Blöcke (als Obsidian-Callouts) → rpgtex.
+--   > [!note|PhbMauve wide] Titel    DndComment       (auch tip, info, warning … )
+--   > [!descriptive]                 DndReadAloud
+--   > [!sidebar|float] Titel         DndSidebar
+--   > [!quote]                       Zitat, Zeile mit „—“ wird Quelle
+--   > [!monster|frame wide]          DndMonster mit allen Unterbefehlen
+--   > [!spell], [!item], [!feat]     \DndSpellHeader, \DndItemHeader, \DndFeatHeader
+--   > [!spelllist] Titel             mehrspaltige Liste
+-- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
+-- [!table] übernimmt dnd-layout.lua.
+
+local utils = pandoc.utils
+local stringify = utils.stringify
+
+local function fail(msg) error("[dnd-blocks] " .. msg, 0) end
+local function warn(msg)
+  if os.getenv("DND_STRICT") == "1" then fail(msg) end
+  io.stderr:write("[dnd-blocks] " .. msg .. "\n")
+end
+
+local function raw(s) return pandoc.RawBlock("latex", s) end
+
+local function tex(inlines)
+  local s = pandoc.write(pandoc.Pandoc { pandoc.Plain(inlines) }, "latex")
+  return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function trim_inlines(ils)
+  ils = pandoc.Inlines(ils)
+  while ils[1] and (ils[1].t == "Space" or ils[1].t == "SoftBreak") do ils:remove(1) end
+  while ils[#ils] and (ils[#ils].t == "Space" or ils[#ils].t == "SoftBreak") do ils:remove(#ils) end
+  return ils
+end
+
+local function lower(s) return pandoc.text.lower(s) end
+
+-- Callout-Kopf "[!typ|opt opt] Titel" → typ, { opt = true, color = … }, Titel-Inlines
+local function callout_head(bq)
+  local first = bq.content[1]
+  if not first or (first.t ~= "Para" and first.t ~= "Plain") then return nil end
+  local ils = first.content
+  if not (ils[1] and ils[1].t == "Str" and ils[1].text:match("^%[!")) then return nil end
+  local head, i = "", 1
+  while ils[i] do
+    local il = ils[i]
+    head = head .. (il.t == "Str" and il.text or " ")
+    i = i + 1
+    if il.t == "Str" and il.text:match("%]$") then break end
+  end
+  local kind, args = head:match("^%[!([%w%-]+)|?(.-)%][%-+]?$")
+  if not kind then return nil end
+  local opts = {}
+  for w in args:gmatch("[^%s|]+") do
+    if w:match("^%u%a+$") then opts.color = w else opts[lower(w)] = true end
+  end
+  local title = trim_inlines(pandoc.Inlines { table.unpack(ils, i) })
+  local rest = pandoc.Blocks { table.unpack(bq.content, 2) }
+  return lower(kind), opts, title, rest
+end
+
+-- Farbe und volle Breite um einen fertigen Block legen
+local function wrap(blocks, opts)
+  local out = pandoc.Blocks {}
+  if opts.wide then out:insert(raw("\\begin{DndWide}")) end
+  if opts.color then out:insert(raw("\\begingroup\\DndSetThemeColor[" .. opts.color .. "]")) end
+  out:extend(blocks)
+  if opts.color then out:insert(raw("\\endgroup")) end
+  if opts.wide then out:insert(raw("\\end{DndWide}")) end
+  return out
+end
+
+local function env(name, args, body)
+  local out = pandoc.Blocks { raw("\\begin{" .. name .. "}" .. args) }
+  out:extend(body)
+  out:insert(raw("\\end{" .. name .. "}"))
+  return out
+end
+
+-- Absatz, der nur aus *Kursivtext* besteht (Typzeile unter dem Namen)
+local function emph_line(b)
+  return b and b.t == "Para" and #b.content == 1 and b.content[1].t == "Emph" and b.content[1].content
+end
+
+-- [Begriff]{.dt} Text  → "Begriff", Text-Inlines
+local function dt(b)
+  if not (b and (b.t == "Para" or b.t == "Plain")) then return nil end
+  local first = b.content[1]
+  if not (first and first.t == "Span" and first.classes:includes("dt")) then return nil end
+  return first.content, trim_inlines(pandoc.Inlines { table.unpack(b.content, 2) })
+end
+
+-- ***Name.*** Text → Name (ohne Punkt), Text-Inlines
+local function action(b)
+  if not (b and b.t == "Para") then return nil end
+  local f = b.content[1]
+  if not (f and (f.t == "Strong" or f.t == "Emph") and #f.content == 1) then return nil end
+  local inner = f.content[1]
+  if not ((f.t == "Strong" and inner.t == "Emph") or (f.t == "Emph" and inner.t == "Strong")) then return nil end
+  local name = pandoc.Inlines(inner.content)
+  local last = name[#name]
+  if last and last.t == "Str" then
+    local stripped = last.text:gsub("[.:]$", "")
+    if stripped == "" then name:remove(#name) else name[#name] = pandoc.Str(stripped) end
+  end
+  return trim_inlines(name), trim_inlines(pandoc.Inlines { table.unpack(b.content, 2) })
+end
+
+---------------------------------------------------------------------------
+-- Boxen
+
+local BOXES = {
+  descriptive = "readaloud", readaloud = "readaloud", ["read-aloud"] = "readaloud",
+  sidebar = "sidebar", quote = "quote",
+}
+
+local function quote_box(body)
+  local out = pandoc.Blocks {}
+  for _, b in ipairs(body) do
+    local s = b.t == "Para" and stringify(b) or ""
+    if s:match("^—") or s:match("^–") or s:match("^%-%-") then
+      out:extend { raw("\\begin{flushright}\\upshape"), b, raw("\\end{flushright}") }
+    else
+      out:insert(b)
+    end
+  end
+  return env("quote", "\\itshape", out)
+end
+
+local function box(kind, opts, title, body)
+  local style = BOXES[kind] or "comment"
+  local out
+  if style == "readaloud" then
+    out = env("DndReadAloud", "", body)
+  elseif style == "sidebar" then
+    out = env("DndSidebar", (opts.float and "[float=!b]" or "") .. "{" .. tex(title) .. "}", body)
+  elseif style == "quote" then
+    out = quote_box(body)
+  else
+    out = env("DndComment", "{" .. tex(title) .. "}", body)
+  end
+  return wrap(out, opts)
+end
+
+---------------------------------------------------------------------------
+-- Monster
+
+local BASICS = {
+  ["armor class"] = "armor-class", ["rüstungsklasse"] = "armor-class",
+  ["hit points"] = "hit-points", ["trefferpunkte"] = "hit-points",
+  ["speed"] = "speed", ["bewegungsrate"] = "speed", ["geschwindigkeit"] = "speed",
+}
+local DETAILS = {
+  ["saving throws"] = "saving-throws", ["rettungswürfe"] = "saving-throws",
+  ["skills"] = "skills", ["fertigkeiten"] = "skills",
+  ["damage vulnerabilities"] = "damage-vulnerabilities", ["schadensanfälligkeiten"] = "damage-vulnerabilities",
+  ["damage resistances"] = "damage-resistances", ["schadensresistenzen"] = "damage-resistances",
+  ["damage immunities"] = "damage-immunities", ["schadensimmunitäten"] = "damage-immunities",
+  ["condition immunities"] = "condition-immunities", ["zustandsimmunitäten"] = "condition-immunities",
+  ["senses"] = "senses", ["sinne"] = "senses",
+  ["languages"] = "languages", ["sprachen"] = "languages",
+  ["challenge"] = "challenge", ["herausforderung"] = "challenge", ["herausforderungsgrad"] = "challenge",
+  ["proficiency bonus"] = "proficiency-bonus", ["übungsbonus"] = "proficiency-bonus",
+}
+local DETAIL_ORDER = { "saving-throws", "skills", "damage-vulnerabilities", "damage-resistances",
+  "damage-immunities", "condition-immunities", "senses", "languages", "challenge", "proficiency-bonus" }
+local ABILITIES = { "str", "dex", "con", "int", "wis", "cha" }
+local LEGENDARY = { ["legendary actions"] = true, ["legendäre aktionen"] = true }
+
+local function keyvals(keys, vals)
+  local parts = {}
+  for _, k in ipairs(keys) do
+    if vals[k] then parts[#parts + 1] = "  " .. k .. " = {" .. vals[k] .. "}," end
+  end
+  return "[\n" .. table.concat(parts, "\n") .. "\n]"
+end
+
+local function ability_scores(t)
+  local row = t.bodies[1] and t.bodies[1].body[1]
+  if not row then fail("Monster: Attributstabelle ohne Werte-Zeile") end
+  local vals = {}
+  for c, cell in ipairs(row.cells) do
+    local s = stringify(cell.contents)
+    if ABILITIES[c] then vals[ABILITIES[c]] = s:match("^%s*(%d+)") or s end
+  end
+  return raw("\\DndMonsterAbilityScores" .. keyvals(ABILITIES, vals))
+end
+
+local function monster(opts, body)
+  local name, mtype, basics, details, scores = nil, nil, {}, {}, nil
+  local rest = pandoc.Blocks {}
+  local list, list_env -- offene Liste (Zauber oder legendäre Aktionen)
+  local legendary = false
+
+  local function close_list()
+    if list then rest:extend(env(list_env, "", list)); list, list_env = nil, nil end
+  end
+  local function add_item(kind, block)
+    if list_env ~= kind then close_list(); list, list_env = pandoc.Blocks {}, kind end
+    list:insert(block)
+  end
+
+  for _, b in ipairs(body) do
+    local key, val = dt(b)
+    local aname, atext = action(b)
+    if b.t == "Header" and not name then
+      name = b.content
+    elseif not mtype and #rest == 0 and emph_line(b) then
+      mtype = emph_line(b)
+    elseif b.t == "HorizontalRule" then
+      -- Trennlinien setzt rpgtex selbst
+    elseif b.t == "Table" and not scores then
+      scores = ability_scores(b)
+    elseif key and (BASICS[lower(stringify(key))] or DETAILS[lower(stringify(key))]) and #rest == 0 and not list then
+      local k = lower(stringify(key))
+      local v = tex(val)
+      if BASICS[k] then
+        basics[BASICS[k]] = v
+      else
+        if DETAILS[k] == "challenge" then v = stringify(val):match("^%s*([%d/]+)") or v end
+        details[DETAILS[k]] = v
+      end
+    elseif key then
+      if #rest == 0 and not list and not scores then
+        fail("Monster '" .. stringify(name or {}) .. "': unbekannter Wert '" .. stringify(key) .. "'")
+      end
+      -- Zauberzeile: "1st level (4 slots) :: *fireball*"
+      add_item("DndMonsterSpells", raw("\\item[" .. tex(key) .. ":] " .. tex(val)))
+    elseif b.t == "Header" then
+      close_list()
+      legendary = LEGENDARY[lower(stringify(b))] or false
+      rest:insert(raw("\\DndMonsterSection{" .. tex(b.content) .. "}"))
+    elseif aname and legendary then
+      add_item("DndMonsterLegendaryActions",
+        raw("\\DndMonsterLegendaryAction{" .. tex(aname) .. "}{" .. tex(atext) .. "}"))
+    elseif aname then
+      close_list()
+      local p = pandoc.Inlines { pandoc.RawInline("latex", "\\DndMonsterAction{" .. tex(aname) .. "}"), pandoc.Space() }
+      p:extend(atext)
+      rest:insert(pandoc.Para(p))
+    else
+      close_list()
+      rest:insert(b)
+    end
+  end
+  close_list()
+  if not name then fail("Monster ohne Namen (erste Überschrift im Callout fehlt)") end
+
+  local boxopts = opts.wide and "[float*,width=\\textwidth+8pt]" or ""
+  local inner = pandoc.Blocks {}
+  if opts.wide then inner:insert(raw("\\begin{multicols}{2}")) end
+  if mtype then inner:insert(raw("\\DndMonsterType{" .. tex(mtype) .. "}")) end
+  inner:insert(raw("\\DndMonsterBasics" .. keyvals({ "armor-class", "hit-points", "speed" }, basics)))
+  if scores then inner:insert(scores) end
+  inner:insert(raw("\\DndMonsterDetails" .. keyvals(DETAIL_ORDER, details)))
+  inner:extend(rest)
+  if opts.wide then inner:insert(raw("\\end{multicols}")) end
+  local out = env(opts.frame and "DndMonsterBg" or "DndMonsterNoBg", boxopts .. "{" .. tex(name) .. "}", inner)
+  -- wide ist hier ein Float, kein strip
+  return wrap(out, { color = opts.color })
+end
+
+---------------------------------------------------------------------------
+-- Zauber, Gegenstände, Talente
+
+local SPELL_KEYS = {
+  ["casting time"] = 1, ["zeitaufwand"] = 1, ["zauberzeit"] = 1,
+  ["range"] = 2, ["reichweite"] = 2,
+  ["components"] = 3, ["komponenten"] = 3,
+  ["duration"] = 4, ["wirkungsdauer"] = 4, ["dauer"] = 4,
+}
+
+-- Name (erste Überschrift) und Typzeile abtrennen
+local function header_parts(body)
+  local name, typ, i = nil, nil, 1
+  if body[i] and body[i].t == "Header" then name = body[i].content; i = i + 1 end
+  if emph_line(body[i]) then typ = emph_line(body[i]); i = i + 1 end
+  while body[i] and body[i].t == "HorizontalRule" do i = i + 1 end
+  return name, typ, pandoc.Blocks { table.unpack(body, i) }
+end
+
+local function spell_fields(list)
+  local f = {}
+  for n, item in ipairs(list.content) do
+    local p = item[1]
+    if not p then return nil end
+    local ils = pandoc.Inlines(p.content)
+    local label = ils[1] and ils[1].t == "Strong" and stringify(ils[1]):gsub(":%s*$", "")
+    local idx = label and SPELL_KEYS[lower(label)] or n
+    if label then ils:remove(1) end
+    f[idx] = tex(trim_inlines(ils))
+  end
+  return f
+end
+
+local function spell(body)
+  local name, typ, rest = header_parts(body)
+  if not name then fail("Zauber ohne Namen (erste Überschrift im Callout fehlt)") end
+  local f = rest[1] and rest[1].t == "BulletList" and spell_fields(rest[1])
+  if not f then
+    warn("Zauber '" .. stringify(name) .. "': Liste mit Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer fehlt")
+    return pandoc.Blocks { raw("\\DndItemHeader{" .. tex(name) .. "}{" .. tex(typ or {}) .. "}") } .. rest
+  end
+  local args = { tex(name), tex(typ or {}), f[1] or "", f[2] or "", f[3] or "", f[4] or "" }
+  local out = pandoc.Blocks { raw("\\DndSpellHeader{" .. table.concat(args, "}{") .. "}") }
+  out:extend { table.unpack(rest, 2) }
+  return out
+end
+
+local function item(body)
+  local name, typ, rest = header_parts(body)
+  if not name then fail("Gegenstand ohne Namen (erste Überschrift im Callout fehlt)") end
+  return pandoc.Blocks { raw("\\DndItemHeader{" .. tex(name) .. "}{" .. tex(typ or {}) .. "}") } .. rest
+end
+
+local function feat(body)
+  local name, typ, rest = header_parts(body)
+  if not name then fail("Talent ohne Namen (erste Überschrift im Callout fehlt)") end
+  local opt = typ and ("[" .. tex(typ) .. "]") or ""
+  return pandoc.Blocks { raw("\\DndFeatHeader{" .. tex(name) .. "}" .. opt) } .. rest
+end
+
+local function spelllist(title, body)
+  local out = pandoc.Blocks {}
+  if #title > 0 then out:insert(raw("\\subsubsection*{" .. tex(title) .. "}")) end
+  -- in einer minipage, weil multicols im zweispaltigen Satz sonst über Seiten zerfällt
+  out:insert(raw("\\noindent\\begin{minipage}{\\linewidth}"))
+  out:extend(env("multicols", "{2}", body))
+  out:insert(raw("\\end{minipage}"))
+  return out
+end
+
+---------------------------------------------------------------------------
+
+local function callout(bq)
+  local kind, opts, title, body = callout_head(bq)
+  if not kind or kind == "table" then return nil end
+  if kind == "monster" then return monster(opts, body) end
+  if kind == "spell" then return wrap(spell(body), opts) end
+  if kind == "item" then return wrap(item(body), opts) end
+  if kind == "feat" then return wrap(feat(body), opts) end
+  if kind == "spelllist" then return wrap(spelllist(title, body), opts) end
+  return box(kind, opts, title, body)
+end
+
+local meta = {}
+local used_index = false
+
+local inline_pass = {
+  Code = function(c)
+    local d = c.text:match("^dice:%s*(.+)$")
+    if d then return pandoc.RawInline("latex", "\\DndDice{" .. d .. "}") end
+  end,
+  Span = function(s)
+    if s.classes:includes("var") then
+      local name = stringify(s)
+      local v = meta[name]
+      if v == nil then
+        warn("Variable nicht im Frontmatter der Buch-Notiz: $[" .. name .. "]")
+        return pandoc.Str("$[" .. name .. "]")
+      end
+      return utils.type(v) == "Inlines" and v or pandoc.Inlines(stringify(v))
+    elseif s.classes:includes("idx") then
+      used_index = true
+      local term = stringify(s):gsub("[@!|\"]", '"%0')
+      local out = pandoc.Inlines(s.content)
+      out:insert(pandoc.RawInline("latex", "\\index{" .. term .. "}"))
+      return out
+    end
+  end,
+}
+
+function Pandoc(doc)
+  meta = doc.meta
+  doc = doc:walk(inline_pass)
+  -- Innerste Callouts zuerst (walk arbeitet von innen nach außen)
+  doc = doc:walk { BlockQuote = callout }
+  if used_index then doc.meta["index"] = true end
+  return doc
+end

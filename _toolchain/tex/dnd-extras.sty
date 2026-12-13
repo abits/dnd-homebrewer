@@ -1,0 +1,20 @@
+\ProvidesPackage{dnd-extras}[2026/12/13 Additions to rpgtex for the Obsidian toolchain]
+% Rahmen im Stil eines Stat Blocks (Homebrewery "frame"), z. B. für Klassentabellen
+\DeclareTColorBox{DndFrame}{O{}}{
+  enhanced, frame hidden, unbreakable, parbox=false, sharp corners,
+  boxrule=0pt, boxsep=2pt, top=4pt, bottom=6pt, left=2pt, right=2pt,
+  before skip=8pt plus 2pt, after skip=8pt plus 2pt,
+  borderline north={3pt}{0pt}{titlered}, borderline north={2pt}{0.5pt}{statblockribbon},
+  borderline south={3pt}{0pt}{titlered}, borderline south={2pt}{0.5pt}{statblockribbon},
+  colback=statblockbg, #1
+}
+
+% Volle Breite (Homebrewery "wide"): als Float oben auf der nächsten Seite (bzw. auf einer Float-Seite).
+% shortcut: nicht an Ort und Stelle wie in Homebrewery. cuted/strip konnte das, überlappt aber den Text
+% darüber, sobald dort Überschriften, Bilder oder Stat Blocks stehen. Upgrade nur mit eigenem Output-Routine-Code.
+\newenvironment{DndWide}{\begin{figure*}[tp]}{\end{figure*}}
+
+% Homebrewery-Umbrüche. \page ist kein \clearpage, damit wartende Floats (wide)
+% oben auf der neuen Seite landen statt allein auf einer eigenen.
+\providecommand{\page}{\if@firstcolumn\newpage\mbox{}\newpage\else\newpage\fi}
+\providecommand{\column}{\newpage}

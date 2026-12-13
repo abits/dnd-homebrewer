@@ -26,6 +26,7 @@ for pattern in "$@"; do
       --top-level-division=chapter \
       --template "$tc/template/dnd.latex" \
       -L "$tc/filters/obsidian.lua" \
+      -L "$tc/filters/dnd-blocks.lua" \
       -L "$tc/filters/dnd-layout.lua" \
       -o "$out/$name.tex"
     latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" "$out/$name.tex"

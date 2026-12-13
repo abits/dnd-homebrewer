@@ -3,6 +3,7 @@
 --   ![[bild.png]], ![[bild.png|300]], ![[bild.png|wide]]  → Grafik aus dem Vault
 --   [[Notiz]], [[Notiz#Abschnitt|Text]]                  → Querverweis mit Seitenzahl, wenn im Buch, sonst Text
 --   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
+--   cover: bild.jpg im Frontmatter                         → Pfad im Vault
 -- Dateien werden wie in Obsidian über den Dateinamen gefunden, egal in welchem Ordner.
 
 local path, system, utils = pandoc.path, pandoc.system, pandoc.utils
@@ -246,6 +247,17 @@ end
 
 function Pandoc(doc)
   index = scan(find_vault_root(), {})
+  -- Coverbild wie ein Embed über den Dateinamen suchen; roh, damit LaTeX den Pfad nicht maskiert
+  if doc.meta.cover then
+    local name = utils.stringify(doc.meta.cover)
+    local file = resolve(name)
+    if file then
+      doc.meta.cover = pandoc.MetaInlines { pandoc.RawInline("latex", file) }
+    else
+      warn("Coverbild nicht gefunden: " .. name)
+      doc.meta.cover = nil
+    end
+  end
   local book = PANDOC_STATE.input_files[1]
   if book then table.insert(stack, abs(book)) end
   doc.blocks = process(doc.blocks)

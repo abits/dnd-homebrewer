@@ -2,7 +2,7 @@
 
 Ein kleines, vollständiges D&D-5e-Abenteuer, das **jede Zeile der Syntax-Referenz** aus dem Plan mindestens einmal benutzt. Es ist Testfall und Vorlage zugleich: Öffne den Ordner als Vault in Obsidian, aktiviere das CSS-Snippet `dnd-callouts`, und lies `books/turm-der-asche.md`.
 
-Bauen lässt sich das Buch erst, wenn die Filter aus Phase 1 bis 3 stehen. Bis dahin ist es die Abnahme-Checkliste: Ein Feature gilt als fertig, wenn es hier im PDF richtig aussieht.
+Es ist zugleich die Abnahme-Checkliste: Ein Feature gilt als fertig, wenn es hier im PDF richtig aussieht. Bauen mit `just pdf examples/vault/books/turm-der-asche.md`.
 
 Alle Inhalte sind selbst geschrieben (keine offiziellen Monster oder Zauber). Die Bilder erzeugt `assets/_generate.py`.
 

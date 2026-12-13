@@ -7,7 +7,8 @@ RUN tlmgr update --self \
       bookman courier gillius kpfonts initials cfr-initials \
       babel-german contour enumitem environ fontaxes gensymb hang lettrine lipsum \
       multitoc numprint pdfcol ragged2e sttools tcolorbox tikzfill titlesec tocloft \
-      trimspaces xkeyval
+      trimspaces xkeyval \
+      fontawesome5 makeindex
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends just \

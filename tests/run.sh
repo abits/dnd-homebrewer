@@ -11,7 +11,7 @@ fail=0
 for md in tests/vault/*.md; do
   name="$(basename "$md" .md)"
   got="$(pandoc "$md" -f "$tc/reader/obsidian-reader.lua" -t latex --top-level-division=chapter \
-          -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-layout.lua" 2>/dev/null \
+          -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" 2>/dev/null \
         | sed "s|$PWD/||g")"   # absolute Bildpfade maschinenunabhängig machen
   if [ "${1:-}" = "--update" ]; then
     printf '%s\n' "$got" > "tests/expected/$name.tex"
