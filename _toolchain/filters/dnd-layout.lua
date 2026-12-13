@@ -92,8 +92,34 @@ local function table_callout(bq)
   return out
 end
 
+-- Erster Textabsatz nach einer Überschrift ohne Einzug. LaTeX macht das selbst,
+-- verliert es aber, wenn erst ein Bild oder Float kommt; Embeds (Divs) werden durchlaufen.
+local function noindent_after_headings(doc)
+  local pending = false
+  local function walk(blocks)
+    for _, b in ipairs(blocks) do
+      if b.t == "Header" then
+        pending = true
+      elseif b.t == "Div" then
+        walk(b.content)
+      elseif b.t == "Para" or b.t == "Plain" then
+        -- reine Bild-Absätze zählen nicht als erster Absatz
+        if pending and pandoc.utils.stringify(b) ~= "" then
+          b.content:insert(1, pandoc.RawInline("latex", "\\noindent "))
+          pending = false
+        end
+      elseif b.t ~= "RawBlock" then
+        pending = false
+      end
+    end
+  end
+  walk(doc.blocks)
+  return doc
+end
+
 -- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen
 return {
   { BlockQuote = table_callout },
   { Table = dndtable },
+  { Pandoc = noindent_after_headings },
 }
