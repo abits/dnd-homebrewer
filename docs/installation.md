@@ -34,13 +34,15 @@ jobs:
           books: books/*.md      # eine oder mehrere Buch-Notizen, Globs erlaubt
           output: _build         # Standard
           # lang: en             # optional: überschreibt lang im Frontmatter
+          # check: true          # optional: nur prüfen, kein PDF (Job scheitert bei kaputten Links)
+          # print: true          # optional: Druckfassung <buch>-print.pdf mit Beschnitt
       - uses: actions/upload-artifact@v4
         with:
           name: pdfs
           path: _build/*.pdf
 ```
 
-Nach jedem Push liegen die PDFs am Workflow-Lauf unter *Artifacts*.
+Nach jedem Push liegen die PDFs am Workflow-Lauf unter *Artifacts*. Für Bildschirm- und Druckfassung zugleich rufst du die Action zweimal auf, einmal mit `print: true`. Ein erster Schritt mit `check: true` meldet alle kaputten Links auf einmal, bevor gebaut wird.
 
 > Voraussetzung: Im Toolchain-Repo ist ein Release `v1.x.y` getaggt. Erst dann gibt es das Image `ghcr.io/abits/dnd-homebrewer:v1`, auf das die Action zeigt. Siehe [Release](#release-des-toolchain-images).
 

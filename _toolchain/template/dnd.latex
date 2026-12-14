@@ -1,5 +1,5 @@
 % Pandoc-Template für rpgtex (dndbook). Variablen kommen aus dem Frontmatter der Buch-Notiz.
-\documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,openany,nodeprecatedcode$if(bg)$,bg=$bg$$endif$]{dndbook}
+\documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,openany,nodeprecatedcode$if(print)$,bg=print$elseif(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,booktabs,array,calc}
 \usepackage{multicol,fontawesome5}
@@ -9,6 +9,9 @@ $if(index)$
 $endif$
 \usepackage[hidelinks]{hyperref}
 \usepackage{dnd-fixes,dnd-extras}
+$if(print)$
+\DndBleed{$if(bleed)$$bleed$$else$3mm$endif$}
+$endif$
 $if(wide-here)$
 \DndWideHere
 $endif$

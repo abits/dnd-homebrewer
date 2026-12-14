@@ -15,6 +15,14 @@ pdf +books:
 watch +books:
     _toolchain/bin/dnd-build --watch "$@"
 
+# Nur prüfen: kaputte Links, Embeds, Bilder, Variablen (kein PDF)
+check +books:
+    _toolchain/bin/dnd-build --check "$@"
+
+# Druckfassung → _build/<name>-print.pdf (ohne Hintergrund, mit Beschnitt)
+print +books:
+    _toolchain/bin/dnd-build --print "$@"
+
 # Filter-Tests (Markdown → erwartetes LaTeX)
 test:
     tests/run.sh

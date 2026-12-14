@@ -222,11 +222,30 @@ process = function(blocks)
   return blocks:walk { Para = expand, Plain = expand }
 end
 
+-- Gibt es den Abschnitt bzw. die Block-ID in der Notiz? (für Links auf Notizen, die nicht im Buch stehen)
+local notes = {} -- Datei -> gelesene Blöcke
+local function has_fragment(file, frag)
+  if not notes[file] then
+    local fh = assert(io.open(file, "r"))
+    notes[file] = reader.read(fh:read("a")).blocks
+    fh:close()
+  end
+  if frag:match("^%^") then return block_ref(notes[file], frag:sub(2)) ~= nil end
+  return section(notes[file], frag) ~= nil
+end
+
 -- Zweiter Durchgang: Links, Tags, Block-IDs, Markierungen.
 local function link(l)
   if not l.classes:includes("wikilink") then return nil end
   local note, frag = l.target:match("^([^#]*)#?(.*)$")
   local file = resolve(note)
+  -- shortcut: [[#Abschnitt]] in derselben Notiz wird nicht geprüft (im zweiten Durchgang ist die Quellnotiz unbekannt)
+  if note == "" then -- nichts prüfen
+  elseif not file then
+    warn("Link-Ziel nicht gefunden: [[" .. l.target .. "]]")
+  elseif frag ~= "" and not has_fragment(file, frag) then
+    warn("Abschnitt nicht gefunden: [[" .. l.target .. "]]")
+  end
   local nslug = file and slug(path.filename(file):gsub("%.md$", "")) or slug(note)
   local id = "n-" .. nslug
   if frag ~= "" and not frag:match("^%^") then id = id .. "--" .. slug(frag) end

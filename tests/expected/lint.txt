@@ -1,0 +1,8 @@
+==> tests/vault/lint.md
+[obsidian] Bild nicht gefunden: Fehlt.png
+[obsidian] Embed nicht gefunden: Auch weg
+[obsidian] Link-Ziel nicht gefunden: [[Gibtsnicht]]
+[obsidian] Abschnitt nicht gefunden: [[Kapitel#Abschnitt Z]]
+[obsidian] Abschnitt nicht gefunden: [[Kapitel#^nope]]
+[dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[unbekannt]
+6 Problem(e) gefunden.
