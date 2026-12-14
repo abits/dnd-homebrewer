@@ -33,6 +33,7 @@ jobs:
         with:
           books: books/*.md      # eine oder mehrere Buch-Notizen, Globs erlaubt
           output: _build         # Standard
+          # lang: en             # optional: überschreibt lang im Frontmatter
       - uses: actions/upload-artifact@v4
         with:
           name: pdfs

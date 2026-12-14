@@ -9,3 +9,5 @@
 \RenewDocumentEnvironment{DndReadAloud}{O{}}{\begin{DndReadAloudOrig}[#1]}{\end{DndReadAloudOrig}}
 \NewEnvironmentCopy{DndSidebarOrig}{DndSidebar}
 \RenewDocumentEnvironment{DndSidebar}{O{} m}{\begin{DndSidebarOrig}[#1]{#2}}{\end{DndSidebarOrig}}
+% rpgtex übersetzt "Proficiency Bonus" (Stat Block 2014) nicht ins Deutsche.
+\ifdefined\captionsngerman\addto\captionsngerman{\renewcommand\pbonname{Übungsbonus}}\fi

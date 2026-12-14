@@ -10,6 +10,10 @@ inputs:
     description: Buch-Notiz(en) relativ zum Repo, Leerzeichen-getrennt, Globs erlaubt (z. B. "books/*.md")
     required: false
     default: books/*.md
+  lang:
+    description: Sprache des Buchs (de, en), überschreibt lang im Frontmatter. Leer = Frontmatter.
+    required: false
+    default: ""
   output:
     description: Ausgabeordner für .tex und .pdf
     required: false
@@ -20,5 +24,6 @@ runs:
   image: docker://ghcr.io/abits/dnd-homebrewer:v1
   env:
     DND_OUT: ${{ inputs.output }}
+    DND_LANG: ${{ inputs.lang }}
   args:
     - ${{ inputs.books }}

@@ -2,6 +2,7 @@
 # Baut Buch-Notizen zu PDFs.
 #   dnd-build <buch.md|glob>...          Ausgabe nach $DND_OUT (Standard: _build)
 #   dnd-build --watch <buch.md|glob>...  neu bauen, sobald sich im Vault eine Notiz oder ein Bild ändert
+# DND_LANG=de|en überschreibt lang: aus dem Frontmatter (z. B. für eine zweite Sprachausgabe).
 # Die Vault-Wurzel ist der erste Ordner über der Buch-Notiz, der .obsidian enthält.
 set -euo pipefail
 # Pandoc liest Dateinamen nur mit UTF-8-Locale richtig (sonst werden Embeds wie ![[Gerüchte]] nicht gefunden)
@@ -62,6 +63,7 @@ for pattern in "$@"; do
       -f "$tc/reader/obsidian-reader.lua" -t latex \
       --top-level-division=chapter \
       --template "$tc/template/dnd.latex" \
+      ${DND_LANG:+-M "lang=$DND_LANG"} \
       -L "$tc/filters/obsidian.lua" \
       -L "$tc/filters/dnd-blocks.lua" \
       -L "$tc/filters/dnd-layout.lua" \
