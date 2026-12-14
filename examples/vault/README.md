@@ -38,6 +38,7 @@ assets/                          Karten, Illustrationen, Cover
 | Inhaltsverzeichnis `toc: true` | Buch | 2 |
 | Drop Caps `dropcap: true` | jedes Kapitel | 2 |
 | Kommentarbox `[!note]`, mit Farbe `\|PhbMauve` | `01`, `02`, `03` | 2 |
+| Platzhalter `[!placeholder]` (Karte `wide`, Bild mit Höhe), Liste „Offene Bilder“ | `03` (Keller, Wachstube), Buch-Notizen | – |
 | Vorlesetext `[!descriptive]`, auch `\|wide` | `01`, `02`, `03` | 2 |
 | Sidebar `[!sidebar\|float]` | `01 Einleitung` | 2 |
 | Zitat `[!quote]` mit Quelle | `01 Einleitung`, `Mira Kessel` | 2 |

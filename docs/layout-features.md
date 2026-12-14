@@ -23,6 +23,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Querverweis | `[[Notiz#Abschnitt\|Text]]` | `\hyperref` + Seitenzahl | ✓ |
 | Bild | `![[bild.png]]`, `![[bild.png\|300]]` | `\includegraphics` | ✓ |
 | Bild/Karte volle Breite | `![[karte.png\|wide]]` | `\DndWideBegin` (Float oder an Ort und Stelle) | ✓ |
+| Platzhalter für Bild/Karte | `> [!placeholder\|map wide 9cm] Titel` | `\DndPlaceholder` (TikZ), Liste „Offene Bilder“ | ✓ |
 | Nicht drucken | `%% … %%` | – | ✓ |
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
 | Seitenumbruch | `\page` | neue Seite, Floats wandern mit | ✓ |
@@ -78,6 +79,32 @@ Mit `dropcap: true` in der Buch-Notiz beginnt der erste Absatz jedes Kapitels mi
 ```
 
 Erlaubte Formate: PNG, JPG, PDF. SVG und WebP kann pdfLaTeX nicht einbinden, exportiere sie vorher als PNG. Bilder werden über den Dateinamen gefunden, wie in Obsidian.
+
+### Platzhalter für fehlende Bilder
+
+Solange ein Bild noch fehlt, reservierst du den Platz mit einem Platzhalter. Im PDF steht ein grau schraffierter, gestrichelter Rahmen in genau der Größe, mit Art, Titel, Beschreibung und Maßen in cm. So siehst du den Umbruch schon richtig und hast die Maße für den Zeichenauftrag.
+
+```markdown
+> [!placeholder|map wide 9cm] Keller des Turms
+> Grundriss, Raster 1 Feld = 5 Fuß, Bereiche 1 bis 4 nummeriert.
+
+> [!placeholder|7cm] Goblins beim Würfeln
+> Zwei Goblin-Hexer um einen umgestürzten Tisch.
+
+> [!placeholder|8x5,5cm]
+> Feste Breite × Höhe, ohne Titel.
+```
+
+| Option | Wirkung |
+| --- | --- |
+| `map` | Art „Karte“ statt „Bild“ |
+| `7cm`, `65mm` | Höhe (Standard 6 cm) |
+| `8x5,5cm` | Breite × Höhe; ohne Angabe ist der Rahmen so breit wie die Spalte |
+| `wide` | über beide Spalten, wie ein Bild mit `\|wide` (Float oder mit `wide: here` an Ort und Stelle) |
+
+Die Zeilen im Callout sind die Beschreibung (Markdown erlaubt). Mit `placeholder-list: true` in der Buch-Notiz kommt am Buchende eine Liste „Offene Bilder“ mit Art, Titel, Maßen und Seitenzahl (verlinkt). Ohne Platzhalter im Buch entfällt sie. Die Beschriftung folgt `lang`: „Bild“, „Karte“, „Offene Bilder“ bei `de`, sonst „Art“, „Map“, „Missing Art“. Beim Bauen meldet die Toolchain jeden Platzhalter im Log (`[dnd-blocks] Platzhalter: Karte „Keller des Turms“`).
+
+Ist das Bild fertig, ersetzt du das Callout durch `![[keller.png|wide]]`. Achtung: Ein Bild wird auf die Spaltenbreite skaliert, nicht auf die Höhe des Platzhalters. Lange Beschreibungen in kleinen Rahmen laufen über den Rand.
 
 ## Boxen
 

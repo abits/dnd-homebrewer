@@ -24,10 +24,16 @@ Table: Ritualfortschritt
 
 ## Bereiche im Keller
 
+> [!placeholder|map wide 9cm] Keller des Turms
+> Grundriss des Kellers, Raster 1 Feld = 5 Fuß. Bereiche 1 bis 4 nummeriert, Geheimfach im Archiv nur in der SL-Version.
+
 ### Wachstube {.area}
 
 > [!descriptive]
 > Ein umgestürzter Tisch, zwei Pritschen und ein Fass mit brackigem Wasser. Der Geruch von Goblin hängt schwer in der Luft.
+
+> [!placeholder|7cm] Goblins beim Würfeln
+> Zwei Goblin-Hexer hocken um einen umgestürzten Tisch, Kerzenlicht, Würfel aus Knochen.
 
 Zwei Goblin-Hexer würfeln hier. Ein Charakter mit passiver Weisheit (Wahrnehmung) 13 oder höher hört sie vorher.
 
