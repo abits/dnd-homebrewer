@@ -102,7 +102,7 @@ Solange ein Bild noch fehlt, reservierst du den Platz mit einem Platzhalter. Im 
 | `8x5,5cm` | Breite × Höhe; ohne Angabe ist der Rahmen so breit wie die Spalte |
 | `wide` | über beide Spalten, wie ein Bild mit `\|wide` (Float oder mit `wide: here` an Ort und Stelle) |
 
-Die Zeilen im Callout sind die Beschreibung (Markdown erlaubt). Mit `placeholder-list: true` in der Buch-Notiz kommt am Buchende eine Liste „Offene Bilder“ mit Art, Titel, Maßen und Seitenzahl (verlinkt). Ohne Platzhalter im Buch entfällt sie. Beim Bauen meldet die Toolchain jeden Platzhalter im Log (`[dnd-blocks] Platzhalter: Karte „Keller des Turms“`).
+Die Zeilen im Callout sind die Beschreibung (Markdown erlaubt). Mit `placeholder-list: true` in der Buch-Notiz kommt am Buchende eine Liste „Offene Bilder“ mit Art, Titel, Maßen und Seitenzahl (verlinkt). Ohne Platzhalter im Buch entfällt sie. Die Beschriftung folgt `lang`: „Bild“, „Karte“, „Offene Bilder“ bei `de`, sonst „Art“, „Map“, „Missing Art“. Beim Bauen meldet die Toolchain jeden Platzhalter im Log (`[dnd-blocks] Platzhalter: Karte „Keller des Turms“`).
 
 Ist das Bild fertig, ersetzt du das Callout durch `![[keller.png|wide]]`. Achtung: Ein Bild wird auf die Spaltenbreite skaliert, nicht auf die Höhe des Platzhalters. Lange Beschreibungen in kleinen Rahmen laufen über den Rand.
 
