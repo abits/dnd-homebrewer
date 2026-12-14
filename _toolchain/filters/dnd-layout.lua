@@ -1,4 +1,8 @@
--- Layout-Anpassungen für rpgtex. Wächst in Phase 2 (Umbrüche, Areas, Drop Caps …).
+-- Layout für rpgtex:
+--   Tabellen → DndTable (auch [!table|frame wide Farbe])
+--   # Titel {.part}, ### Titel {.area}, #### Titel {.subarea} → \part, \DndArea, \DndSubArea
+--   [Begriff]{.dt} Text, [Text]{.center}, [Text]{.right} (aus dem Reader) → fett, center, flushright
+--   dropcap: true → Initiale am ersten Absatz jedes Kapitels
 
 -- Zellinhalt als LaTeX in einer Zeile
 local function cell_tex(cell)
@@ -62,12 +66,12 @@ local function dndtable(t, opts)
 
   local tex = "\\begin{DndTable}" .. opt .. "{" .. table.concat(spec) .. "}\n"
     .. table.concat(lines, "\n") .. "\n\\end{DndTable}"
-  if opts.wide then tex = "\\begin{strip}\n" .. tex .. "\n\\end{strip}" end
+  if opts.frame then tex = "\\begin{DndFrame}\n" .. tex .. "\n\\end{DndFrame}" end
+  if opts.wide then tex = "\\begin{DndWide}\n" .. tex .. "\n\\end{DndWide}" end
   return pandoc.RawBlock("latex", tex)
 end
 
 -- Callout > [!table|frame wide Farbe]: erste Überschrift wird Tabellentitel.
--- shortcut: "frame" wird ignoriert (DndTable hat keinen Rahmen), bis Phase 2 einen baut
 local function table_callout(bq)
   local first = bq.content[1]
   if not first or first.t ~= "Para" then return nil end
@@ -75,7 +79,7 @@ local function table_callout(bq)
   if kind ~= "table" then return nil end
   local opts = {}
   for w in args:gmatch("[^%s|]+") do
-    if w == "wide" then opts.wide = true elseif w ~= "frame" then opts.color = w end
+    if w == "wide" or w == "frame" then opts[w] = true else opts.color = w end
   end
   local out = {}
   for i = 2, #bq.content do
@@ -90,6 +94,97 @@ local function table_callout(bq)
     end
   end
   return out
+end
+
+local function tex(inlines)
+  return (pandoc.write(pandoc.Pandoc { pandoc.Plain(inlines) }, "latex"):gsub("%s+$", ""))
+end
+
+local function label(h)
+  return h.identifier ~= "" and ("\\label{" .. h.identifier .. "}") or ""
+end
+
+local function header(h)
+  if h.classes:includes("part") then
+    -- rpgtex setzt selbst "Teil 1:", ein "Teil I:" im Titel wäre doppelt
+    local title = pandoc.Inlines(h.content)
+    local s = pandoc.utils.stringify(title)
+    local prefix = s:match("^%a+%s+[%w]+[:.]%s*")
+    if prefix and (s:match("^Teil") or s:match("^Part")) then
+      title = pandoc.Inlines(s:sub(#prefix + 1))
+    end
+    return pandoc.RawBlock("latex", "\\part{" .. tex(title) .. "}" .. label(h))
+  elseif h.classes:includes("area") then
+    return pandoc.RawBlock("latex", "\\DndArea{" .. tex(h.content) .. "}" .. label(h))
+  elseif h.classes:includes("subarea") then
+    return pandoc.RawBlock("latex", "\\DndSubArea{" .. tex(h.content) .. "}" .. label(h))
+  end
+end
+
+local ALIGN = { center = "center", right = "flushright" }
+
+local para
+para = function(p)
+  -- ein vorangestelltes \noindent (noindent_after_headings) überspringen
+  local lead = p.content[1]
+  if lead and lead.t == "RawInline" and lead.text:match("^\\noindent") and p.content[2] then
+    local rest = pandoc.Para { table.unpack(p.content, 2) }
+    return para(rest) or nil
+  end
+  local first = p.content[1]
+  if not (first and first.t == "Span") then return nil end
+  if first.classes:includes("dt") then
+    local out = pandoc.Inlines { pandoc.RawInline("latex", "\\noindent"), pandoc.Space(), pandoc.Strong(first.content) }
+    for i = 2, #p.content do out:insert(p.content[i]) end
+    return pandoc.Para(out)
+  end
+  for cls, envname in pairs(ALIGN) do
+    if #p.content == 1 and first.classes:includes(cls) then
+      return {
+        pandoc.RawBlock("latex", "\\begin{" .. envname .. "}"),
+        pandoc.Para(first.content),
+        pandoc.RawBlock("latex", "\\end{" .. envname .. "}"),
+      }
+    end
+  end
+end
+
+-- Initiale: erste Wörter des ersten Absatzes nach einer Kapitelüberschrift
+local DROP_WORDS = 3
+
+local function dropcap(p)
+  local first = p.content[1]
+  if not (first and first.t == "Str") then return nil end
+  local letter = first.text:match("^[%z\1-\127\194-\244][\128-\191]*")
+  if not letter or not letter:match("^[%a\195]") then return nil end
+  local words, i = { first.text:sub(#letter + 1) }, 2
+  while #words < DROP_WORDS and p.content[i] and p.content[i].t == "Space"
+        and p.content[i + 1] and p.content[i + 1].t == "Str" do
+    words[#words + 1] = p.content[i + 1].text
+    i = i + 2
+  end
+  local line = tex(pandoc.Inlines(table.concat(words, " ")))
+  local out = pandoc.Inlines { pandoc.RawInline("latex", "\\DndDropCapLine{" .. tex(pandoc.Inlines(letter)) .. "}{" .. line .. "}") }
+  for j = i, #p.content do out:insert(p.content[j]) end
+  return pandoc.Para(out)
+end
+
+local function add_dropcaps(blocks)
+  local pending = false
+  local function visit(bs)
+    for i, b in ipairs(bs) do
+      if b.t == "Header" then
+        pending = b.level == 1 and not b.classes:includes("part")
+      elseif b.t == "Div" then
+        visit(b.content)
+      elseif b.t == "Para" and pending then
+        bs[i] = dropcap(b) or b
+        pending = false
+      end
+    end
+  end
+  visit(blocks)
+  return blocks
 end
 
 -- Erster Textabsatz nach einer Überschrift ohne Einzug. LaTeX macht das selbst,
@@ -117,9 +212,18 @@ local function noindent_after_headings(doc)
   return doc
 end
 
--- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen
+-- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen,
+-- dann Initialen und \noindent (vor dem Umbau der Überschriften), zuletzt Überschriften und Absätze
 return {
   { BlockQuote = table_callout },
   { Table = dndtable },
+  {
+    Pandoc = function(doc)
+      local dc = doc.meta.dropcap
+      if dc == true or (dc and pandoc.utils.stringify(dc) == "true") then doc.blocks = add_dropcaps(doc.blocks) end
+      return doc
+    end,
+  },
   { Pandoc = noindent_after_headings },
+  { Header = header, Para = para },
 }

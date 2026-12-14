@@ -2,9 +2,13 @@
 \documentclass[10pt,twoside,twocolumn,openany,nodeprecatedcode$if(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,booktabs,array,calc}
-\usepackage{cuted} % strip: Block über beide Spalten mitten auf der Seite
+\usepackage{multicol,fontawesome5}
+$if(index)$
+\usepackage{makeidx}
+\makeindex
+$endif$
 \usepackage[hidelinks]{hyperref}
-\usepackage{dnd-fixes}
+\usepackage{dnd-fixes,dnd-extras}
 
 % Von Pandocs LaTeX-Writer erwartete Makros
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
@@ -20,16 +24,42 @@
   \else\usebox{\pandoc@box}%
   \fi}
 \makeatother
-% shortcut: Homebrewery-Umbrüche als Platzhalter, bis dnd-layout.lua sie in Phase 2 übernimmt
-\providecommand{\page}{\clearpage}
-\providecommand{\column}{\newpage}
 
-$if(title)$\title{$title$}$endif$
+$if(title)$\title{$title$$if(subtitle)$\\[0.5em]\large $subtitle$$endif$}$endif$
 $if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
 
 \begin{document}
-$if(title)$
+$if(theme-color)$
+\DndSetThemeColor[$theme-color$]
+$endif$
+$if(cover)$
+% Titelseite: Coverbild randlos, Titel oben, Autor unten
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0pt] at (current page.center)
+    {\includegraphics[width=\paperwidth,height=\paperheight]{$cover$}};
+  \node[anchor=north,text width=0.85\paperwidth,align=center,text=white] at ([yshift=-2.5cm]current page.north)
+    {{\DndFontPart\fontsize{40}{46}\selectfont\DndContour[black]{$title$}}%
+$if(subtitle)$
+     \par\vspace{1em}{\DndFontChapter\Large\DndContour[black]{$subtitle$}}%
+$endif$
+    };
+$if(author)$
+  \node[anchor=south,text=white] at ([yshift=2cm]current page.south)
+    {\DndFontChapter\Large\DndContour[black]{$for(author)$$author$$sep$, $endfor$}};
+$endif$
+\end{tikzpicture}
+\end{titlepage}
+$elseif(title)$
 \maketitle
 $endif$
+$if(toc)$
+\tableofcontents
+\clearpage
+$endif$
 $body$
+$if(index)$
+\printindex
+$endif$
 \end{document}

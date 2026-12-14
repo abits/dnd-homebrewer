@@ -39,7 +39,7 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Stand
 
-**Phase 1** (Fundament): Embeds, Links, Bilder und Karten, Kommentare, Docker, GitHub Action. Boxen, Tabellen und Stat Blocks erscheinen noch schlicht, sie kommen in Phase 2 und 3. Was genau geht, steht in den [Layout-Features](docs/layout-features.md).
+**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
 
 ## Aufbau
 
@@ -48,8 +48,10 @@ Als GitHub Action in deinem Vault-Repo:
 | `_toolchain/bin/dnd-build` | Build-Skript: Buch-Notiz → `.tex` → `.pdf` |
 | `_toolchain/reader/obsidian-reader.lua` | Pandoc-Reader: bereitet Callouts und Kommentare zeilenweise auf |
 | `_toolchain/filters/obsidian.lua` | Embeds, Wikilinks, Bilder, Tags |
-| `_toolchain/filters/dnd-layout.lua` | Layout für rpgtex (wächst in Phase 2) |
+| `_toolchain/filters/dnd-blocks.lua` | Callouts → rpgtex-Boxen, Stat Blocks, Zauber; Würfel, Variablen, Index |
+| `_toolchain/filters/dnd-layout.lua` | Tabellen, Teile, Areas, Definitionen, Ausrichtung, Initialen |
 | `_toolchain/template/dnd.latex` | Pandoc-Template, lädt die Klasse `dndbook` |
+| `_toolchain/tex/dnd-extras.sty` | Ergänzungen zu rpgtex: Rahmen (`frame`), volle Breite (`wide`), `\page` |
 | `_toolchain/tex/dnd-fixes.sty` | Workaround für rpgtex-Bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) mit TeX Live 2026 |
 | `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |
 | `action.yml`, `Dockerfile` | GitHub Action und Image (`ghcr.io/abits/dnd-homebrewer`) |

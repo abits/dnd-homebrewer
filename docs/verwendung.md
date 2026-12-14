@@ -44,11 +44,11 @@ bg: full
 | `author` | Text oder Liste | Autor(en) auf der Titelseite | ✓ |
 | `lang` | `de`, `en`, `fr`, `es`, `it`, `pt`, `ru`, `ja` | Silbentrennung und Begriffe im Stat Block („Rüstungsklasse“) | ✓ |
 | `bg` | `full`, `print`, `none` | Pergament-Hintergrund und Fußzeilen-Grafik; `print` ist die druckerfreundliche Variante | ✓ |
-| `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil | Phase 2 |
-| `dropcap` | `true`, `false` | Initiale am ersten Absatz jedes Kapitels | Phase 2 |
-| `theme-color` | rpgtex-Farbname, z. B. `PhbLightGreen` | Grundfarbe aller Boxen und Tabellen | Phase 2 |
-| `cover`, `subtitle` | Bilddatei, Text | Titelseite mit Coverbild | Phase 4 |
-| beliebige weitere | Text | Variablen für `$[name]` im Text | Phase 4 |
+| `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil, nach der Titelseite | ✓ |
+| `dropcap` | `true`, `false` | Initiale und Kapitälchen-Zeile am ersten Absatz jedes Kapitels | ✓ |
+| `theme-color` | rpgtex-Farbname, z. B. `PhbLightGreen` | Grundfarbe aller Boxen und Tabellen | ✓ |
+| `cover`, `subtitle` | Bilddatei, Text | Titelseite: Coverbild randlos, Titel und Untertitel oben, Autor unten. Das Bild wird wie ein Embed über den Dateinamen gefunden. Ohne `cover` gibt es eine schlichte Titelseite. | ✓ |
+| beliebige weitere | Text | Variablen für `$[name]` im Text, auch in eingebetteten Notizen | ✓ |
 
 Frontmatter in eingebetteten Notizen (Kapitel, Monster …) wird ignoriert. Dort kannst du Tags und eigene Felder für Obsidian pflegen.
 
@@ -89,8 +89,10 @@ Wird dieselbe Notiz mehrmals eingebettet, erscheint sie mehrmals; Verweise zeige
 | `[obsidian] Embed nicht gefunden: …` | Notiz- oder Abschnittsname falsch geschrieben |
 | `[obsidian] Name nicht eindeutig: …` | Zwei Dateien mit gleichem Namen im Vault |
 | `[obsidian] Zyklische Einbettung: …` | Notizen betten sich gegenseitig ein |
+| `[dnd-blocks] Monster '…': unbekannter Wert '…'` | Tippfehler in einem Stat-Block-Label vor den Aktionen (Liste der Labels in den Layout-Features) |
+| `[dnd-blocks] Variable nicht im Frontmatter …` | `$[name]` ohne passenden Schlüssel in der Buch-Notiz |
 | `! LaTeX Error …` | Im `.tex` an der genannten Zeile nachsehen; oft rohes LaTeX in einer Notiz |
 
-Mit `DND_STRICT=1` (z. B. `DND_STRICT=1 just pdf books/abenteuer.md`) bricht der Build bei jeder `[obsidian]`-Warnung ab statt ein PDF mit Lücken zu bauen. Die CI nutzt das.
+Mit `DND_STRICT=1` (z. B. `DND_STRICT=1 just pdf books/abenteuer.md`) bricht der Build bei jeder `[obsidian]`- und `[dnd-blocks]`-Warnung ab statt ein PDF mit Lücken zu bauen. Die CI nutzt das.
 
 Wie die einzelnen Layout-Elemente geschrieben werden, steht in [Layout-Features](layout-features.md).
