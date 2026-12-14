@@ -2,13 +2,19 @@
 FROM pandoc/latex:3.14-ubuntu
 
 # Pakete, die rpgtex (dndbook) und sein example.tex zusätzlich brauchen (aus den .fls-Dateien eines Testbuilds ermittelt)
-RUN tlmgr update --self \
- && tlmgr install \
-      bookman courier gillius kpfonts initials cfr-initials \
+# Der CTAN-Redirector wählt zufällig einen Mirror; einer lieferte Ende 2026 eine kaputte Signatur.
+# Darum der Reihe nach mehrere Repositories probieren.
+RUN pkgs="bookman courier gillius kpfonts initials cfr-initials \
       babel-german contour enumitem environ fontaxes gensymb hang lettrine lipsum \
       multitoc numprint pdfcol ragged2e sttools tcolorbox tikzfill titlesec tocloft \
-      trimspaces xkeyval \
-      fontawesome5 makeindex
+      trimspaces xkeyval fontawesome5 makeindex" \
+ && for repo in https://mirror.ctan.org/systems/texlive/tlnet \
+                https://ftp.fau.de/ctan/systems/texlive/tlnet \
+                https://mirrors.mit.edu/CTAN/systems/texlive/tlnet; do \
+      tlmgr option repository "$repo" && tlmgr update --self && tlmgr install $pkgs && ok=1 && break; \
+      echo "Repository $repo fehlgeschlagen, nächstes" >&2; \
+    done \
+ && [ -n "$ok" ]
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends just \
