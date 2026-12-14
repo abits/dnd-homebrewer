@@ -7,6 +7,7 @@
 --   > [!monster|2024 frame]          Stat Block im Layout von 2024 (dnd-extras.sty)
 --   > [!spell], [!item], [!feat]     \DndSpellHeader, \DndItemHeader, \DndFeatHeader
 --   > [!spelllist] Titel             mehrspaltige Liste
+--   > [!placeholder|map wide 8cm] Titel   schraffierter Rahmen für ein fehlendes Bild, Text = Beschreibung
 -- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
 -- [!table] übernimmt dnd-layout.lua.
 
@@ -444,6 +445,30 @@ local function spelllist(title, body)
 end
 
 ---------------------------------------------------------------------------
+-- Platzhalter für Bilder und Karten: > [!placeholder|map wide 8cm] Titel / > [!placeholder|12x6cm] Titel
+
+local placeholders = 0
+
+local function placeholder(opts, title, body)
+  local de = stringify(meta.lang or ""):match("^de")
+  local width, height = "\\linewidth", "6cm"
+  for o in pairs(opts) do
+    if type(o) == "string" then
+      local o2 = o:gsub(",", ".")
+      local w, h, u = o2:match("^(%d+%.?%d*)x(%d+%.?%d*)(c?m?m)$")
+      if w then width, height = w .. u, h .. u
+      elseif o2:match("^%d+%.?%d*c?m?m$") then height = o2 end
+    end
+  end
+  local label = opts.map and (de and "Karte" or "Map") or (de and "Bild" or "Art")
+  local desc = pandoc.write(pandoc.Pandoc(body), "latex"):gsub("^%s+", ""):gsub("%s+$", "")
+  placeholders = placeholders + 1
+  io.stderr:write("[dnd-blocks] Platzhalter: " .. label .. (#title > 0 and (" „" .. stringify(title) .. "“") or "") .. "\n")
+  return pandoc.Blocks { raw("\\DndPlaceholder{" .. (de and "comma" or "period") .. "}{" .. label .. "}{" .. width
+    .. "}{" .. height .. "}{" .. tex(title) .. "}{" .. desc .. "}") }
+end
+
+---------------------------------------------------------------------------
 
 local function callout(bq)
   local kind, opts, title, body = callout_head(bq)
@@ -453,6 +478,7 @@ local function callout(bq)
   if kind == "item" then return wrap(item(body), opts) end
   if kind == "feat" then return wrap(feat(body), opts) end
   if kind == "spelllist" then return wrap(spelllist(title, body), opts) end
+  if kind == "placeholder" then return wrap(placeholder(opts, title, body), opts) end
   return box(kind, opts, title, body)
 end
 
@@ -489,5 +515,11 @@ function Pandoc(doc)
   doc = doc:walk { BlockQuote = callout }
   if used_index then doc.meta["index"] = true end
   if meta.wide and stringify(meta.wide) == "here" then doc.meta["wide-here"] = true end
+  -- Liste offener Bilder am Buchende, nur wenn es Platzhalter gibt
+  if meta["placeholder-list"] and placeholders > 0 then
+    doc.meta["placeholder-list"] = stringify(meta.lang or ""):match("^de") and "Offene Bilder" or "Missing Art"
+  else
+    doc.meta["placeholder-list"] = nil
+  end
   return doc
 end

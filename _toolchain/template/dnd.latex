@@ -64,6 +64,11 @@ $endif$
 \DndColsBegin
 $body$
 \DndColsEnd
+$if(placeholder-list)$
+\clearpage\DndColsBegin
+\DndPlaceholderList{$placeholder-list$}
+\DndColsEnd
+$endif$
 $if(index)$
 \printindex
 $endif$

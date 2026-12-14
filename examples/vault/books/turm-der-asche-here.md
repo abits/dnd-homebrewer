@@ -9,6 +9,7 @@ toc: true
 bg: full
 theme-color: PhbLightGreen
 dropcap: true
+placeholder-list: true
 ort: Aschenfurt
 schurke: Vaelra die Glutzunge
 ---

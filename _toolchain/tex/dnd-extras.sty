@@ -72,3 +72,28 @@
   \def\DndTFHead{&&{\tiny #1}&{\tiny #2}}%
   \tabularx{\linewidth}{@{}*{2}{*{4}{>{\centering\arraybackslash}X}@{\hspace{4pt}}}*{4}{>{\centering\arraybackslash}X}@{}}
   \DndTFHead&\DndTFHead&\DndTFHead\\}{\endtabularx\endgroup\par\addvspace{2pt}}
+
+% Platzhalter für Bilder und Karten ([!placeholder|map wide 8cm]): schraffierter Rahmen in genau der Größe,
+% die das Bild später bekommt, mit Titel, Beschreibung und Maßen. Jeder Platzhalter landet in der Liste
+% \DndPlaceholderList (Frontmatter "placeholder-list: true").
+\RequirePackage{tikz}
+\usetikzlibrary{patterns,calc}
+% \DndPlaceholder{comma|period}{Art}{Breite}{Höhe}{Titel}{Beschreibung}
+\newcommand{\DndPlaceholder}[6]{\par\addvspace{8pt plus 2pt}%
+  \begingroup\centering\setlength{\parindent}{0pt}%
+  \pgfmathsetmacro{\DndPhW}{(#3)/28.45274}\pgfmathsetmacro{\DndPhH}{(#4)/28.45274}%
+  \def\DndPhSize{\pgfmathprintnumber[fixed,precision=1,use #1]{\DndPhW}\,\texttimes\,\pgfmathprintnumber[fixed,precision=1,use #1]{\DndPhH}\,cm}%
+  \phantomsection\addcontentsline{lop}{DndPlaceholder}{#2\ifx\relax#5\relax\else: #5\fi\ (\DndPhSize)}%
+  \begin{tikzpicture}
+    \path[fill=gray!12, postaction={pattern=north east lines, pattern color=gray!45}] (0,0) rectangle (#3,#4);
+    \draw[gray!70, dashed, line width=0.8pt] (0,0) rectangle (#3,#4);
+    \node[fill=white, fill opacity=0.85, text opacity=1, rounded corners=2pt, inner sep=4pt,
+      text width=(#3)-1.2cm, align=center, font=\footnotesize] at ($(0,0)!0.5!(#3,#4)$)
+      {{\bfseries\MakeUppercase{#2}\ifx\relax#5\relax\else: #5\fi}\par #6\par\smallskip{\scriptsize\DndPhSize}};
+  \end{tikzpicture}\par
+  \endgroup\addvspace{8pt plus 2pt}}
+\newcommand*{\l@DndPlaceholder}{\@dottedtocline{1}{0em}{0em}}
+% eigenes \@starttoc: multitoc (von rpgtex geladen) setzt nur toc/lot/lof, andere Listen bleiben leer
+\newcommand{\DndPlaceholderList}[1]{\section*{#1}\markboth{#1}{#1}\begingroup\makeatletter\@input{\jobname.lop}%
+  \if@filesw\newwrite\tf@lop\immediate\openout\tf@lop\jobname.lop\relax\fi\endgroup}
+\def\toclevel@DndPlaceholder{1}
