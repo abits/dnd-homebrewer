@@ -174,8 +174,8 @@ local function image(img)
   img.src, img.caption, img.classes = file, {}, {}
   if opt == "wide" then
     return nil, pandoc.RawBlock("latex",
-      "\\begin{figure*}[tbp]\\centering\\includegraphics[width=\\textwidth,height=0.45\\textheight,keepaspectratio]{"
-      .. file .. "}\\end{figure*}")
+      "\\DndWideBegin\\centering\\includegraphics[width=\\textwidth,height=0.45\\textheight,keepaspectratio]{"
+      .. file .. "}\\DndWideEnd")
   end
   local w = opt:match("^(%d+)")
   if w then img.attributes.width = w .. "px" end

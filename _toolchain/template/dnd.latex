@@ -1,5 +1,5 @@
 % Pandoc-Template für rpgtex (dndbook). Variablen kommen aus dem Frontmatter der Buch-Notiz.
-\documentclass[10pt,twoside,twocolumn,openany,nodeprecatedcode$if(bg)$,bg=$bg$$endif$]{dndbook}
+\documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,openany,nodeprecatedcode$if(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,booktabs,array,calc}
 \usepackage{multicol,fontawesome5}
@@ -9,6 +9,9 @@ $if(index)$
 $endif$
 \usepackage[hidelinks]{hyperref}
 \usepackage{dnd-fixes,dnd-extras}
+$if(wide-here)$
+\DndWideHere
+$endif$
 
 % Von Pandocs LaTeX-Writer erwartete Makros
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
@@ -58,7 +61,9 @@ $if(toc)$
 \tableofcontents
 \clearpage
 $endif$
+\DndColsBegin
 $body$
+\DndColsEnd
 $if(index)$
 \printindex
 $endif$

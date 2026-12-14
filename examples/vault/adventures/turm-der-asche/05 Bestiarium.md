@@ -6,4 +6,6 @@ Die folgenden Kreaturen kommen in diesem Abenteuer vor. Die Spielwerte folgen de
 
 ![[Kellerratten-Schwarm]]
 
+![[Aschenwichtel]]
+
 ![[Aschendrache]]
