@@ -22,7 +22,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Notiz einbetten | `![[Notiz]]`, `#Abschnitt`, `#^block` | – | ✓ |
 | Querverweis | `[[Notiz#Abschnitt\|Text]]` | `\hyperref` + Seitenzahl | ✓ |
 | Bild | `![[bild.png]]`, `![[bild.png\|300]]` | `\includegraphics` | ✓ |
-| Bild/Karte volle Breite | `![[karte.png\|wide]]` | `figure*` | ✓ |
+| Bild/Karte volle Breite | `![[karte.png\|wide]]` | `\DndWideBegin` (Float oder an Ort und Stelle) | ✓ |
 | Nicht drucken | `%% … %%` | – | ✓ |
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
 | Seitenumbruch | `\page` | neue Seite, Floats wandern mit | ✓ |
@@ -37,7 +37,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Vorlesetext | `> [!descriptive]` | `DndReadAloud` | ✓ |
 | Sidebar | `> [!sidebar\|float] Titel` | `DndSidebar` | ✓ |
 | Zitat mit Quelle | `> [!quote]` | kursiver Block, Quelle rechts | ✓ |
-| Volle Breite | `\|wide` an jedem Block | `DndWide` (Float) | ✓ oben auf der nächsten Seite, siehe Grenzen |
+| Volle Breite | `\|wide` an jedem Block | `\DndWideBegin` … `\DndWideEnd` | ✓ Standard: oben auf der nächsten Seite; mit `wide: here` an Ort und Stelle |
 | Boxfarbe | `\|PhbMauve` am Block, `theme-color:` | `\DndSetThemeColor` | ✓ |
 | Areas | `### Torhaus {.area}`, `{.subarea}` | `\DndArea`, `\DndSubArea` | ✓ |
 | Abstand | `:` / `::` / `:::` auf eigener Zeile | `\vspace` | ✓ |
@@ -53,7 +53,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Variablen | `$[name]` | Wert aus dem Frontmatter | ✓ |
 | Icons | `:fas_dice_d20:`, `:far_…:`, `:fab_…:` | `\faIcon` (fontawesome5) | ✓ |
 | Index | `[Begriff]{.idx}` | `\index`, Register am Ende | ✓ |
-| Stat Block 2024 | – | – | ○ Wunschliste (rpgtex kann nur 2014) |
+| Stat Block 2024 | `> [!monster\|2024 frame]` | eigenes Layout in `dnd-extras.sty` | ✓ |
 
 ## Text und Struktur
 
@@ -200,6 +200,48 @@ So wird übersetzt:
 
 Abschnitte im Stat Block: `### Actions`, `### Reactions`, `### Legendary Actions`, `### Lair Actions` (deutsch: `Aktionen`, `Reaktionen`, `Legendäre Aktionen`, `Hortaktionen`). Unter *Legendary Actions* werden `***Name.***`-Einträge zu legendären Aktionen.
 
+### Stat Block 2024
+
+Mit der Option `2024` setzt die Toolchain den Stat Block im Layout der Regeln von 2024: Initiative neben der RK, keine roten Linien zwischen den Werten, Attributstabelle mit Modifikator und Rettungswurf, Ausrüstung und HG mit EP und Übungsbonus. rpgtex kennt nur 2014, das Layout kommt aus `_toolchain/tex/dnd-extras.sty`. `frame`, `wide` und Farbe funktionieren wie oben.
+
+```markdown
+> [!monster|2024 frame]
+> ## Aschenwichtel
+> *Kleines Elementar, chaotisch böse*
+> ___
+> **RK** :: 13
+> **Initiative** :: +3
+> **TP** :: `dice:5d6`
+> **Bewegungsrate** :: 9 m, Fliegen 9 m
+> ___
+> | STR | GES | KON | INT | WEI | CHA |
+> |:---:|:---:|:---:|:---:|:---:|:---:|
+> | 6 | 16 +5 | 12 | 8 | 10 | 11 |
+> ___
+> **Fertigkeiten** :: Heimlichkeit +5
+> **Anfälligkeiten** :: Kälte
+> **Immunitäten** :: Feuer; Vergiftet
+> **Ausrüstung** :: Kurzschwert
+> **Sinne** :: Dunkelsicht 18 m, passive Wahrnehmung 10
+> **Sprachen** :: Ignal
+> **HG** :: 1/2
+> ___
+> ### Aktionen
+> ***Glutkralle.*** *Nahkampfangriffswurf:* +5, Reichweite 1,5 m. *Treffer:* `dice:1d6+3` Hiebschaden.
+>
+> ### Bonusaktionen
+> ***Aschewolke.*** Der Wichtel wird bis zum Beginn seines nächsten Zugs unsichtbar.
+```
+
+So wird übersetzt:
+
+- **Attributstabelle:** Eine Zelle ist `Wert` oder `Wert Rettungswurf` (`16 +5`). Den Modifikator rechnet die Toolchain aus. Ohne Rettungswurf in der Zelle gilt der Modifikator, außer die Zeile `Rettungswürfe :: Ges +5, Wei +2` (bzw. `Saving Throws :: Dex +5`) nennt einen. `16 (+3)` aus 2014er Blöcken geht auch.
+- **Initiative:** Eine reine Zahl wie `+3` wird zu „+3 (13)“. Alles andere bleibt, wie du es schreibst.
+- **HG:** Eine reine Zahl wie `1/2` wird zu „1/2 (EP 100; ÜB +2)“. Alles andere bleibt.
+- **Labels** (englisch/deutsch, auch Kürzel): Armor Class/AC/Rüstungsklasse/RK, Initiative, Hit Points/HP/Trefferpunkte/TP, Speed/Bewegungsrate, Saving Throws/Rettungswürfe, Skills/Fertigkeiten, Vulnerabilities/Anfälligkeiten, Resistances/Resistenzen, Immunities/Immunitäten, Gear/Ausrüstung, Senses/Sinne, Languages/Sprachen, Challenge/CR/HG. Die 2014er Namen (Damage Resistances …) gehen auch, Condition Immunities hängt die Toolchain mit „;“ an die Immunitäten an.
+- Gedruckt werden die Labels in der Sprache der Buch-Notiz: RK, TP, HG, EP, ÜB, RW bei `lang: de`, sonst AC, HP, CR, XP, PB, SAVE.
+- Abschnitte wie bei 2014; für 2024 typisch sind `### Merkmale` (Traits) und `### Bonusaktionen` (Bonus Actions).
+
 ## Zauber, Gegenstände, Talente
 
 ```markdown
@@ -246,9 +288,22 @@ Icon-Namen wie auf [fontawesome.com](https://fontawesome.com/v5/search), mit `_`
 
 ## Grenzen
 
-- **`wide` ist ein Float.** Breite Blöcke, Tabellen und Bilder erscheinen oben auf der nächsten Seite (oder auf einer eigenen Seite, wenn sie sehr groß sind), nicht genau an der Stelle im Text wie in Homebrewery. LaTeX kann im zweispaltigen Satz nur so verlässlich über beide Spalten setzen. Ein Versuch mit `strip` (an Ort und Stelle) hat Text überdeckt, sobald darüber Bilder oder Stat Blocks standen.
+- **`wide` im Standardmodus ist ein Float.** Breite Blöcke, Tabellen und Bilder erscheinen oben auf der nächsten Seite (oder auf einer eigenen Seite, wenn sie sehr groß sind), nicht genau an der Stelle im Text. Ein Versuch mit `strip` (an Ort und Stelle im nativen Zweispaltensatz) hat Text überdeckt, sobald darüber Bilder oder Stat Blocks standen.
 - **Kapitelanfang leert die Float-Warteschlange.** Steht ein breiter Block kurz vor dem Kapitelende, landet er allein auf einer Seite vor dem nächsten Kapitel.
-- Stat Blocks folgen dem Layout von 2014.
+
+### `wide` an Ort und Stelle: `wide: here`
+
+Mit `wide: here` in der Buch-Notiz landen breite Blöcke genau dort, wo sie im Text stehen, wie in Homebrewery. Dafür setzt die Toolchain den Text anders: einspaltige Seite, Spalten mit `multicols`. Vor einem breiten Block gleicht sie die Spalten aus, setzt den Block über die volle Breite und beginnt darunter neue Spalten. Der Beispiel-Vault baut das Abenteuer in beiden Modi (`books/turm-der-asche.md` und `books/turm-der-asche-here.md`).
+
+Was sich dabei ändert:
+
+- **Kein `float` bei der Sidebar.** `[!sidebar|float]` steht an Ort und Stelle statt unten in der Spalte (`multicols` kennt keine Spalten-Floats).
+- **Kommentarboxen, Vorlesetext und Sidebars brechen nicht um.** tcolorbox schätzt den Platz in `multicols` falsch und würde sonst vor der Box die Spalte wechseln. Eine sehr lange Box ragt deshalb unten aus der Spalte; teile sie dann auf. Stat Blocks brechen weiter um.
+- **Ausgeglichene Spalten am Kapitelende und vor breiten Blöcken.** Ist rechts ein großer Block, der nicht umbricht (Tabelle, Bild), bleibt links Platz frei.
+- **Ein breiter Block, der nicht mehr auf die Seite passt,** rutscht auf die nächste; der Rest der Seite bleibt leer (die Seiten werden nicht auf volle Höhe gestreckt).
+- `\column` wechselt die Spalte, `\page` schließt die Spalten und beginnt eine neue Seite.
+
+Empfehlung: Standardmodus für lange Bücher mit vielen Boxen, `wide: here`, wenn eine Karte oder ein Stat Block genau an seiner Textstelle stehen muss. Prüf das PDF danach einmal durch.
 
 ## Bewusst nicht unterstützt
 

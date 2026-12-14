@@ -9,12 +9,66 @@
   colback=statblockbg, #1
 }
 
-% Volle Breite (Homebrewery "wide"): als Float oben auf der nächsten Seite (bzw. auf einer Float-Seite).
-% shortcut: nicht an Ort und Stelle wie in Homebrewery. cuted/strip konnte das, überlappt aber den Text
-% darüber, sobald dort Überschriften, Bilder oder Stat Blocks stehen. Upgrade nur mit eigenem Output-Routine-Code.
-\newenvironment{DndWide}{\begin{figure*}[tp]}{\end{figure*}}
+% Volle Breite (Homebrewery "wide"). Zwei Satzmodi, Wahl per Frontmatter "wide: here":
+%  - Standard (float): nativer Zweispaltensatz, wide ist ein figure*-Float oben auf der nächsten Seite.
+%    cuted/strip (an Ort und Stelle im nativen Zweispaltensatz) überdeckt Text, deshalb nicht verwendet.
+%  - here (\DndWideHere): einspaltige Klasse, Text in multicols. wide beendet die Spalten (gleicht sie aus),
+%    setzt den Block über die volle Breite und beginnt neue Spalten. Spalten-Floats gibt es dann nicht.
+\newif\ifDndCols
+\newcommand{\DndColsBegin}{}
+\newcommand{\DndColsEnd}{}
+\newcommand{\DndWideBegin}{\begin{figure*}[tp]}
+\newcommand{\DndWideEnd}{\end{figure*}}
+\newcommand{\DndWideBoxBefore}{}
+\newcommand{\DndWideBoxAfter}{}
+\tcbset{dnd wide box/.style={float*,width=\textwidth+8pt}, dnd float/.style={float=!b}, dnd box/.style={}}
+% Haken für Satzmodus-abhängige Optionen an den Textboxen (dnd box)
+\NewEnvironmentCopy{DndCommentBase}{DndComment}
+\RenewDocumentEnvironment{DndComment}{O{} m}{\begin{DndCommentBase}[dnd box,#1]{#2}}{\end{DndCommentBase}}
+\NewEnvironmentCopy{DndReadAloudBase}{DndReadAloud}
+\RenewDocumentEnvironment{DndReadAloud}{O{}}{\begin{DndReadAloudBase}[dnd box,#1]}{\end{DndReadAloudBase}}
+\NewEnvironmentCopy{DndSidebarBase}{DndSidebar}
+\RenewDocumentEnvironment{DndSidebar}{O{} m}{\begin{DndSidebarBase}[dnd box,#1]{#2}}{\end{DndSidebarBase}}
+\newenvironment{DndWide}{\DndWideBegin}{\DndWideEnd}
 
 % Homebrewery-Umbrüche. \page ist kein \clearpage, damit wartende Floats (wide)
 % oben auf der neuen Seite landen statt allein auf einer eigenen.
 \providecommand{\page}{\if@firstcolumn\newpage\mbox{}\newpage\else\newpage\fi}
 \providecommand{\column}{\newpage}
+
+\newcommand{\DndColsOpen}{\global\DndColstrue\begin{multicols}{2}}
+\newcommand{\DndColsClose}{\end{multicols}\global\DndColsfalse}
+\newcommand{\DndWideHere}{%
+  \setlength{\columnsep}{0.25in}% wie rpgtex im Zweispaltensatz
+  \raggedcolumns\raggedbottom% Spalten und Seiten nicht strecken, wenn ein breiter Block nicht mehr passt
+  \renewcommand{\DndColsBegin}{\ifDndCols\else\expandafter\DndColsOpen\fi}%
+  \renewcommand{\DndColsEnd}{\ifDndCols\expandafter\DndColsClose\fi}%
+  \renewcommand{\DndWideBegin}{\DndColsEnd\par\addvspace{8pt plus 2pt}\begingroup\centering}%
+  \renewcommand{\DndWideEnd}{\par\endgroup\addvspace{8pt plus 2pt}\DndColsBegin}%
+  \renewcommand{\DndWideBoxBefore}{\DndColsEnd\par}%
+  \renewcommand{\DndWideBoxAfter}{\par\DndColsBegin}%
+  % Kurze Boxen nicht umbrechen: tcolorbox schätzt den Restplatz in multicols falsch und erzwingt sonst
+  % einen Spaltenwechsel vor der Box. shortcut: sehr lange Boxen ragen dann über die Spalte hinaus.
+  \tcbset{dnd wide box/.style={width=\textwidth+8pt}, dnd float/.style={}, dnd box/.style={unbreakable}}%
+  \renewcommand{\page}{\DndColsEnd\clearpage\DndColsBegin}%
+  \renewcommand{\column}{\ifDndCols\columnbreak\fi}%
+}
+
+% Stat Block im Layout von 2024 ([!monster|2024]). Box, Name und Typzeile kommen von rpgtex (DndMonster*),
+% neu sind die Zeilen ohne rote Linien und die Attributstabelle mit Modifikator und Rettungswurf.
+\RequirePackage{colortbl,tabularx}
+\definecolor{DndTFP}{HTML}{EDE3D1}
+\definecolor{DndTFPDark}{HTML}{DFD1B8}
+\definecolor{DndTFM}{HTML}{E6E0E8}
+\definecolor{DndTFMDark}{HTML}{D6CCDA}
+\newenvironment{DndTFBlock}{\par\addvspace{4pt}\noindent\begin{minipage}{\linewidth}\raggedright
+  \setlength{\parindent}{0pt}\hangindent=1em\everypar{\hangindent=1em}}{\end{minipage}\par\addvspace{2pt}}
+\newcommand{\DndTFAttr}[2]{{\color{titlered}\textbf{#1}}~#2}
+\newcommand{\DndTFGap}{\hspace{1.5em}}
+% \DndTFAbil{Spalte}{P|M}{Name}{Wert}{Mod}{RW}
+\newcommand{\DndTFAbil}[6]{\cellcolor{DndTF#2}\textbf{#3}&\cellcolor{DndTF#2}#4&\cellcolor{DndTF#2Dark}#5&\cellcolor{DndTF#2Dark}#6}
+\newenvironment{DndTFAbilities}[2]{\par\addvspace{4pt}\noindent\begingroup
+  \setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.2}\footnotesize
+  \def\DndTFHead{&&{\tiny #1}&{\tiny #2}}%
+  \tabularx{\linewidth}{@{}*{2}{*{4}{>{\centering\arraybackslash}X}@{\hspace{4pt}}}*{4}{>{\centering\arraybackslash}X}@{}}
+  \DndTFHead&\DndTFHead&\DndTFHead\\}{\endtabularx\endgroup\par\addvspace{2pt}}

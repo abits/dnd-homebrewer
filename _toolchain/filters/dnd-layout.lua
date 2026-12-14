@@ -67,7 +67,7 @@ local function dndtable(t, opts)
   local tex = "\\begin{DndTable}" .. opt .. "{" .. table.concat(spec) .. "}\n"
     .. table.concat(lines, "\n") .. "\n\\end{DndTable}"
   if opts.frame then tex = "\\begin{DndFrame}\n" .. tex .. "\n\\end{DndFrame}" end
-  if opts.wide then tex = "\\begin{DndWide}\n" .. tex .. "\n\\end{DndWide}" end
+  if opts.wide then tex = "\\DndWideBegin\n" .. tex .. "\n\\DndWideEnd" end
   return pandoc.RawBlock("latex", tex)
 end
 
@@ -113,7 +113,10 @@ local function header(h)
     if prefix and (s:match("^Teil") or s:match("^Part")) then
       title = pandoc.Inlines(s:sub(#prefix + 1))
     end
-    return pandoc.RawBlock("latex", "\\part{" .. tex(title) .. "}" .. label(h))
+    return pandoc.RawBlock("latex", "\\DndColsEnd\n\\part{" .. tex(title) .. "}" .. label(h) .. "\n\\DndColsBegin")
+  elseif h.level == 1 then
+    -- Kapitel über die volle Breite; im Modus "wide: here" Spalten davor schließen, danach öffnen
+    return { pandoc.RawBlock("latex", "\\DndColsEnd"), h, pandoc.RawBlock("latex", "\\DndColsBegin") }
   elseif h.classes:includes("area") then
     return pandoc.RawBlock("latex", "\\DndArea{" .. tex(h.content) .. "}" .. label(h))
   elseif h.classes:includes("subarea") then

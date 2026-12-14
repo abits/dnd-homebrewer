@@ -4,6 +4,7 @@
 --   > [!sidebar|float] Titel         DndSidebar
 --   > [!quote]                       Zitat, Zeile mit „—“ wird Quelle
 --   > [!monster|frame wide]          DndMonster mit allen Unterbefehlen
+--   > [!monster|2024 frame]          Stat Block im Layout von 2024 (dnd-extras.sty)
 --   > [!spell], [!item], [!feat]     \DndSpellHeader, \DndItemHeader, \DndFeatHeader
 --   > [!spelllist] Titel             mehrspaltige Liste
 -- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
@@ -61,11 +62,11 @@ end
 -- Farbe und volle Breite um einen fertigen Block legen
 local function wrap(blocks, opts)
   local out = pandoc.Blocks {}
-  if opts.wide then out:insert(raw("\\begin{DndWide}")) end
+  if opts.wide then out:insert(raw("\\DndWideBegin")) end
   if opts.color then out:insert(raw("\\begingroup\\DndSetThemeColor[" .. opts.color .. "]")) end
   out:extend(blocks)
   if opts.color then out:insert(raw("\\endgroup")) end
-  if opts.wide then out:insert(raw("\\end{DndWide}")) end
+  if opts.wide then out:insert(raw("\\DndWideEnd")) end
   return out
 end
 
@@ -132,7 +133,7 @@ local function box(kind, opts, title, body)
   if style == "readaloud" then
     out = env("DndReadAloud", "", body)
   elseif style == "sidebar" then
-    out = env("DndSidebar", (opts.float and "[float=!b]" or "") .. "{" .. tex(title) .. "}", body)
+    out = env("DndSidebar", (opts.float and "[dnd float]" or "") .. "{" .. tex(title) .. "}", body)
   elseif style == "quote" then
     out = quote_box(body)
   else
@@ -185,8 +186,121 @@ local function ability_scores(t)
   return raw("\\DndMonsterAbilityScores" .. keyvals(ABILITIES, vals))
 end
 
+---------------------------------------------------------------------------
+-- Monster im Layout von 2024 (> [!monster|2024 frame]). rpgtex kennt nur 2014, das Layout kommt aus dnd-extras.sty.
+
+local KEYS24 = {
+  ["armor class"] = "ac", ["ac"] = "ac", ["rüstungsklasse"] = "ac", ["rk"] = "ac",
+  ["initiative"] = "init", ["ini"] = "init",
+  ["hit points"] = "hp", ["hp"] = "hp", ["trefferpunkte"] = "hp", ["tp"] = "hp",
+  ["speed"] = "speed", ["bewegungsrate"] = "speed", ["geschwindigkeit"] = "speed",
+  ["saving throws"] = "saves", ["rettungswürfe"] = "saves",
+  ["skills"] = "skills", ["fertigkeiten"] = "skills",
+  ["vulnerabilities"] = "vuln", ["damage vulnerabilities"] = "vuln", ["anfälligkeiten"] = "vuln", ["schadensanfälligkeiten"] = "vuln",
+  ["resistances"] = "res", ["damage resistances"] = "res", ["resistenzen"] = "res", ["schadensresistenzen"] = "res",
+  ["immunities"] = "imm", ["damage immunities"] = "imm", ["immunitäten"] = "imm", ["schadensimmunitäten"] = "imm",
+  ["condition immunities"] = "cimm", ["zustandsimmunitäten"] = "cimm",
+  ["gear"] = "gear", ["ausrüstung"] = "gear",
+  ["senses"] = "senses", ["sinne"] = "senses",
+  ["languages"] = "lang", ["sprachen"] = "lang",
+  ["challenge"] = "cr", ["cr"] = "cr", ["herausforderung"] = "cr", ["herausforderungsgrad"] = "cr", ["hg"] = "cr",
+}
+local LABELS24 = {
+  en = { ac = "AC", init = "Initiative", hp = "HP", speed = "Speed", skills = "Skills", vuln = "Vulnerabilities",
+    res = "Resistances", imm = "Immunities", gear = "Gear", senses = "Senses", lang = "Languages", cr = "CR",
+    xp = "XP", pb = "PB", mod = "MOD", save = "SAVE", abil = { "Str", "Dex", "Con", "Int", "Wis", "Cha" }, sep = "," },
+  de = { ac = "RK", init = "Initiative", hp = "TP", speed = "Bewegungsrate", skills = "Fertigkeiten", vuln = "Anfälligkeiten",
+    res = "Resistenzen", imm = "Immunitäten", gear = "Ausrüstung", senses = "Sinne", lang = "Sprachen", cr = "HG",
+    xp = "EP", pb = "ÜB", mod = "MOD", save = "RW", abil = { "Str", "Ges", "Kon", "Int", "Wei", "Cha" }, sep = "." },
+}
+-- Namen in der Rettungswurf-Zeile ("Dex +4, Wis +3") → Spalte der Attributstabelle
+local ABIL_IDX = { str = 1, dex = 2, ges = 2, con = 3, kon = 3, int = 4, wis = 5, wei = 5, cha = 6 }
+local CR_XP = { ["0"] = 10, ["1/8"] = 25, ["1/4"] = 50, ["1/2"] = 100, ["1"] = 200, ["2"] = 450, ["3"] = 700,
+  ["4"] = 1100, ["5"] = 1800, ["6"] = 2300, ["7"] = 2900, ["8"] = 3900, ["9"] = 5000, ["10"] = 5900, ["11"] = 7200,
+  ["12"] = 8400, ["13"] = 10000, ["14"] = 11500, ["15"] = 13000, ["16"] = 15000, ["17"] = 18000, ["18"] = 20000,
+  ["19"] = 22000, ["20"] = 25000, ["21"] = 33000, ["22"] = 41000, ["23"] = 50000, ["24"] = 62000, ["25"] = 75000,
+  ["26"] = 90000, ["27"] = 105000, ["28"] = 120000, ["29"] = 135000, ["30"] = 155000 }
+
+local function signed(n) return n < 0 and ("--" .. -n) or ("+" .. n) end
+local function thousands(n, sep) return (tostring(n):reverse():gsub("(%d%d%d)(%d)", "%1" .. sep .. "%2"):reverse()) end
+
+local function cr24(v, L)
+  local cr = stringify(v):match("^%s*([%d/]+)%s*$")
+  if not (cr and CR_XP[cr]) then return tex(v) end
+  local n = cr:match("/") and 0 or tonumber(cr)
+  local pb = n < 5 and 2 or math.min(9, 2 + math.ceil((n - 4) / 4))
+  return cr .. " (" .. L.xp .. " " .. thousands(CR_XP[cr], L.sep) .. "; " .. L.pb .. " +" .. pb .. ")"
+end
+
+-- Attributstabelle 2024: Zelle "Wert" oder "Wert Rettungswurf" (z. B. "15 +4")
+local function scores24(t, saves, L)
+  local row = t.bodies[1] and t.bodies[1].body[1]
+  if not row then fail("Monster: Attributstabelle ohne Werte-Zeile") end
+  local cells = {}
+  for c = 1, 6 do
+    local s = row.cells[c] and stringify(row.cells[c].contents) or "10"
+    local score = tonumber(s:match("^%s*(%d+)")) or 10
+    local mod = math.floor((score - 10) / 2)
+    local save = tonumber((s:match("^%s*%d+%s*%(?[+-]%d+%)?%s+([+-]%d+)") or s:match("^%s*%d+%s+([+-]%d+)%s*$") or ""):gsub("^%+", ""), 10)
+    save = save or saves[c] or mod
+    cells[c] = "\\DndTFAbil{" .. (c % 3 == 0 and 3 or c % 3) .. "}{" .. (c <= 3 and "P" or "M") .. "}{" .. L.abil[c] .. "}{"
+      .. score .. "}{" .. signed(mod) .. "}{" .. signed(save) .. "}"
+  end
+  return raw("\\begin{DndTFAbilities}{" .. L.mod .. "}{" .. L.save .. "}\n"
+    .. cells[1] .. "&" .. cells[2] .. "&" .. cells[3] .. "\\\\\n"
+    .. cells[4] .. "&" .. cells[5] .. "&" .. cells[6] .. "\\\\\n\\end{DndTFAbilities}")
+end
+
+local meta = {}
+
+-- wide: im Standardmodus ein tcolorbox-Float (float*), mit "wide: here" an Ort und Stelle (dnd-extras.sty)
+local function monster_box(opts, name, inner)
+  local out = env(opts.frame and "DndMonsterBg" or "DndMonsterNoBg", (opts.wide and "[dnd wide box]" or "") .. "{" .. tex(name) .. "}", inner)
+  out = wrap(out, { color = opts.color })
+  -- außerhalb der Farbgruppe, weil der Modus "wide: here" hier die Spalten schließt
+  if opts.wide then out:insert(1, raw("\\DndWideBoxBefore")); out:insert(raw("\\DndWideBoxAfter")) end
+  return out
+end
+
+local function monster24(opts, name, mtype, fields, scores, rest)
+  local L = (stringify(meta.lang or ""):match("^de") and LABELS24.de) or LABELS24.en
+  local saves = {}
+  if fields.saves then
+    for ab, n in stringify(fields.saves):gmatch("(%a+)%.?%s*([+-]%d+)") do
+      local i = ABIL_IDX[lower(ab):sub(1, 3)]
+      if i then saves[i] = tonumber((n:gsub("^%+", ""))) end
+    end
+  end
+  if fields.cimm then
+    fields.imm = fields.imm and (fields.imm .. pandoc.Inlines { pandoc.Str(";"), pandoc.Space() } .. fields.cimm) or fields.cimm
+  end
+  local function attr(k, v) return "\\DndTFAttr{" .. L[k] .. "}{" .. v .. "}" end
+  local inner = pandoc.Blocks {}
+  if mtype then inner:insert(raw("\\DndMonsterType{" .. tex(mtype) .. "}")) end
+  local first = attr("ac", fields.ac and tex(fields.ac) or "10")
+  if fields.init then
+    local v = stringify(fields.init)
+    local n = v:match("^%s*([+-]?%d+)%s*$")
+    v = n and (signed(tonumber((n:gsub("^%+", "")))) .. " (" .. (10 + tonumber((n:gsub("^%+", "")))) .. ")") or tex(fields.init)
+    first = first .. "\\DndTFGap" .. attr("init", v)
+  end
+  inner:insert(raw("\\begin{DndTFBlock}\n" .. first .. "\\par\n" .. attr("hp", fields.hp and tex(fields.hp) or "--")
+    .. "\\par\n" .. attr("speed", fields.speed and tex(fields.speed) or "--") .. "\n\\end{DndTFBlock}"))
+  if scores then inner:insert(scores24(scores, saves, L)) end
+  local det = {}
+  for _, k in ipairs { "skills", "vuln", "res", "imm", "gear", "senses", "lang" } do
+    if fields[k] then det[#det + 1] = attr(k, tex(fields[k])) end
+  end
+  if fields.cr then det[#det + 1] = attr("cr", cr24(fields.cr, L)) end
+  if #det > 0 then inner:insert(raw("\\begin{DndTFBlock}\n" .. table.concat(det, "\\par\n") .. "\n\\end{DndTFBlock}")) end
+  inner:extend(rest)
+  if opts.wide then inner:insert(1, raw("\\begin{multicols}{2}")); inner:insert(raw("\\end{multicols}")) end
+  return monster_box(opts, name, inner)
+end
+
 local function monster(opts, body)
   local name, mtype, basics, details, scores = nil, nil, {}, {}, nil
+  local fields, tf = {}, opts["2024"]
   local rest = pandoc.Blocks {}
   local list, list_env -- offene Liste (Zauber oder legendäre Aktionen)
   local legendary = false
@@ -209,8 +323,10 @@ local function monster(opts, body)
     elseif b.t == "HorizontalRule" then
       -- Trennlinien setzt rpgtex selbst
     elseif b.t == "Table" and not scores then
-      scores = ability_scores(b)
-    elseif key and (BASICS[lower(stringify(key))] or DETAILS[lower(stringify(key))]) and #rest == 0 and not list then
+      scores = tf and b or ability_scores(b)
+    elseif tf and key and KEYS24[lower(stringify(key))] and #rest == 0 and not list then
+      fields[KEYS24[lower(stringify(key))]] = val
+    elseif key and not tf and (BASICS[lower(stringify(key))] or DETAILS[lower(stringify(key))]) and #rest == 0 and not list then
       local k = lower(stringify(key))
       local v = tex(val)
       if BASICS[k] then
@@ -244,8 +360,8 @@ local function monster(opts, body)
   end
   close_list()
   if not name then fail("Monster ohne Namen (erste Überschrift im Callout fehlt)") end
+  if tf then return monster24(opts, name, mtype, fields, scores, rest) end
 
-  local boxopts = opts.wide and "[float*,width=\\textwidth+8pt]" or ""
   local inner = pandoc.Blocks {}
   if opts.wide then inner:insert(raw("\\begin{multicols}{2}")) end
   if mtype then inner:insert(raw("\\DndMonsterType{" .. tex(mtype) .. "}")) end
@@ -254,9 +370,7 @@ local function monster(opts, body)
   inner:insert(raw("\\DndMonsterDetails" .. keyvals(DETAIL_ORDER, details)))
   inner:extend(rest)
   if opts.wide then inner:insert(raw("\\end{multicols}")) end
-  local out = env(opts.frame and "DndMonsterBg" or "DndMonsterNoBg", boxopts .. "{" .. tex(name) .. "}", inner)
-  -- wide ist hier ein Float, kein strip
-  return wrap(out, { color = opts.color })
+  return monster_box(opts, name, inner)
 end
 
 ---------------------------------------------------------------------------
@@ -342,7 +456,6 @@ local function callout(bq)
   return box(kind, opts, title, body)
 end
 
-local meta = {}
 local used_index = false
 
 local inline_pass = {
@@ -375,5 +488,6 @@ function Pandoc(doc)
   -- Innerste Callouts zuerst (walk arbeitet von innen nach außen)
   doc = doc:walk { BlockQuote = callout }
   if used_index then doc.meta["index"] = true end
+  if meta.wide and stringify(meta.wide) == "here" then doc.meta["wide-here"] = true end
   return doc
 end
