@@ -78,6 +78,8 @@ Mit `dropcap: true` in der Buch-Notiz beginnt der erste Absatz jedes Kapitels mi
 ![[region-karte.png|wide]]    ← über beide Spalten, oben oder unten auf der Seite
 ```
 
+Steht ein Bild allein in seinem Absatz, setzt die Toolchain es ohne Einzug zentriert in die Spalte, mit etwas Abstand zum Text darüber und darunter. Ein Bild mitten im Text bleibt, wo es ist.
+
 Erlaubte Formate: PNG, JPG, PDF. SVG und WebP kann pdfLaTeX nicht einbinden, exportiere sie vorher als PNG. Bilder werden über den Dateinamen gefunden, wie in Obsidian.
 
 ### Platzhalter für fehlende Bilder
