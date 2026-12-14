@@ -57,7 +57,7 @@ Dann im Ordner deines Vaults:
 docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp dnd-homebrewer books/mein-buch.md
 ```
 
-Mit `just` im Toolchain-Repo geht dasselbe kürzer: `just docker-build`, dann `just docker examples/vault/books/turm-der-asche.md`.
+Mit `just` im Toolchain-Repo geht dasselbe kürzer: `just docker-build`, dann `just docker examples/vault/books/turm-der-asche.md`. Live-Vorschau im Container: `just docker-watch examples/vault/books/turm-der-asche.md`.
 
 Statt selbst zu bauen, kannst du auch das veröffentlichte Image nehmen: `ghcr.io/abits/dnd-homebrewer:v1`.
 
@@ -74,6 +74,7 @@ git clone --recurse-submodules https://github.com/abits/dnd-homebrewer
 cd dnd-homebrewer
 just example                                        # prüft die TeX-Installation
 just pdf examples/vault/books/turm-der-asche.md     # baut das Beispielabenteuer
+just watch examples/vault/books/turm-der-asche.md   # baut bei jeder Änderung neu
 ```
 
 Ohne `just`: `_toolchain/bin/dnd-build <buch.md>`. Du kannst `_toolchain/bin` auch in deinen `PATH` aufnehmen und `dnd-build` in jedem Vault aufrufen.

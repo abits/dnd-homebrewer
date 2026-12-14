@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Baut Buch-Notizen zu PDFs.
-#   dnd-build <buch.md|glob>...      Ausgabe nach $DND_OUT (Standard: _build)
+#   dnd-build <buch.md|glob>...          Ausgabe nach $DND_OUT (Standard: _build)
+#   dnd-build --watch <buch.md|glob>...  neu bauen, sobald sich im Vault eine Notiz oder ein Bild ändert
 # Die Vault-Wurzel ist der erste Ordner über der Buch-Notiz, der .obsidian enthält.
 set -euo pipefail
 # Pandoc liest Dateinamen nur mit UTF-8-Locale richtig (sonst werden Embeds wie ![[Gerüchte]] nicht gefunden)
@@ -11,7 +12,43 @@ tc="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # _toolchain
 out="${DND_OUT:-_build}"
 export TEXINPUTS="$tc/vendor/dnd//:$tc/tex//:${TEXINPUTS:-}"
 
-[ $# -gt 0 ] || { echo "Aufruf: dnd-build <buch.md|glob>..." >&2; exit 2; }
+usage() { echo "Aufruf: dnd-build [--watch] <buch.md|glob>..." >&2; exit 2; }
+
+vault_root() {
+  local d start
+  start="$(cd "$(dirname "$1")" && pwd)"; d="$start"
+  while [ "$d" != / ]; do
+    [ -d "$d/.obsidian" ] && { echo "$d"; return; }
+    d="$(dirname "$d")"
+  done
+  echo "$start"
+}
+
+if [ "${1:-}" = "--watch" ]; then
+  shift
+  [ $# -gt 0 ] || usage
+  roots=()
+  for pattern in "$@"; do for book in $pattern; do roots+=("$(vault_root "$book")"); done; done
+  [ ${#roots[@]} -gt 0 ] || { echo "Keine Datei passt zu: $*" >&2; exit 1; }
+  mkdir -p "$out"
+  outabs="$(cd "$out" && pwd)"
+  stamp="$outabs/.watch-stamp"
+  # Polling statt inotify: funktioniert auch im Docker-Container mit Vault-Mount auf macOS und Windows.
+  # shortcut: gelöschte Dateien lösen keinen Neubau aus, erst die nächste Änderung
+  changed() {
+    find "${roots[@]}" -path "$outabs" -prune -o -name '.*' -prune -o -name '_*' -prune -o -type f \
+      \( -name '*.md' -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.pdf' \) \
+      -cnewer "$stamp" -print -quit
+  }
+  echo "Beobachte ${roots[*]} (Strg+C beendet)"
+  while true; do
+    touch "$stamp"
+    "$0" "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
+    until [ -n "$(changed)" ]; do sleep 1; done
+  done
+fi
+
+[ $# -gt 0 ] || usage
 mkdir -p "$out"
 built=0
 for pattern in "$@"; do
