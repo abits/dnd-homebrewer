@@ -69,6 +69,11 @@ for pattern in "$@"; do
       -L "$tc/filters/dnd-layout.lua" \
       -o "$out/$name.tex"
     latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" "$out/$name.tex"
+    # Ohne Trennmuster setzt babel stillschweigend ohne Silbentrennung (z. B. fehlendes hyphen-german im Image)
+    if grep -q "No hyphenation patterns were preloaded" "$out/$name.log"; then
+      echo "[dnd-build] Keine Silbentrennmuster für die Sprache des Buchs installiert (tlmgr install hyphen-<sprache>)" >&2
+      [ "${DND_STRICT:-}" != 1 ] || exit 1
+    fi
     built=$((built + 1))
   done
 done

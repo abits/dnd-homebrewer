@@ -75,7 +75,9 @@ Im Ausgabeordner (Standard `_build/`) liegen danach `<buch>.pdf` und `<buch>.tex
 | Zauber | Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer | Casting Time, Range, Components, Duration |
 | Querverweise | „(S. 12)“ | „(p. 12)“ |
 | Fehlende Embeds | [Fehlt: …] | [Missing: …] |
-| Silbentrennung, Anführungszeichen | deutsch | englisch |
+| Silbentrennung (babel-Trennmuster), Anführungszeichen | deutsch („Kon-sti-tu-ti-ons-ret-tungs-wurf“) | englisch |
+
+Fehlen die Trennmuster einer Sprache (lokale TeX-Installation ohne `hyphen-german`), setzt LaTeX ohne Silbentrennung. `dnd-build` warnt dann, mit `DND_STRICT=1` bricht es ab. Das Docker-Image bringt Deutsch und Englisch mit.
 
 Labels in deinen Notizen (z. B. `**Armor Class** ::` oder `**Rüstungsklasse** ::`) darfst du in beiden Sprachen schreiben, gedruckt wird immer in der Sprache des Buchs. Dein eigener Text wird nicht übersetzt.
 
