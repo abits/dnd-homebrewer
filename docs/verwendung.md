@@ -62,6 +62,20 @@ DND_OUT=pdf just pdf books/*.md           # anderer Ausgabeordner
 
 Im Ausgabeordner (Standard `_build/`) liegen danach `<buch>.pdf` und `<buch>.tex`. Das `.tex` ist nützlich, wenn etwas nicht so aussieht wie erwartet: Dort siehst du, welche rpgtex-Befehle erzeugt wurden.
 
+### Live-Vorschau
+
+```sh
+just watch books/turm-der-asche.md          # lokal
+just docker-watch books/turm-der-asche.md   # im Container
+dnd-build --watch books/turm-der-asche.md   # ohne just
+```
+
+Baut das Buch einmal und danach jedes Mal neu, wenn du im Vault eine Notiz oder ein Bild speicherst (`.md`, `.png`, `.jpg`, `.pdf`). Beenden mit Strg+C. Ein fehlerhafter Build beendet die Vorschau nicht, die Meldung steht im Terminal, und der nächste Speichervorgang baut wieder.
+
+Am bequemsten: Obsidian links, das PDF rechts in einem Viewer, der Änderungen selbst neu lädt (z. B. Skim auf macOS mit „Auto-Reload“, SumatraPDF auf Windows, Okular oder Evince auf Linux). Ein Neubau dauert beim Beispielbuch einige Sekunden.
+
+Die Vorschau fragt einmal pro Sekunde den ganzen Vault ab, statt auf Dateisystem-Ereignisse zu warten. Das braucht kein Zusatztool und funktioniert auch im Container, wenn der Vault von macOS oder Windows eingebunden ist. Ordner, die mit `.` oder `_` beginnen, und der Ausgabeordner werden ignoriert. Löschst du eine Datei, baut erst die nächste Änderung neu.
+
 ## Embeds und Links
 
 | Obsidian | Ergebnis im PDF |

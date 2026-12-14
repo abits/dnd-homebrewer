@@ -11,6 +11,10 @@ default:
 pdf +books:
     _toolchain/bin/dnd-build "$@"
 
+# Bei jeder Änderung im Vault neu bauen (Strg+C beendet)
+watch +books:
+    _toolchain/bin/dnd-build --watch "$@"
+
 # Filter-Tests (Markdown → erwartetes LaTeX)
 test:
     tests/run.sh
@@ -30,3 +34,7 @@ docker-build:
 # Buch-Notiz(en) im Container bauen, z. B. just docker examples/vault/books/turm-der-asche.md
 docker +books:
     docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp {{image}} "$@"
+
+# Watch-Modus im Container
+docker-watch +books:
+    docker run --rm -it --init -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp {{image}} --watch "$@"
