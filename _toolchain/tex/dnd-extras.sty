@@ -30,6 +30,9 @@
 \NewEnvironmentCopy{DndSidebarBase}{DndSidebar}
 \RenewDocumentEnvironment{DndSidebar}{O{} m}{\begin{DndSidebarBase}[dnd box,#1]{#2}}{\end{DndSidebarBase}}
 \newenvironment{DndWide}{\DndWideBegin}{\DndWideEnd}
+% Bild als eigener Absatz: kein Einzug (ragte sonst rechts aus der Spalte), zentriert, Abstand oben und unten
+\newcommand{\DndImageBegin}{\par\addvspace{10pt plus 2pt}\begingroup\centering\setlength{\parindent}{0pt}}
+\newcommand{\DndImageEnd}{\par\endgroup\addvspace{10pt plus 2pt}}
 
 % Homebrewery-Umbrüche. \page ist kein \clearpage, damit wartende Floats (wide)
 % oben auf der neuen Seite landen statt allein auf einer eigenen.

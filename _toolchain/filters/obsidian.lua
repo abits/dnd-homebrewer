@@ -211,6 +211,10 @@ local function expand(par)
   end
   if not changed then return nil end
   flush()
+  -- Absatz nur aus einem Spaltenbild: ohne Einzug, zentriert, mit Abstand oben und unten
+  if #out == 1 and out[1].t == "Para" and #out[1].content == 1 and out[1].content[1].t == "Image" then
+    return { pandoc.RawBlock("latex", "\\DndImageBegin"), pandoc.Plain(out[1].content), pandoc.RawBlock("latex", "\\DndImageEnd") }
+  end
   return out
 end
 
