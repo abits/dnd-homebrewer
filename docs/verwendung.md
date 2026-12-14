@@ -42,7 +42,7 @@ bg: full
 | --- | --- | --- | --- |
 | `title` | Text | Titel auf der Titelseite | ✓ |
 | `author` | Text oder Liste | Autor(en) auf der Titelseite | ✓ |
-| `lang` | `de`, `en`, `fr`, `es`, `it`, `pt`, `ru`, `ja` | Silbentrennung und Begriffe im Stat Block („Rüstungsklasse“) | ✓ |
+| `lang` | `de`, `en` (auch `fr`, `es`, `it`, `pt`, `ru`) | Sprache des ganzen Templates, siehe [Sprache](#sprache) | ✓ |
 | `bg` | `full`, `print`, `none` | Pergament-Hintergrund und Fußzeilen-Grafik; `print` ist die druckerfreundliche Variante | ✓ |
 | `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil, nach der Titelseite | ✓ |
 | `dropcap` | `true`, `false` | Initiale und Kapitälchen-Zeile am ersten Absatz jedes Kapitels | ✓ |
@@ -62,6 +62,32 @@ DND_OUT=pdf just pdf books/*.md           # anderer Ausgabeordner
 ```
 
 Im Ausgabeordner (Standard `_build/`) liegen danach `<buch>.pdf` und `<buch>.tex`. Das `.tex` ist nützlich, wenn etwas nicht so aussieht wie erwartet: Dort siehst du, welche rpgtex-Befehle erzeugt wurden.
+
+### Sprache
+
+`lang:` in der Buch-Notiz schaltet alles um, was die Toolchain und rpgtex selbst ins PDF schreiben. Ohne `lang` gilt Englisch.
+
+| | `lang: de` | `lang: en` |
+| --- | --- | --- |
+| Überschriften | Kapitel 1, Teil 1, Inhaltsverzeichnis, Index | Chapter 1, Part 1, Contents, Index |
+| Stat Block 2014 | Rüstungsklasse, Trefferpunkte, Herausforderungsgrad, EP, Übungsbonus | Armor Class, Hit Points, Challenge, XP, Proficiency Bonus |
+| Stat Block 2024 | RK, TP, HG, EP, ÜB, RW | AC, HP, CR, XP, PB, SAVE |
+| Zauber | Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer | Casting Time, Range, Components, Duration |
+| Querverweise | „(S. 12)“ | „(p. 12)“ |
+| Fehlende Embeds | [Fehlt: …] | [Missing: …] |
+| Silbentrennung (babel-Trennmuster), Anführungszeichen | deutsch („Kon-sti-tu-ti-ons-ret-tungs-wurf“) | englisch |
+
+Fehlen die Trennmuster einer Sprache (lokale TeX-Installation ohne `hyphen-german`), setzt LaTeX ohne Silbentrennung. `dnd-build` warnt dann, mit `DND_STRICT=1` bricht es ab. Das Docker-Image bringt Deutsch und Englisch mit.
+
+Labels in deinen Notizen (z. B. `**Armor Class** ::` oder `**Rüstungsklasse** ::`) darfst du in beiden Sprachen schreiben, gedruckt wird immer in der Sprache des Buchs. Dein eigener Text wird nicht übersetzt.
+
+Dasselbe Buch in der anderen Sprache bauen, ohne die Notiz zu ändern:
+
+```sh
+DND_LANG=en DND_OUT=_build/en just pdf books/turm-der-asche.md
+```
+
+In der GitHub Action geht das mit `lang: en` unter `with:`. Die anderen Sprachen, die rpgtex kennt (`fr`, `es`, `it`, `pt`, `ru`), übersetzen nur die rpgtex-Begriffe; die Texte der Toolchain bleiben dort Englisch.
 
 ### Live-Vorschau
 

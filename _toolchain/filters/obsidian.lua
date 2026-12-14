@@ -11,6 +11,9 @@ local reader = dofile(path.join { path.directory(PANDOC_SCRIPT_FILE), "..", "rea
 
 local IMAGE_EXT = { png = true, jpg = true, jpeg = true, pdf = true }
 local index      -- kleingeschriebener Dateiname -> Liste von Pfaden
+-- Texte, die die Toolchain selbst ins PDF schreibt, je nach lang: der Buch-Notiz (Standard Englisch)
+local TEXT = { de = { page = "S.", missing = "Fehlt" }, en = { page = "p.", missing = "Missing" } }
+local T = TEXT.en
 local ids = {}   -- im Buch vorhandene Sprungziele
 local stack = {} -- aktuelle Einbettungskette, gegen Zyklen
 
@@ -113,7 +116,7 @@ end
 
 local function missing(target)
   warn("Embed nicht gefunden: " .. target)
-  return pandoc.Blocks { pandoc.Para { pandoc.Strong { pandoc.Str("[Fehlt: " .. target .. "]") } } }
+  return pandoc.Blocks { pandoc.Para { pandoc.Strong { pandoc.Str("[" .. T.missing .. ": " .. target .. "]") } } }
 end
 
 local function embed_note(target)
@@ -168,7 +171,7 @@ local function image(img)
   local file = resolve(img.src)
   if not file then
     warn("Bild nicht gefunden: " .. img.src)
-    return pandoc.Strong { pandoc.Str("[Fehlt: " .. img.src .. "]") }
+    return pandoc.Strong { pandoc.Str("[" .. T.missing .. ": " .. img.src .. "]") }
   end
   local opt = utils.stringify(img.caption)
   img.src, img.caption, img.classes = file, {}, {}
@@ -231,7 +234,7 @@ local function link(l)
   if not ids[id] then return text end -- nicht im Buch: nur Text
   return pandoc.Inlines {
     pandoc.Link(text, "#" .. id),
-    pandoc.RawInline("latex", "~(S.~\\pageref{" .. id .. "})"),
+    pandoc.RawInline("latex", "~(" .. T.page .. "~\\pageref{" .. id .. "})"),
   }
 end
 
@@ -246,6 +249,7 @@ local function strip_markers(el)
 end
 
 function Pandoc(doc)
+  T = utils.stringify(doc.meta.lang or ""):match("^de") and TEXT.de or TEXT.en
   index = scan(find_vault_root(), {})
   -- Coverbild wie ein Embed über den Dateinamen suchen; roh, damit LaTeX den Pfad nicht maskiert
   if doc.meta.cover then
