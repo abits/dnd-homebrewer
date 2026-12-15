@@ -2,6 +2,10 @@
 # Baut Buch-Notizen zu PDFs.
 #   dnd-build <buch.md|glob>...          Ausgabe nach $DND_OUT (Standard: _build)
 #   dnd-build --watch <buch.md|glob>...  neu bauen, sobald sich im Vault eine Notiz oder ein Bild ändert
+#   dnd-build --check <buch.md|glob>...  nur prüfen (kaputte Links, Embeds, Bilder, Variablen), kein PDF
+#   dnd-build --print <buch.md|glob>...  Druckfassung <name>-print.pdf: bg=print, 3 mm Beschnitt (bleed:)
+# Optionen lassen sich kombinieren, z. B. --watch --check.
+# DND_PRINT=1 entspricht --print, DND_CHECK=1 entspricht --check (für die GitHub Action).
 # DND_LANG=de|en überschreibt lang: aus dem Frontmatter (z. B. für eine zweite Sprachausgabe).
 # Die Vault-Wurzel ist der erste Ordner über der Buch-Notiz, der .obsidian enthält.
 set -euo pipefail
@@ -13,7 +17,21 @@ tc="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # _toolchain
 out="${DND_OUT:-_build}"
 export TEXINPUTS="$tc/vendor/dnd//:$tc/tex//:${TEXINPUTS:-}"
 
-usage() { echo "Aufruf: dnd-build [--watch] <buch.md|glob>..." >&2; exit 2; }
+usage() { echo "Aufruf: dnd-build [--watch] [--check] [--print] <buch.md|glob>..." >&2; exit 2; }
+
+watch="" check=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --watch) watch=1 ;;
+    --check) check=1 ;;
+    --print) export DND_PRINT=1 ;;
+    --*) usage ;;
+    *) break ;;
+  esac
+  shift
+done
+[ "${DND_CHECK:-}" != 1 ] || check=1
+[ "${DND_PRINT:-}" = 1 ] || unset DND_PRINT
 
 vault_root() {
   local d start
@@ -25,8 +43,7 @@ vault_root() {
   echo "$start"
 }
 
-if [ "${1:-}" = "--watch" ]; then
-  shift
+if [ -n "$watch" ]; then
   [ $# -gt 0 ] || usage
   roots=()
   for pattern in "$@"; do for book in $pattern; do roots+=("$(vault_root "$book")"); done; done
@@ -44,12 +61,34 @@ if [ "${1:-}" = "--watch" ]; then
   echo "Beobachte ${roots[*]} (Strg+C beendet)"
   while true; do
     touch "$stamp"
-    "$0" "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
+    "$0" ${check:+--check} "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
     until [ -n "$(changed)" ]; do sleep 1; done
   done
 fi
 
 [ $# -gt 0 ] || usage
+if [ -n "$check" ]; then
+  problems=0
+  for pattern in "$@"; do
+    files=($pattern)
+    [ ${#files[@]} -gt 0 ] || { echo "Keine Datei passt zu: $pattern" >&2; exit 1; }
+    for book in "${files[@]}"; do
+      echo "==> $book"
+      # Alle Meldungen der Filter sammeln statt beim ersten Fehler abzubrechen
+      if ! msgs="$(DND_STRICT=0 pandoc "$book" -f "$tc/reader/obsidian-reader.lua" -t native \
+          -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" -o /dev/null 2>&1)"; then
+        problems=$((problems + 1))
+      fi
+      # Platzhalter sind Absicht, keine Fehler
+      msgs="$(printf '%s\n' "$msgs" | grep -v '^\[dnd-blocks\] Platzhalter: ' | grep -v '^$' || true)"
+      [ -z "$msgs" ] || { printf '%s\n' "$msgs"; problems=$((problems + $(printf '%s\n' "$msgs" | grep -c '^\['))); }
+    done
+  done
+  [ "$problems" -eq 0 ] && { echo "Keine Probleme gefunden."; exit 0; }
+  echo "$problems Problem(e) gefunden." >&2
+  exit 1
+fi
+
 mkdir -p "$out"
 built=0
 for pattern in "$@"; do
@@ -57,10 +96,11 @@ for pattern in "$@"; do
   files=($pattern)
   [ ${#files[@]} -gt 0 ] || { echo "Keine Datei passt zu: $pattern" >&2; exit 1; }
   for book in "${files[@]}"; do
-    name="$(basename "$book" .md)"
+    name="$(basename "$book" .md)${DND_PRINT:+-print}"
     echo "==> $book"
     pandoc "$book" \
       -f "$tc/reader/obsidian-reader.lua" -t latex \
+      ${DND_PRINT:+-M print=true} \
       --top-level-division=chapter \
       --template "$tc/template/dnd.latex" \
       ${DND_LANG:+-M "lang=$DND_LANG"} \

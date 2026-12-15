@@ -14,6 +14,14 @@ inputs:
     description: Sprache des Buchs (de, en), überschreibt lang im Frontmatter. Leer = Frontmatter.
     required: false
     default: ""
+  check:
+    description: "true = nur prüfen (kaputte Links, Embeds, Bilder, Variablen), kein PDF; Fehler lassen den Job scheitern"
+    required: false
+    default: "false"
+  print:
+    description: "true = Druckfassung <name>-print.pdf (ohne Hintergrund, mit Beschnitt) statt Bildschirm-PDF"
+    required: false
+    default: "false"
   output:
     description: Ausgabeordner für .tex und .pdf
     required: false
@@ -25,5 +33,7 @@ runs:
   env:
     DND_OUT: ${{ inputs.output }}
     DND_LANG: ${{ inputs.lang }}
+    DND_CHECK: ${{ inputs.check == 'true' && '1' || '' }}
+    DND_PRINT: ${{ inputs.print == 'true' && '1' || '' }}
   args:
     - ${{ inputs.books }}

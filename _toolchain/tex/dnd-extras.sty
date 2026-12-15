@@ -100,3 +100,35 @@
 \newcommand{\DndPlaceholderList}[1]{\section*{#1}\markboth{#1}{#1}\begingroup\makeatletter\@input{\jobname.lop}%
   \if@filesw\newwrite\tf@lop\immediate\openout\tf@lop\jobname.lop\relax\fi\endgroup}
 \def\toclevel@DndPlaceholder{1}
+
+% Druckfassung: \DndBleed{3mm} vergrößert das Papier rundum um den Beschnitt und setzt die Seite
+% in die Mitte. Was bis an den Papierrand reicht (Coverbild, Hintergrund, Fußzeilen-Grafik), läuft in
+% den Beschnitt. TrimBox/BleedBox im PDF sagen der Druckerei, wo geschnitten wird.
+\ExplSyntaxOn
+\dim_new:N \DndBleedSize
+\dim_new:N \l__dnd_trimw_dim
+\dim_new:N \l__dnd_trimh_dim
+\cs_new:Npn \__dnd_bp:n #1 { \dim_to_decimal_in_bp:n {#1} }
+\NewDocumentCommand \DndBleed { m }
+  {
+    \dim_set:Nn \DndBleedSize {#1}
+    \dim_set_eq:NN \l__dnd_trimw_dim \paperwidth
+    \dim_set_eq:NN \l__dnd_trimh_dim \paperheight
+    \geometry
+      {
+        layoutwidth = \l__dnd_trimw_dim, layoutheight = \l__dnd_trimh_dim,
+        paperwidth = \dim_eval:n { \l__dnd_trimw_dim + 2\DndBleedSize },
+        paperheight = \dim_eval:n { \l__dnd_trimh_dim + 2\DndBleedSize },
+        layouthoffset = \DndBleedSize, layoutvoffset = \DndBleedSize,
+      }
+    \use:e
+      {
+        \global \pdfpageattr { \the \pdfpageattr ~
+        /TrimBox ~ [ \__dnd_bp:n { \DndBleedSize } ~ \__dnd_bp:n { \DndBleedSize } ~
+                     \__dnd_bp:n { \l__dnd_trimw_dim + \DndBleedSize } ~
+                     \__dnd_bp:n { \l__dnd_trimh_dim + \DndBleedSize } ]
+        /BleedBox ~ [ 0 ~ 0 ~ \__dnd_bp:n { \l__dnd_trimw_dim + 2\DndBleedSize } ~
+                      \__dnd_bp:n { \l__dnd_trimh_dim + 2\DndBleedSize } ] }
+      }
+  }
+\ExplSyntaxOff

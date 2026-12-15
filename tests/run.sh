@@ -21,4 +21,13 @@ for md in tests/vault/*.md; do
     echo "ok: $name"
   fi
 done
+# Lint: dnd-build --check muss alle Probleme in lint.md melden (tests/expected/lint.txt)
+got="$(_toolchain/bin/dnd-build --check tests/vault/lint.md 2>&1 || true)"
+if [ "${1:-}" = "--update" ]; then
+  printf '%s\n' "$got" > tests/expected/lint.txt
+elif ! diff -u tests/expected/lint.txt <(printf '%s\n' "$got"); then
+  echo "FEHLER: lint (--check)"; fail=1
+else
+  echo "ok: lint (--check)"
+fi
 exit $fail

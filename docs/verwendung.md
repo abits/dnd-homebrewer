@@ -44,6 +44,8 @@ bg: full
 | `author` | Text oder Liste | Autor(en) auf der Titelseite | ✓ |
 | `lang` | `de`, `en` (auch `fr`, `es`, `it`, `pt`, `ru`) | Sprache des ganzen Templates, siehe [Sprache](#sprache) | ✓ |
 | `bg` | `full`, `print`, `none` | Pergament-Hintergrund und Fußzeilen-Grafik; `print` ist die druckerfreundliche Variante | ✓ |
+| `print` | `true` | Druckfassung: `bg: print` plus Beschnitt, siehe [Druckfassung](#druckfassung) | ✓ |
+| `bleed` | Länge, z. B. `3mm`, `0.125in` | Beschnitt der Druckfassung (Standard `3mm`) | ✓ |
 | `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil, nach der Titelseite | ✓ |
 | `dropcap` | `true`, `false` | Initiale und Kapitälchen-Zeile am ersten Absatz jedes Kapitels | ✓ |
 | `placeholder-list` | `true` | Liste „Offene Bilder“ am Buchende, siehe [Layout-Features](layout-features.md#platzhalter-für-fehlende-bilder) | ✓ |
@@ -90,6 +92,21 @@ DND_LANG=en DND_OUT=_build/en just pdf books/turm-der-asche.md
 
 In der GitHub Action geht das mit `lang: en` unter `with:`. Die anderen Sprachen, die rpgtex kennt (`fr`, `es`, `it`, `pt`, `ru`), übersetzen nur die rpgtex-Begriffe; die Texte der Toolchain bleiben dort Englisch.
 
+### Druckfassung
+
+```sh
+just print books/turm-der-asche.md           # → _build/turm-der-asche-print.pdf
+dnd-build --print books/turm-der-asche.md    # ohne just
+```
+
+Die Druckfassung ist für die Druckerei (Copyshop, Online-Druck, Print-on-Demand) und unterscheidet sich vom Bildschirm-PDF so:
+
+- **Ohne Pergament-Hintergrund** (`bg=print`), das spart Toner und sieht auf weißem Papier sauberer aus. Die Fußzeilen-Grafik bleibt.
+- **Beschnitt**: Das Papier ist rundum 3 mm größer, die Seite sitzt in der Mitte. Was bis an den Seitenrand reicht (Coverbild, Fußzeilen-Grafik, bei `bg: full` auch der Hintergrund), läuft in den Beschnitt, damit nach dem Schneiden kein weißer Blitzer bleibt.
+- Im PDF stehen **TrimBox** (Endformat) und **BleedBox** (mit Beschnitt). Daran erkennt die Druckerei, wo geschnitten wird. Schnittmarken gibt es keine; die meisten Druckereien wollen sie nicht.
+
+Das Endformat bleibt US Letter (216 × 279 mm), wie bei rpgtex. Viele Druckereien verlangen 3 mm Beschnitt, Print-on-Demand-Dienste für Rollenspiele oft 0,125 Zoll; das stellst du in der Buch-Notiz mit `bleed: 0.125in` ein. Wer immer nur die Druckfassung will, schreibt `print: true` ins Frontmatter. `DND_PRINT=1` wirkt wie `--print`, in der GitHub Action heißt es `print: true`.
+
 ### Live-Vorschau
 
 ```sh
@@ -126,9 +143,35 @@ Wird dieselbe Notiz mehrmals eingebettet, erscheint sie mehrmals; Verweise zeige
 
 ## Fehler finden
 
+### Prüfen ohne Bauen
+
+```sh
+just check books/turm-der-asche.md
+dnd-build --check books/turm-der-asche.md
+```
+
+Liest das Buch samt aller Embeds, baut aber kein PDF, und listet alle Probleme auf einmal auf statt beim ersten abzubrechen:
+
+```text
+==> books/turm-der-asche.md
+[obsidian] Bild nicht gefunden: karte-keller.png
+[obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
+[obsidian] Abschnitt nicht gefunden: [[03 Der Turm#Archiv]]
+[dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[ort]
+4 Problem(e) gefunden.
+```
+
+Geprüft werden Embeds, Bilder, Links (Notiz und Abschnitt bzw. `^block`, auch auf Notizen, die nicht im Buch stehen), Variablen und Stat-Block-Labels. Platzhalter zählen nicht als Fehler. Der Exit-Code ist 1, wenn etwas gefunden wurde; so taugt `--check` für die CI oder einen Git-Hook. Dauert Sekunden, weil LaTeX nicht läuft. Mit `--watch --check` prüft es bei jedem Speichern.
+
+Nicht geprüft werden Links innerhalb derselben Notiz (`[[#Abschnitt]]`). Die Meldung nennt das Link-Ziel, aber nicht die Notiz, in der der Link steht; die findest du mit der Obsidian-Suche.
+
+### Meldungen
+
 | Meldung | Ursache |
 | --- | --- |
 | `[obsidian] Embed nicht gefunden: …` | Notiz- oder Abschnittsname falsch geschrieben |
+| `[obsidian] Link-Ziel nicht gefunden: [[…]]` | Link auf eine Notiz, die es im Vault nicht gibt. Im PDF steht nur der Linktext |
+| `[obsidian] Abschnitt nicht gefunden: [[…]]` | Notiz gibt es, die Überschrift oder `^block`-ID darin nicht |
 | `[obsidian] Name nicht eindeutig: …` | Zwei Dateien mit gleichem Namen im Vault |
 | `[obsidian] Zyklische Einbettung: …` | Notizen betten sich gegenseitig ein |
 | `[dnd-blocks] Monster '…': unbekannter Wert '…'` | Tippfehler in einem Stat-Block-Label vor den Aktionen (Liste der Labels in den Layout-Features) |

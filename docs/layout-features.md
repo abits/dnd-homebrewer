@@ -26,6 +26,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Platzhalter für Bild/Karte | `> [!placeholder\|map wide 9cm] Titel` | `\DndPlaceholder` (TikZ), Liste „Offene Bilder“ | ✓ |
 | Nicht drucken | `%% … %%` | – | ✓ |
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
+| Druckfassung mit Beschnitt | `dnd-build --print`, `print: true`, `bleed: 3mm` | `\DndBleed` (geometry-Layout, TrimBox/BleedBox) | ✓ |
 | Seitenumbruch | `\page` | neue Seite, Floats wandern mit | ✓ |
 | Spaltenumbruch | `\column` | neue Spalte | ✓ |
 | Erster Absatz ohne Einzug | automatisch nach jeder Überschrift, auch wenn erst ein Bild kommt | `\noindent` | ✓ |
