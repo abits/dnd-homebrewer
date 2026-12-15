@@ -44,6 +44,11 @@
 \newcommand{\DndWideHere}{%
   \setlength{\columnsep}{0.25in}% wie rpgtex im Zweispaltensatz
   \raggedcolumns\raggedbottom% Spalten und Seiten nicht strecken, wenn ein breiter Block nicht mehr passt
+  % multicols setzt eigene Umbruchwerte (\tolerance 9999, \emergencystretch 4pt je Spalte). Mit den starren
+  % Wortabständen von \RaggedRight und ohne Trennung (rpgtex) finden lange Überschriften und Zeilen mit langen
+  % Wörtern dann keinen Umbruch und ragen über die Spalte. Darum die Werte von rpgtex (dndcore.def) behalten.
+  \multicoltolerance=1
+  \renewcommand{\setemergencystretch}[2]{\emergencystretch=\maxdimen}%
   \renewcommand{\DndColsBegin}{\ifDndCols\else\expandafter\DndColsOpen\fi}%
   \renewcommand{\DndColsEnd}{\ifDndCols\expandafter\DndColsClose\fi}%
   \renewcommand{\DndWideBegin}{\DndColsEnd\par\addvspace{8pt plus 2pt}\begingroup\centering}%
@@ -89,7 +94,7 @@
   \phantomsection\addcontentsline{lop}{DndPlaceholder}{#2\ifx\relax#5\relax\else: #5\fi\ (\DndPhSize)}%
   \begin{tikzpicture}
     \path[fill=gray!12, postaction={pattern=north east lines, pattern color=gray!45}] (0,0) rectangle (#3,#4);
-    \draw[gray!70, dashed, line width=0.8pt] (0,0) rectangle (#3,#4);
+    \draw[gray!70, dashed, line width=0.8pt] (0.4pt,0.4pt) rectangle ($(#3,#4)-(0.4pt,0.4pt)$);% Linie innen, sonst 0,8pt zu breit
     \node[fill=white, fill opacity=0.85, text opacity=1, rounded corners=2pt, inner sep=4pt,
       text width=(#3)-1.2cm, align=center, font=\footnotesize] at ($(0,0)!0.5!(#3,#4)$)
       {{\bfseries\MakeUppercase{#2}\ifx\relax#5\relax\else: #5\fi}\par #6\par\smallskip{\scriptsize\DndPhSize}};
