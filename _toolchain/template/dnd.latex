@@ -42,18 +42,23 @@ $if(cover)$
 % Titelseite: Coverbild randlos, Titel oben, Autor unten
 \begin{titlepage}
 \thispagestyle{empty}
+% Seite füllen ohne Verzerrung: auf Seitenhöhe skalieren, ist das zu schmal, auf Seitenbreite; Überstand wird abgeschnitten
+\sbox0{\includegraphics[height=\paperheight]{$cover$}}%
+\ifdim\wd0<\paperwidth\sbox0{\includegraphics[width=\paperwidth]{$cover$}}\fi
 \begin{tikzpicture}[remember picture,overlay]
-  \node[inner sep=0pt] at (current page.center)
-    {\includegraphics[width=\paperwidth,height=\paperheight]{$cover$}};
+  \begin{scope}
+    \clip (current page.south west) rectangle (current page.north east);
+    \node[inner sep=0pt] at (current page.center) {\usebox0};
+  \end{scope}
   \node[anchor=north,text width=0.85\paperwidth,align=center,text=white] at ([yshift=-2.5cm]current page.north)
-    {{\DndFontPart\fontsize{40}{46}\selectfont\DndContour[black]{$title$}}%
+    {{\DndFontPart\fontsize{40}{46}\selectfont\color{white}\DndContour[black]{$title$}}%
 $if(subtitle)$
-     \par\vspace{1em}{\DndFontChapter\Large\DndContour[black]{$subtitle$}}%
+     \par\vspace{1em}{\DndFontChapter\Large\color{white}\DndContour[black]{$subtitle$}}%
 $endif$
     };
 $if(author)$
   \node[anchor=south,text=white] at ([yshift=2cm]current page.south)
-    {\DndFontChapter\Large\DndContour[black]{$for(author)$$author$$sep$, $endfor$}};
+    {\DndFontChapter\Large\color{white}\DndContour[black]{$for(author)$$author$$sep$, $endfor$}};
 $endif$
 \end{tikzpicture}
 \end{titlepage}
