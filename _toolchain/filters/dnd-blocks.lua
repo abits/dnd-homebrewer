@@ -256,7 +256,7 @@ local meta = {}
 
 -- wide: im Standardmodus ein tcolorbox-Float (float*), mit "wide: here" an Ort und Stelle (dnd-extras.sty)
 local function monster_box(opts, name, inner)
-  local out = env(opts.frame and "DndMonsterBg" or "DndMonsterNoBg", (opts.wide and "[dnd wide box]" or "") .. "{" .. tex(name) .. "}", inner)
+  local out = env(opts.frame and "DndMonsterBg" or "DndMonsterNoBg", (opts.wide and "[dnd wide box]" or "[dnd monster]") .. "{" .. tex(name) .. "}", inner)
   out = wrap(out, { color = opts.color })
   -- außerhalb der Farbgruppe, weil der Modus "wide: here" hier die Spalten schließt
   if opts.wide then out:insert(1, raw("\\DndWideBoxBefore")); out:insert(raw("\\DndWideBoxAfter")) end

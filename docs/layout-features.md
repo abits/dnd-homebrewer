@@ -227,6 +227,7 @@ So wird übersetzt:
 - Gedruckt werden die Labels in der Sprache der Buch-Notiz (`lang`), egal wie du sie schreibst. Die Werte bleiben, wie sie sind.
 - Attributstabelle: nur die Zahl zählt, den Modifikator rechnet rpgtex selbst aus. Bei *Challenge* genauso: aus `10 (5.900 EP)` wird der Grad 10, die EP setzt rpgtex.
 - `Name :: Zauber` nach einem Merkmal (z. B. *Spellcasting*) wird eine Zauberliste im Stat Block.
+- Mit `wide: here` bricht ein Stat Block nicht über Spalten um, sondern rückt als Ganzes in die nächste Spalte. Ist einer länger als eine Spalte, setz ihn mit `wide`.
 
 Abschnitte im Stat Block: `### Actions`, `### Reactions`, `### Legendary Actions`, `### Lair Actions` (deutsch: `Aktionen`, `Reaktionen`, `Legendäre Aktionen`, `Hortaktionen`). Unter *Legendary Actions* werden `***Name.***`-Einträge zu legendären Aktionen.
 

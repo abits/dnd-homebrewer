@@ -21,7 +21,7 @@
 \newcommand{\DndWideEnd}{\end{figure*}}
 \newcommand{\DndWideBoxBefore}{}
 \newcommand{\DndWideBoxAfter}{}
-\tcbset{dnd wide box/.style={float*,width=\textwidth+8pt}, dnd float/.style={float=!b}, dnd box/.style={}}
+\tcbset{dnd wide box/.style={float*,width=\textwidth+8pt}, dnd float/.style={float=!b}, dnd box/.style={}, dnd monster/.style={}}
 % Haken für Satzmodus-abhängige Optionen an den Textboxen (dnd box)
 \NewEnvironmentCopy{DndCommentBase}{DndComment}
 \RenewDocumentEnvironment{DndComment}{O{} m}{\begin{DndCommentBase}[dnd box,#1]{#2}}{\end{DndCommentBase}}
@@ -58,6 +58,9 @@
   % Kurze Boxen nicht umbrechen: tcolorbox schätzt den Restplatz in multicols falsch und erzwingt sonst
   % einen Spaltenwechsel vor der Box. shortcut: sehr lange Boxen ragen dann über die Spalte hinaus.
   \tcbset{dnd wide box/.style={width=\textwidth+8pt}, dnd float/.style={}, dnd box/.style={unbreakable}}%
+  % Stat Blocks ebenso: umbrochen landen beide Teile oft in derselben Spalte, mit Lücke mitten im Absatz.
+  % shortcut: ein Stat Block länger als eine Spalte ragt dann hinaus; solche mit wide setzen.
+  \tcbset{dnd monster/.style={unbreakable}}%
   \renewcommand{\page}{\DndColsEnd\clearpage\DndColsBegin}%
   \renewcommand{\column}{\ifDndCols\columnbreak\fi}%
 }
