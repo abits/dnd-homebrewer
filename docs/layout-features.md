@@ -33,9 +33,11 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Tabelle mit Titel | Pipe-Tabelle + `Table: Titel` | `DndTable[header=…]` | ✓ |
 | Tabelle mit Rahmen, Farbe, volle Breite | `> [!table\|frame wide PhbLightCyan]` | `DndFrame`, `DndTable[color=…]`, `DndWide` | ✓ |
 | Teil | `# Teil I: Name {.part}` | `\part` („Teil 1: Name“) | ✓ |
+| Anhang | `\appendix` in der Buch-Notiz vor dem ersten Anhang-Embed | Kapitel heißen „Anhang A: …“ | ✓ |
 | Inhaltsverzeichnis | `toc: true` | `\tableofcontents` | ✓ |
 | Initiale | `dropcap: true` | `\DndDropCapLine` | ✓ |
 | Kommentarbox | `> [!note] Titel` (auch `tip`, `info`, `warning` …) | `DndComment` | ✓ |
+| Regelhinweis | `> [!regel] Titel` (auch `rule`) | `DndComment` in `DmgSlateGray` | ✓ |
 | Vorlesetext | `> [!descriptive]` | `DndReadAloud` | ✓ |
 | Sidebar | `> [!sidebar\|float] Titel` | `DndSidebar` | ✓ |
 | Zitat mit Quelle | `> [!quote]` | kursiver Block, Quelle rechts | ✓ |
@@ -123,6 +125,9 @@ Ist das Bild fertig, ersetzt du das Callout durch `![[keller.png|wide]]`. Achtun
 
 > [!sidebar|float] Das Abenteuer anpassen
 > Sidebar, die ans Seitenende wandert.
+
+> [!regel] Rettungswürfe
+> Regelhinweis für Einsteiger, als Kommentarbox in eigener Farbe.
 
 > [!quote]
 > „Wer das Feuer fesselt, muss es füttern.“
