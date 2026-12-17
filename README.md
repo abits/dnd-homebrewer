@@ -67,7 +67,7 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Lizenz und Rechtliches
 
-Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Drittkomponenten (rpgtex, Pandoc, TeX Live, Fonts) behalten ihre eigenen Lizenzen; die Liste steht in [NOTICE](NOTICE), Details in [docs/lizenzen.md](docs/lizenzen.md).
+Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE), der Beispiel-Vault unter [CC BY 4.0](examples/vault/LICENSE). Drittkomponenten (rpgtex, Pandoc, TeX Live, Fonts) behalten ihre eigenen Lizenzen; die Liste steht in [NOTICE](NOTICE), Details in [docs/lizenzen.md](docs/lizenzen.md).
 
 Teile des Beispiel-Vaults stammen aus dem System Reference Document 5.1 von Wizards of the Coast LLC, lizenziert unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
 
