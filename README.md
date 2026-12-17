@@ -36,6 +36,7 @@ Als GitHub Action in deinem Vault-Repo:
 - [Verwendung](docs/verwendung.md): Vault, Buch-Notiz, Embeds, Links, Bauen, Fehlersuche
 - [Layout-Features](docs/layout-features.md): alle Boxen, Stat Blocks, Tabellen, Karten mit Status
 - [Farbpalette und Schriften](docs/farbpalette.md): Farben und Schriften aus den 5e-Quellbüchern
+- [Lizenzen](docs/lizenzen.md): was im Image und Repo steckt und unter welcher Lizenz
 - [Beispiel-Vault](examples/vault): ein komplettes Abenteuer, das jedes Feature nutzt
 
 ## Stand
@@ -63,3 +64,11 @@ Als GitHub Action in deinem Vault-Repo:
 
 - Gesetzt wird mit **pdfLaTeX**, nicht LuaLaTeX: rpgtex nutzt T1-kodierte Fonts, und LuaLaTeX setzt `ß` damit als „SS“.
 - Stat Blocks folgen dem Layout von 2014; das 2024er Layout bietet rpgtex nicht.
+
+## Lizenz und Rechtliches
+
+Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE), der Beispiel-Vault unter [CC BY 4.0](examples/vault/LICENSE). Drittkomponenten (rpgtex, Pandoc, TeX Live, Fonts) behalten ihre eigenen Lizenzen; die Liste steht in [NOTICE](NOTICE), Details in [docs/lizenzen.md](docs/lizenzen.md).
+
+Teile des Beispiel-Vaults stammen aus dem System Reference Document 5.1 von Wizards of the Coast LLC, lizenziert unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
+
+Inoffizielles Fanprojekt, nicht von Wizards of the Coast genehmigt oder mit ihnen verbunden. Dungeons & Dragons und D&D sind Marken von Wizards of the Coast LLC. Für eigene Bücher, die du mit der Toolchain setzt, bist du selbst verantwortlich: Fremdinhalte (Monster, Zauber, Bilder) brauchen ihre eigene Erlaubnis.

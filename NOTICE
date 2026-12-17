@@ -1,0 +1,44 @@
+dnd-homebrewer
+Copyright (c) 2026 abits and contributors. Licensed under the MIT License (see LICENSE),
+except examples/vault (CC BY 4.0, see examples/vault/LICENSE) and the third-party
+parts listed below, which keep their own licenses.
+
+Unofficial fan project. Not approved, endorsed or affiliated with Wizards of the Coast LLC.
+Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC.
+
+-------------------------------------------------------------------------------
+System Reference Document 5.1 (examples/vault, tests/vault, docs)
+-------------------------------------------------------------------------------
+This work includes material taken from the System Reference Document 5.1
+("SRD 5.1") by Wizards of the Coast LLC and available at
+https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is
+licensed under the Creative Commons Attribution 4.0 International License
+available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+German game terms follow the German translation of the SRD 5.1
+(https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf), same license.
+SRD-derived parts were adapted (translated, renamed, shortened).
+
+-------------------------------------------------------------------------------
+Third-party software in the Docker image ghcr.io/abits/dnd-homebrewer
+-------------------------------------------------------------------------------
+rpgtex / DND-5e-LaTeX-Template (_toolchain/vendor/dnd)
+  MIT License, Copyright (c) 2017 Evan Bergeron
+  https://github.com/rpgtex/DND-5e-LaTeX-Template  (license: _toolchain/vendor/dnd/LICENSE)
+
+Base image pandoc/latex:3.14-ubuntu
+  https://github.com/pandoc/dockerfiles
+  Pandoc: GPL-2.0-or-later, source: https://github.com/jgm/pandoc
+  TeX Live: various free licenses, see https://tug.org/texlive/copying.html
+  Ubuntu packages: see /usr/share/doc/*/copyright in the image
+
+TeX Live packages installed via tlmgr (sources on CTAN, https://ctan.org/pkg/<name>):
+  bookman (URW fonts), gillius, kpfonts, initials, cfr-initials, fontawesome5,
+  babel-german, contour, enumitem, environ, fontaxes, gensymb, hang, lettrine,
+  lipsum, multitoc, numprint, pdfcol, ragged2e, sttools, tcolorbox, tikzfill,
+  titlesec, tocloft, trimspaces, xkeyval, makeindex, hyphen-german, hyphen-english.
+  Licenses per package on CTAN and in texmf-dist/doc of the TeX Live tree.
+  Font Awesome Free (fontawesome5): fonts SIL OFL 1.1, icons CC BY 4.0,
+  https://fontawesome.com/license/free
+
+just (Ubuntu package): CC0-1.0, https://github.com/casey/just

@@ -4,7 +4,7 @@ Ein kleines, vollständiges D&D-5e-Abenteuer, das **jede Zeile der Syntax-Refere
 
 Es ist zugleich die Abnahme-Checkliste: Ein Feature gilt als fertig, wenn es hier im PDF richtig aussieht. Bauen mit `just pdf examples/vault/books/turm-der-asche.md`.
 
-Alle Inhalte sind selbst geschrieben (keine offiziellen Monster oder Zauber). Die Bilder erzeugt `assets/_generate.py`.
+Die Inhalte sind selbst geschrieben, nutzen aber Regelbausteine aus dem SRD 5.1 (CC BY 4.0): `Kellerratten-Schwarm` ist der SRD-*Swarm of Rats*, dazu Merkmale wie *Nimble Escape* und *Keen Smell* und der Standardtext für legendäre Aktionen. Der Vault steht unter [CC BY 4.0](LICENSE), dort steht auch die SRD-Quellenangabe. Die Bilder erzeugt `assets/_generate.py`.
 
 ## Aufbau
 
