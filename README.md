@@ -35,6 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
 - [Installation](docs/installation.md): Obsidian, GitHub Action, Docker, lokal
 - [Verwendung](docs/verwendung.md): Vault, Buch-Notiz, Embeds, Links, Bauen, Fehlersuche
 - [Layout-Features](docs/layout-features.md): alle Boxen, Stat Blocks, Tabellen, Karten mit Status
+- [Farbpalette und Schriften](docs/farbpalette.md): Farben und Schriften aus den 5e-Quellbüchern
 - [Beispiel-Vault](examples/vault): ein komplettes Abenteuer, das jedes Feature nutzt
 
 ## Stand

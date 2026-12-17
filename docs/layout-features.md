@@ -42,7 +42,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Sidebar | `> [!sidebar\|float] Titel` | `DndSidebar` | ✓ |
 | Zitat mit Quelle | `> [!quote]` | kursiver Block, Quelle rechts | ✓ |
 | Volle Breite | `\|wide` an jedem Block | `\DndWideBegin` … `\DndWideEnd` | ✓ Standard: oben auf der nächsten Seite; mit `wide: here` an Ort und Stelle |
-| Boxfarbe | `\|PhbMauve` am Block, `theme-color:` | `\DndSetThemeColor` | ✓ |
+| Boxfarbe | `\|PhbMauve` am Block, `theme-color:`; auch die [Palette](farbpalette.md) (`PalWiese` …) | `\DndSetThemeColor` | ✓ |
 | Areas | `### Torhaus {.area}`, `{.subarea}` | `\DndArea`, `\DndSubArea` | ✓ |
 | Abstand | `:` / `::` / `:::` auf eigener Zeile | `\vspace` | ✓ |
 | Ausrichtung | `:-: Text`, `-: Text` | `center`, `flushright` | ✓ |

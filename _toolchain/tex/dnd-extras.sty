@@ -1,4 +1,19 @@
 \ProvidesPackage{dnd-extras}[2026/12/13 Additions to rpgtex for the Obsidian toolchain]
+% Farbpalette aus den 5e-Quellbüchern (k-means über Illustrationen, Seiten und Karten), siehe docs/farbpalette.md.
+% Nutzbar wie rpgtex-Farben: theme-color: PalPergament, > [!note|PalWiese], \color{PalRot}
+\definecolor{PalPergament}{HTML}{F3E5C0}       \definecolor{PalStatblock}{HTML}{F6F0D8}
+\definecolor{PalPergamentDunkel}{HTML}{DDC798} \definecolor{PalTinte}{HTML}{252220}
+\definecolor{PalTinteWeich}{HTML}{5B4D42}      \definecolor{PalSchatten}{HTML}{0F1110}
+\definecolor{PalRot}{HTML}{88170D}             \definecolor{PalOchsenblut}{HTML}{582610}
+\definecolor{PalRost}{HTML}{8A331D}            \definecolor{PalGold}{HTML}{C69420}
+\definecolor{PalMessing}{HTML}{B17E48}         \definecolor{PalLeder}{HTML}{5F4130}
+\definecolor{PalNachtblau}{HTML}{0E2B51}       \definecolor{PalArkanblau}{HTML}{3677A4}
+\definecolor{PalWaldgruen}{HTML}{357443}       \definecolor{PalFackellicht}{HTML}{E1C389}
+\definecolor{PalStein}{HTML}{9A9885}           \definecolor{PalErde}{HTML}{6D6351}
+\definecolor{PalKartenpapier}{HTML}{DFDEC8}    \definecolor{PalWiese}{HTML}{B2BB81}
+\definecolor{PalGraugruen}{HTML}{717462}       \definecolor{PalWaldDunkel}{HTML}{3D4539}
+\definecolor{PalWasser}{HTML}{75B4BE}          \definecolor{PalWasserTief}{HTML}{53848E}
+
 % Rahmen im Stil eines Stat Blocks (Homebrewery "frame"), z. B. für Klassentabellen
 \DeclareTColorBox{DndFrame}{O{}}{
   enhanced, frame hidden, unbreakable, parbox=false, sharp corners,
