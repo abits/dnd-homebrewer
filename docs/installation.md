@@ -12,7 +12,7 @@ In allen Fällen schreibst du in [Obsidian](https://obsidian.md). Es braucht kei
 
 ## Obsidian einrichten
 
-1. Lege einen Vault an oder nimm einen bestehenden. Die Toolchain erkennt die Vault-Wurzel am Ordner `.obsidian`.
+1. Lege einen Vault an oder nimm einen bestehenden. Die Toolchain erkennt die Vault-Wurzel am Ordner `.obsidian`. Fehlt er (etwa weil `.obsidian/` in `.gitignore` steht), nimmt die GitHub Action das ganze Repo als Vault.
 2. Kopiere [`examples/vault/.obsidian/snippets/dnd-callouts.css`](../examples/vault/.obsidian/snippets/dnd-callouts.css) nach `<dein-vault>/.obsidian/snippets/`.
 3. In Obsidian: *Einstellungen → Darstellung → CSS-Snippets* → `dnd-callouts` einschalten. Dann sehen Monster, Zauber und Boxen schon im Editor ähnlich aus wie im PDF.
 4. Empfohlen: *Einstellungen → Dateien und Links → Neuer Link-Format: Kürzester Pfad*. Die Toolchain findet Dateien wie Obsidian über den Dateinamen.
@@ -91,5 +91,7 @@ Für Maintainer: Ein Tag `vX.Y.Z` auf `main` startet den Workflow *Release*. Er 
 ```sh
 git tag v1.0.0 && git push origin v1.0.0
 ```
+
+Nach dem Release testet der Workflow *Action-Test* die veröffentlichte Action (`@v1`) am Beispiel-Vault: prüfen, bauen, Druckfassung, Englisch. Du kannst ihn auch von Hand starten.
 
 Beim ersten Release: Unter *Packages → dnd-homebrewer → Package settings* die Sichtbarkeit auf *Public* stellen, damit fremde Repos die Action ohne Login nutzen können.

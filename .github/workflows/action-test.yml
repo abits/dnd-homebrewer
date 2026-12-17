@@ -1,0 +1,54 @@
+name: Action-Test
+
+# Nutzt die Action so wie ein Vault-Repo: veröffentlichtes Image von GHCR, kein lokaler Build.
+# Läuft nach jedem Release, bei Änderungen an action.yml und von Hand.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  pull_request:
+    paths: [action.yml, .github/workflows/action-test.yml]
+
+jobs:
+  vault:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prüfen (veröffentlichte Action @v1)
+        uses: abits/dnd-homebrewer@v1
+        with:
+          books: examples/vault/books/*.md
+          check: true
+
+      - name: Bauen (veröffentlichte Action @v1)
+        uses: abits/dnd-homebrewer@v1
+        with:
+          books: examples/vault/books/*.md
+
+      - name: Druckfassung (action.yml dieses Stands)
+        uses: ./
+        with:
+          books: examples/vault/books/turm-der-asche.md
+          print: true
+
+      - name: Englisch (action.yml dieses Stands)
+        uses: ./
+        with:
+          books: examples/vault/books/turm-der-asche.md
+          lang: en
+          output: _build/en
+
+      - name: PDFs vorhanden?
+        run: |
+          ls -l _build _build/en
+          for f in turm-der-asche turm-der-asche-here turm-der-asche-print en/turm-der-asche; do
+            test -s "_build/$f.pdf" || { echo "fehlt: _build/$f.pdf"; exit 1; }
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: action-pdfs
+          path: _build/**/*.pdf

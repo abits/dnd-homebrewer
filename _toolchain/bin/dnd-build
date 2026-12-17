@@ -40,7 +40,8 @@ vault_root() {
     [ -d "$d/.obsidian" ] && { echo "$d"; return; }
     d="$(dirname "$d")"
   done
-  echo "$start"
+  # Ohne .obsidian (oft per .gitignore ausgeschlossen): in der Action das Repo als Vault nehmen
+  echo "${GITHUB_WORKSPACE:-$start}"
 }
 
 if [ -n "$watch" ]; then
