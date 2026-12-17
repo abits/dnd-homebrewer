@@ -20,7 +20,12 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends just \
  && rm -rf /var/lib/apt/lists/*
 
+LABEL org.opencontainers.image.source="https://github.com/abits/dnd-homebrewer" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.description="Obsidian → Pandoc/LaTeX (rpgtex) für D&D-Homebrew. Inoffiziell, nicht mit Wizards of the Coast verbunden. Drittlizenzen: /opt/dnd-homebrewer/NOTICE"
+
 # Toolchain samt rpgtex (Submodule muss beim Build ausgecheckt sein)
+COPY LICENSE NOTICE /opt/dnd-homebrewer/
 COPY _toolchain /opt/dnd-homebrewer/_toolchain
 RUN test -f /opt/dnd-homebrewer/_toolchain/vendor/dnd/dndbook.cls \
  || (echo "rpgtex fehlt: git submodule update --init" >&2; exit 1)
