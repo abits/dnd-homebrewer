@@ -88,9 +88,19 @@ Unter Debian/Ubuntu mit `apt`-TeX: Nach der Installation einmal `sudo updmap-sys
 
 Für Maintainer: Ein Tag `vX.Y.Z` auf `main` startet den Workflow *Release*. Er baut das Image, pusht `ghcr.io/abits/dnd-homebrewer:vX.Y.Z` und `:vX` und zieht den Git-Tag `vX` nach.
 
+**Regel: Kein Release ohne aktuelles README.** Vor jedem Tag, im selben PR wie die letzte Änderung oder in einem eigenen:
+
+1. `README.md`, Abschnitt *Version*: neue Versionsnummer (`vX.Y.Z`) eintragen, Liste „Neu in vX.Y.Z“ mit den Features seit dem letzten Tag, die alte Liste auf eine Zeile kürzen.
+2. Beispiele für die Action prüfen (`@v1`, feste Version `@vX.Y.Z`, neue Inputs).
+3. Links nach `docs/` für neue Features ergänzen, *Stand* und *Bekannte Grenzen* nachziehen.
+4. Mergen, dann taggen:
+
 ```sh
-git tag v1.0.0 && git push origin v1.0.0
+git checkout main && git pull
+git tag v1.2.0 && git push origin v1.2.0
 ```
+
+Der Workflow *Release* prüft als ersten Schritt, ob die Tag-Version im README steht. Fehlt sie, bricht er ab, bevor ein Image gebaut wird. Dann README nachziehen, den Tag löschen (`git push origin :v1.2.0 && git tag -d v1.2.0`) und neu setzen.
 
 Nach dem Release testet der Workflow *Action-Test* die veröffentlichte Action (`@v1`) am Beispiel-Vault: prüfen, bauen, Druckfassung, Englisch. Du kannst ihn auch von Hand starten.
 

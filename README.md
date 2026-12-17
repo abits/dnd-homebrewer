@@ -25,10 +25,17 @@ Als GitHub Action in deinem Vault-Repo:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: abits/dnd-homebrewer@v1
+- uses: abits/dnd-homebrewer@v1        # immer das neueste 1.x
   with:
     books: books/*.md
+    lang: de                           # optional, überschreibt lang im Frontmatter
+- uses: actions/upload-artifact@v4
+  with:
+    name: pdf
+    path: _build/*.pdf
 ```
+
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.1.0`. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 ## Dokumentation
 
@@ -40,9 +47,23 @@ Als GitHub Action in deinem Vault-Repo:
 - [Lizenzen](docs/lizenzen.md): was im Image und Repo steckt und unter welcher Lizenz
 - [Beispiel-Vault](examples/vault): ein komplettes Abenteuer, das jedes Feature nutzt
 
+## Version
+
+Aktuell: **v1.1.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.1.0`, Action `abits/dnd-homebrewer@v1`).
+
+Neu in v1.1.0:
+
+- Regelhinweis-Box `> [!regel] Titel` (auch `rule`) für Regelanhänge, siehe [Layout-Features](docs/layout-features.md)
+- Farbpalette aus den 5e-Quellbüchern als `Pal*`-Farben, siehe [Farbpalette und Schriften](docs/farbpalette.md)
+- Arbeiten ohne Obsidian, z. B. mit Neovim: Vault-Wurzel wird auch ohne `.obsidian`-Ordner erkannt (Build, Filter und Action), siehe [Ohne Obsidian](docs/ohne-obsidian.md)
+- Workflow *Action-Test* prüft nach jedem Release die veröffentlichte Action am Beispiel-Vault
+- Lizenzen: Code und Doku MIT, Beispiel-Vault CC BY 4.0, `NOTICE` mit Drittlizenzen und SRD-Attribution (auch im Image unter `/opt/dnd-homebrewer/NOTICE`), siehe [Lizenzen](docs/lizenzen.md)
+
+v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
+
 ## Stand
 
-**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
+**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
 
 ## Aufbau
 
@@ -58,13 +79,18 @@ Als GitHub Action in deinem Vault-Repo:
 | `_toolchain/tex/dnd-fixes.sty` | Workaround für rpgtex-Bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) mit TeX Live 2026 |
 | `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |
 | `action.yml`, `Dockerfile` | GitHub Action und Image (`ghcr.io/abits/dnd-homebrewer`) |
+| `.github/workflows/` | CI, Release (Image + Tag `v1`), Action-Test |
 | `tests/` | Filter-Tests: `just test` |
 | `examples/vault/` | Beispiel-Vault „Der Turm der Asche“ |
 
 ## Bekannte Grenzen
 
 - Gesetzt wird mit **pdfLaTeX**, nicht LuaLaTeX: rpgtex nutzt T1-kodierte Fonts, und LuaLaTeX setzt `ß` damit als „SS“.
-- Stat Blocks folgen dem Layout von 2014; das 2024er Layout bietet rpgtex nicht.
+- rpgtex kennt nur Stat Blocks im Layout von 2014. Das 2024er Layout (`[!monster|2024]`) kommt aus `dnd-extras.sty` und ist ein Nachbau.
+
+## Release
+
+Jedes Release zieht dieses README mit: Versionsnummer, neue Features, Beispiele für die Action. Der Release-Workflow bricht ab, wenn die Tag-Version hier nicht steht. Ablauf in der [Installation](docs/installation.md#release-des-toolchain-images).
 
 ## Lizenz und Rechtliches
 
