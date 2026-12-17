@@ -35,8 +35,10 @@ local function abs(p)
   return path.is_absolute(p) and p or path.normalize(path.join { system.get_working_directory(), p })
 end
 
--- Vault-Wurzel: erster Ordner oberhalb der Buch-Notiz, der .obsidian enthält.
+-- Vault-Wurzel: $DND_VAULT (setzt dnd-build) oder erster Ordner oberhalb der Buch-Notiz, der .obsidian enthält.
 local function find_vault_root()
+  local env = os.getenv("DND_VAULT")
+  if env and env ~= "" then return abs(env) end
   local input = PANDOC_STATE.input_files[1]
   local dir = path.directory(abs(input or "."))
   local d = dir

@@ -10,14 +10,14 @@ So wird aus deinem Vault ein Buch. Alle Beispiele stammen aus dem Beispiel-Vault
 
 ```text
 mein-vault/
-├─ .obsidian/                    ← markiert die Vault-Wurzel
+├─ .obsidian/                    ← markiert die Vault-Wurzel (darf leer sein)
 ├─ books/turm-der-asche.md       ← Buch-Notiz
 ├─ adventures/turm-der-asche/    ← Kapitel
 ├─ bestiary/  spells/  items/  npcs/  locations/
 └─ assets/                       ← Bilder und Karten
 ```
 
-Die Ordnernamen sind frei. Dateien werden wie in Obsidian **über den Dateinamen** gefunden, egal in welchem Ordner sie liegen. Darum muss jeder Name im Vault eindeutig sein, sonst bricht der Build mit einer Liste der doppelten Dateien ab. Ordner und Dateien, deren Name mit `.` oder `_` beginnt, werden ignoriert.
+Die Ordnernamen sind frei. Dateien werden wie in Obsidian **über den Dateinamen** gefunden, egal in welchem Ordner sie liegen. Darum muss jeder Name im Vault eindeutig sein, sonst bricht der Build mit einer Liste der doppelten Dateien ab. Ordner und Dateien, deren Name mit `.` oder `_` beginnt, werden ignoriert. Wer ohne Obsidian schreibt, findet den Ablauf unter [Ohne Obsidian](ohne-obsidian.md).
 
 ## Die Buch-Notiz
 
