@@ -18,6 +18,13 @@ jobs:
         with:
           submodules: true
 
+      - name: README auf Stand dieser Version?
+        run: |
+          grep -qF "${GITHUB_REF_NAME}" README.md || {
+            echo "::error file=README.md::${GITHUB_REF_NAME} fehlt im README. Erst README aktualisieren (Version, neue Features, Action-Beispiele), dann taggen."
+            exit 1
+          }
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io

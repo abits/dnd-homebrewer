@@ -1,6 +1,6 @@
 # Lizenzen und Rechtliches
 
-Stand: 17.12.2026, Image `ghcr.io/abits/dnd-homebrewer:v1.0.0`, rpgtex-Commit `2dc5f9d`. Das ist eine sorgfältige Durchsicht, keine Rechtsberatung. Wo etwas unsicher ist, steht es dabei.
+Stand: 17.12.2026, Image `ghcr.io/abits/dnd-homebrewer:v1.1.0`, rpgtex-Commit `2dc5f9d`. Das ist eine sorgfältige Durchsicht, keine Rechtsberatung. Wo etwas unsicher ist, steht es dabei.
 
 ## Was steckt wo?
 
