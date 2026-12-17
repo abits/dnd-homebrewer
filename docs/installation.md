@@ -8,11 +8,11 @@ Es gibt drei Wege, die Toolchain zu nutzen. Für den Alltag reicht einer davon.
 | [Docker](#docker) | Lokal bauen ohne TeX-Installation | Docker, optional `just` |
 | [Lokal](#lokal-ohne-docker) | Schnellste Iteration beim Schreiben | Pandoc 3.14, TeX Live, `just` |
 
-In allen Fällen schreibst du in [Obsidian](https://obsidian.md). Es braucht kein Plugin und keinen Webserver.
+In allen Fällen schreibst du in [Obsidian](https://obsidian.md) oder einem anderen Editor ([ohne Obsidian](ohne-obsidian.md), z. B. Neovim). Es braucht kein Plugin und keinen Webserver.
 
 ## Obsidian einrichten
 
-1. Lege einen Vault an oder nimm einen bestehenden. Die Toolchain erkennt die Vault-Wurzel am Ordner `.obsidian`. Fehlt er (etwa weil `.obsidian/` in `.gitignore` steht), nimmt die GitHub Action das ganze Repo als Vault.
+1. Lege einen Vault an oder nimm einen bestehenden. Die Toolchain erkennt die Vault-Wurzel am Ordner `.obsidian`. Fehlt er (etwa weil `.obsidian/` in `.gitignore` steht), nimmt die GitHub Action das ganze Repo als Vault. Lokal legst du ihn dann leer an oder setzt `DND_VAULT`, siehe [Ohne Obsidian](ohne-obsidian.md#vault-wurzel-festlegen).
 2. Kopiere [`examples/vault/.obsidian/snippets/dnd-callouts.css`](../examples/vault/.obsidian/snippets/dnd-callouts.css) nach `<dein-vault>/.obsidian/snippets/`.
 3. In Obsidian: *Einstellungen → Darstellung → CSS-Snippets* → `dnd-callouts` einschalten. Dann sehen Monster, Zauber und Boxen schon im Editor ähnlich aus wie im PDF.
 4. Empfohlen: *Einstellungen → Dateien und Links → Neuer Link-Format: Kürzester Pfad*. Die Toolchain findet Dateien wie Obsidian über den Dateinamen.

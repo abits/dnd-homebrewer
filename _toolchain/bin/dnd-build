@@ -7,7 +7,7 @@
 # Optionen lassen sich kombinieren, z. B. --watch --check.
 # DND_PRINT=1 entspricht --print, DND_CHECK=1 entspricht --check (für die GitHub Action).
 # DND_LANG=de|en überschreibt lang: aus dem Frontmatter (z. B. für eine zweite Sprachausgabe).
-# Die Vault-Wurzel ist der erste Ordner über der Buch-Notiz, der .obsidian enthält.
+# Die Vault-Wurzel ist $DND_VAULT oder der erste Ordner über der Buch-Notiz, der .obsidian enthält.
 set -euo pipefail
 # Pandoc liest Dateinamen nur mit UTF-8-Locale richtig (sonst werden Embeds wie ![[Gerüchte]] nicht gefunden)
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
@@ -35,6 +35,7 @@ done
 
 vault_root() {
   local d start
+  [ -z "${DND_VAULT:-}" ] || { echo "$DND_VAULT"; return; }
   start="$(cd "$(dirname "$1")" && pwd)"; d="$start"
   while [ "$d" != / ]; do
     [ -d "$d/.obsidian" ] && { echo "$d"; return; }
@@ -76,7 +77,7 @@ if [ -n "$check" ]; then
     for book in "${files[@]}"; do
       echo "==> $book"
       # Alle Meldungen der Filter sammeln statt beim ersten Fehler abzubrechen
-      if ! msgs="$(DND_STRICT=0 pandoc "$book" -f "$tc/reader/obsidian-reader.lua" -t native \
+      if ! msgs="$(DND_STRICT=0 DND_VAULT="$(vault_root "$book")" pandoc "$book" -f "$tc/reader/obsidian-reader.lua" -t native \
           -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" -o /dev/null 2>&1)"; then
         problems=$((problems + 1))
       fi
@@ -99,7 +100,7 @@ for pattern in "$@"; do
   for book in "${files[@]}"; do
     name="$(basename "$book" .md)${DND_PRINT:+-print}"
     echo "==> $book"
-    pandoc "$book" \
+    DND_VAULT="$(vault_root "$book")" pandoc "$book" \
       -f "$tc/reader/obsidian-reader.lua" -t latex \
       ${DND_PRINT:+-M print=true} \
       --top-level-division=chapter \
