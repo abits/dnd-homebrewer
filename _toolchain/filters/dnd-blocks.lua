@@ -2,6 +2,7 @@
 --   > [!note|PhbMauve wide] Titel    DndComment       (auch tip, info, warning … )
 --   > [!descriptive]                 DndReadAloud
 --   > [!sidebar|float] Titel         DndSidebar
+--   > [!regel] Titel                 DndComment in DmgSlateGray (Regelhinweis, auch [!rule])
 --   > [!quote]                       Zitat, Zeile mit „—“ wird Quelle
 --   > [!monster|frame wide]          DndMonster mit allen Unterbefehlen
 --   > [!monster|2024 frame]          Stat Block im Layout von 2024 (dnd-extras.sty)
@@ -115,6 +116,9 @@ local BOXES = {
   sidebar = "sidebar", quote = "quote",
 }
 
+-- Boxtypen mit eigener Standardfarbe (eine Farboption am Block geht vor)
+local BOX_COLORS = { regel = "DmgSlateGray", rule = "DmgSlateGray" }
+
 local function quote_box(body)
   local out = pandoc.Blocks {}
   for _, b in ipairs(body) do
@@ -130,6 +134,7 @@ end
 
 local function box(kind, opts, title, body)
   local style = BOXES[kind] or "comment"
+  opts.color = opts.color or BOX_COLORS[kind]
   local out
   if style == "readaloud" then
     out = env("DndReadAloud", "", body)
