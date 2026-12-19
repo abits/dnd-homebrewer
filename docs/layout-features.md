@@ -312,7 +312,7 @@ Im Zauber muss die Liste direkt nach Name und Typzeile stehen. Die vier Einträg
 
 ## Charakterbogen
 
-`[!charakterbogen]` setzt einen vorgefertigten Charakter auf zwei eigene Seiten, aufgebaut wie der Bogen im Spielerhandbuch 2014: Seite 1 mit Attributen, Fertigkeiten, Kampfwerten und Merkmalen, Seite 2 mit Aussehen, Hintergrund und Zaubern. Die Grafik ist ein eigener Nachbau. Die Seiten stehen auf weißem Grund ohne Fußzeile, damit man sie kopieren und mit Bleistift ausfüllen kann.
+`[!charakterbogen]` setzt einen vorgefertigten Charakter auf zwei eigene Seiten, aufgebaut wie der Bogen im Spielerhandbuch 2014: Seite 1 mit Attributen, Fertigkeiten, Kampfwerten und Merkmalen, Seite 2 mit Aussehen, Hintergrund und Zaubern. Die Grafik ist ein eigener Nachbau. Die Seiten stehen auf dem Pergamentgrund der Buchseiten, ohne Fußzeile, mit Messingrahmen. Eingetragene Werte stehen in einer Handschrift (Augie), Regeltexte wie Merkmale und Zauber in der Buchschrift. Für einen Kopierbogen ohne Hintergrund die Druckfassung bauen (`just print`).
 
 ```markdown
 > [!charakterbogen]

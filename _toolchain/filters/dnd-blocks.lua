@@ -589,7 +589,8 @@ local function sheet(body)
   for _, a in ipairs(attacks) do
     local cells = {}
     for c in (a.text .. "|"):gmatch("%s*(.-)%s*|") do cells[#cells + 1] = tex(pandoc.Inlines(c)) end
-    rows[#rows + 1] = table.concat({ cells[1] or "", cells[2] or "", cells[3] or "" }, " & ") .. "\\\\"
+    -- jede zweite Zeile farbig hinterlegt
+    rows[#rows + 1] = (#rows % 2 == 0 and "\\DndSheetRowA " or "") .. table.concat({ cells[1] or "", cells[2] or "", cells[3] or "" }, " & ") .. "\\\\"
   end
   set("attacks", table.concat(rows))
   for c, n in txt("coins"):gmatch("(%a+)%s*(%d+)") do set("coin" .. lower(c), n) end
