@@ -9,6 +9,7 @@
 --   > [!spell], [!item], [!feat]     \DndSpellHeader, \DndItemHeader, \DndFeatHeader
 --   > [!spelllist] Titel             mehrspaltige Liste
 --   > [!placeholder|map wide 8cm] Titel   schraffierter Rahmen für ein fehlendes Bild, Text = Beschreibung
+--   > [!charakterbogen]              zweiseitiger Charakterbogen wie im Spielerhandbuch (dnd-extras.sty)
 -- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
 -- [!table] übernimmt dnd-layout.lua.
 
@@ -474,6 +475,150 @@ local function placeholder(opts, title, body)
 end
 
 ---------------------------------------------------------------------------
+-- Charakterbogen (> [!charakterbogen]): zwei Seiten im Aufbau des PHB-Bogens (dnd-extras.sty).
+-- Werte als Liste "Schlüssel: Wert", Texte unter ### Überschriften. Modifikatoren, Rettungswürfe,
+-- Fertigkeiten, Initiative, passive Wahrnehmung, Zauber-SG und Angriffsbonus rechnet der Filter aus.
+-- shortcut: nur deutsche Schlüssel und Beschriftungen, englische bei Bedarf in SHEET_KEYS/SHEET_SECTIONS ergänzen.
+
+local SHEET_ABIL = { { "ST", "Stärke" }, { "GE", "Geschicklichkeit" }, { "KO", "Konstitution" },
+  { "IN", "Intelligenz" }, { "WE", "Weisheit" }, { "CH", "Charisma" } }
+local SHEET_ABIL_IDX = { st = 1, ge = 2, ko = 3, ["in"] = 4, we = 5, ch = 6,
+  ["stärke"] = 1, geschicklichkeit = 2, konstitution = 3, intelligenz = 4, weisheit = 5, charisma = 6 }
+local SHEET_SKILLS = { { "Akrobatik", 2 }, { "Arkane Kunde", 4 }, { "Athletik", 1 }, { "Auftreten", 6 },
+  { "Einschüchtern", 6 }, { "Fingerfertigkeit", 2 }, { "Geschichte", 4 }, { "Heilkunde", 5 }, { "Heimlichkeit", 2 },
+  { "Mit Tieren umgehen", 5 }, { "Motiv erkennen", 5 }, { "Nachforschungen", 4 }, { "Naturkunde", 4 },
+  { "Religion", 4 }, { "Täuschen", 6 }, { "Überlebenskunst", 5 }, { "Überzeugen", 6 }, { "Wahrnehmung", 5 } }
+local SHEET_KEYS = {
+  klasse = "class", hintergrund = "background", spieler = "player", volk = "race", gesinnung = "alignment",
+  erfahrung = "xp", erfahrungspunkte = "xp", ep = "xp", attribute = "abilities", ["rettungswürfe"] = "saves",
+  fertigkeiten = "skills", expertise = "expertise", ["rüstungsklasse"] = "ac", rk = "ac", initiative = "init",
+  trefferpunkte = "hp", tp = "hp", ["trefferwürfel"] = "hd", bewegungsrate = "speed", inspiration = "insp",
+  angriff = "attack", ["münzen"] = "coins", alter = "age", ["größe"] = "height", gewicht = "weight",
+  augen = "eyes", haut = "skin", haare = "hair", zauberklasse = "spellclass", zauberattribut = "spellability",
+  ["zauberplätze"] = "slots",
+}
+local SHEET_SECTIONS = {
+  ["übungen und sprachen"] = "otherprof", ["andere übungen und sprachen"] = "otherprof", ["ausrüstung"] = "equipment",
+  ["persönlichkeitsmerkmale"] = "personality", ideale = "ideals", bindungen = "bonds", makel = "flaws",
+  ["merkmale und fähigkeiten"] = "features", aussehen = "appearance", hintergrundgeschichte = "backstory",
+  ["verbündete und organisationen"] = "allies", ["weitere merkmale"] = "morefeatures", ["schätze"] = "treasure",
+  zauber = "spells",
+}
+
+local function sheet(body)
+  local name, f, attacks, sections, cur = nil, {}, {}, {}, nil
+  for _, b in ipairs(body) do
+    if b.t == "Header" and not name then
+      name = tex(b.content)
+    elseif b.t == "Header" then
+      cur = SHEET_SECTIONS[lower(stringify(b.content))]
+      if not cur then warn("Charakterbogen: unbekannter Abschnitt '" .. stringify(b.content) .. "'") end
+      if cur then sections[cur] = pandoc.Blocks {} end
+    elseif cur then
+      sections[cur]:insert(b)
+    elseif b.t == "BulletList" then
+      for _, it in ipairs(b.content) do
+        local ils = pandoc.Inlines(it[1] and it[1].content or {})
+        local s = stringify(ils)
+        local label = s:match("^([^:]+):")
+        local key = label and SHEET_KEYS[lower(label:gsub("^%s+", ""):gsub("%s+$", ""))]
+        if not key then
+          warn("Charakterbogen: unbekannter Eintrag '" .. s .. "'")
+        else
+          -- Wert ohne "Label:" (Label auch fett möglich)
+          local val = s:gsub("^[^:]+:%s*", "")
+          while ils[1] and not (ils[1].t == "Str" and ils[1].text:match(":$")) and ils[1].t ~= "Strong" do ils:remove(1) end
+          ils:remove(1)
+          local v = { text = val, tex = tex(trim_inlines(ils)) }
+          if key == "attack" then attacks[#attacks + 1] = v else f[key] = v end
+        end
+      end
+    end
+  end
+  if not name then fail("Charakterbogen ohne Namen (erste Überschrift im Callout fehlt)") end
+  local function txt(k) return f[k] and f[k].text or "" end
+
+  local level = 0
+  for n in txt("class"):gmatch("%d+") do level = level + tonumber(n) end
+  local pb = 2 + math.floor((math.max(level, 1) - 1) / 4)
+  local mods, scores = {}, {}
+  for i = 1, 6 do scores[i] = 10 end
+  for a, n in txt("abilities"):gmatch("(%a+)%s*(%d+)") do
+    local i = SHEET_ABIL_IDX[lower(a)]
+    if i then scores[i] = tonumber(n) else warn("Charakterbogen: unbekanntes Attribut '" .. a .. "'") end
+  end
+  for i = 1, 6 do mods[i] = math.floor((scores[i] - 10) / 2) end
+  local function list(k)
+    local set = {}
+    for w in txt(k):gmatch("[^,]+") do set[lower(w:gsub("^%s+", ""):gsub("%s+$", ""))] = true end
+    return set
+  end
+  local saves, skills, expertise = list("saves"), list("skills"), list("expertise")
+  local known = {}
+  for _, s in ipairs(SHEET_SKILLS) do known[lower(s[1])] = true end
+  for k in pairs(skills) do if not known[k] then warn("Charakterbogen: unbekannte Fertigkeit '" .. k .. "'") end end
+
+  local out = { "\\DndSheetOpen", "\\begingroup" }
+  local function set(k, v) out[#out + 1] = "\\DndSheetSet{" .. k .. "}{" .. v .. "}" end
+  set("name", name)
+  for _, k in ipairs { "class", "background", "player", "race", "alignment", "xp", "ac", "hp", "hd", "speed",
+    "insp", "age", "height", "weight", "eyes", "skin", "hair", "spellclass" } do
+    if f[k] then set(k, f[k].tex) end
+  end
+  -- "Kämpfer 1" → Klasse und Stufe getrennt setzen
+  local cname, clevel = txt("class"):match("^(.-)%s+(%d+)$")
+  if cname then set("class", "\\DndSheetLevel{" .. tex(pandoc.Inlines(cname)) .. "}{" .. clevel .. "}") end
+  set("prof", signed(pb))
+  local abil, sv = {}, {}
+  for i, a in ipairs(SHEET_ABIL) do
+    abil[#abil + 1] = "\\DndSheetAbility{" .. a[2] .. "}{" .. signed(mods[i]) .. "}{" .. scores[i] .. "}"
+    local p = (saves[lower(a[2])] or saves[lower(a[1])]) and 1 or 0
+    sv[#sv + 1] = "\\DndSheetProf{" .. p .. "}{" .. signed(mods[i] + p * pb) .. "}{" .. a[2] .. "}"
+  end
+  set("abilities", table.concat(abil))
+  set("saves", table.concat(sv))
+  local sk, perception = {}, mods[5]
+  for _, s in ipairs(SHEET_SKILLS) do
+    local k = lower(s[1])
+    local p = expertise[k] and 2 or (skills[k] and 1 or 0)
+    local bonus = mods[s[2]] + p * pb
+    if k == "wahrnehmung" then perception = bonus end
+    sk[#sk + 1] = "\\DndSheetProf{" .. p .. "}{" .. signed(bonus) .. "}{" .. s[1] .. " \\DndSheetAbbr{" .. SHEET_ABIL[s[2]][1] .. "}}"
+  end
+  set("skills", table.concat(sk))
+  set("passive", tostring(10 + perception))
+  set("init", f.init and f.init.tex or signed(mods[2]))
+  local rows = {}
+  for _, a in ipairs(attacks) do
+    local cells = {}
+    for c in (a.text .. "|"):gmatch("%s*(.-)%s*|") do cells[#cells + 1] = tex(pandoc.Inlines(c)) end
+    -- jede zweite Zeile farbig hinterlegt
+    rows[#rows + 1] = (#rows % 2 == 0 and "\\DndSheetRowA " or "") .. table.concat({ cells[1] or "", cells[2] or "", cells[3] or "" }, " & ") .. "\\\\"
+  end
+  set("attacks", table.concat(rows))
+  for c, n in txt("coins"):gmatch("(%a+)%s*(%d+)") do set("coin" .. lower(c), n) end
+  local sa = SHEET_ABIL_IDX[lower(txt("spellability"))]
+  if sa then
+    set("spellability", SHEET_ABIL[sa][2])
+    set("spelldc", tostring(8 + pb + mods[sa]))
+    set("spellatk", signed(pb + mods[sa]))
+  end
+  local slots = {}
+  for g, n in txt("slots"):gmatch("(%d+)%.?%s*[%a]*%s*:?%s*(%d+)") do slots[#slots + 1] = "\\DndSheetSlots{" .. g .. "}{" .. n .. "}" end
+  if #slots > 0 then set("slots", table.concat(slots, "\\quad ")) end
+  local keys = {}
+  for k in pairs(sections) do keys[#keys + 1] = k end
+  table.sort(keys)  -- feste Reihenfolge, damit die Testausgabe stabil bleibt
+  for _, k in ipairs(keys) do
+    set(k, (pandoc.write(pandoc.Pandoc(sections[k]), "latex"):gsub("^%s+", ""):gsub("%s+$", "")))
+  end
+  out[#out + 1] = "\\DndSheet"
+  out[#out + 1] = "\\endgroup"
+  out[#out + 1] = "\\DndSheetClose"
+  return pandoc.Blocks { raw(table.concat(out, "\n")) }
+end
+
+---------------------------------------------------------------------------
 
 local function callout(bq)
   local kind, opts, title, body = callout_head(bq)
@@ -484,6 +629,7 @@ local function callout(bq)
   if kind == "feat" then return wrap(feat(body), opts) end
   if kind == "spelllist" then return wrap(spelllist(title, body), opts) end
   if kind == "placeholder" then return wrap(placeholder(opts, title, body), opts) end
+  if kind == "charakterbogen" or kind == "character" then return sheet(body) end
   return box(kind, opts, title, body)
 end
 

@@ -155,3 +155,131 @@
       }
   }
 \ExplSyntaxOff
+
+% Charakterbogen ([!charakterbogen]): zwei Seiten im Aufbau des Bogens aus dem Spielerhandbuch, eigene Grafik.
+% Pergamentgrund wie die Buchseiten (ohne Fußzeile), Rahmen in Messing, eingetragene Werte in Handschrift (augie).
+% In der Druckfassung (bg=print) entfällt der Hintergrund wie überall.
+% Der Filter setzt die Werte mit \DndSheetSet{Schlüssel}{Wert} und ruft \DndSheet auf.
+\newif\ifDndSheetTwoCol
+\colorlet{DndSheetLine}{PalMessing}
+\colorlet{DndSheetLabel}{PalLeder}
+\newcommand{\DndSheetHand}{\fontfamily{augie}\selectfont}
+\newcommand{\DndSheetVal}[1]{{\DndSheetHand\DndSheetGet{#1}}}
+\newcommand{\DndSheetRowA}{\rowcolor{PalWiese!45}}
+\newcommand{\DndSheetSet}[2]{\@namedef{DndSheet@#1}{#2}}
+\newcommand{\DndSheetGet}[1]{\@ifundefined{DndSheet@#1}{}{\@nameuse{DndSheet@#1}}}
+\newcommand{\DndSheetIf}[3]{\@ifundefined{DndSheet@#1}{#3}{#2}}
+\tcbset{dnd sheet/.style={enhanced, colback=white, opacityback=.5, frame hidden, boxrule=0pt, arc=2mm,
+  borderline={.8pt}{0pt}{DndSheetLine}, borderline={.3pt}{1.7pt}{DndSheetLine!60},% frame hidden: sonst scheint der Rahmen durch den durchsichtigen Grund
+  left=6pt, right=6pt, top=5pt, bottom=4pt, boxsep=0pt, fontupper=\footnotesize, before skip=0pt, after skip=4pt}}
+\newcommand{\DndSheetLabelFont}{\sffamily\fontsize{5.6}{6}\selectfont\bfseries}
+% Box mit Beschriftung unten, wie im PHB-Bogen. #1 tcolorbox-Optionen (Höhe), #2 Beschriftung
+\newtcolorbox{DndSheetBox}[2][]{dnd sheet, left=8pt, right=8pt, top=7pt, bottom=14pt, #1,
+  overlay={\node[anchor=south, inner sep=2.5pt, text=DndSheetLabel, font=\DndSheetLabelFont] at (frame.south) {\MakeUppercase{#2}};}}
+\newcommand{\DndSheetText}[3][]{\begin{DndSheetBox}[#1]{#2}\linespread{1.12}\selectfont\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}#3\end{DndSheetBox}}
+\newcommand{\DndSheetShield}[2]{\begin{tcolorbox}[blankest, width=#1, height=1.55cm, nobeforeafter, box align=top, halign=center]
+  \tikz{\path[draw=DndSheetLine, line width=.8pt, fill=white, fill opacity=.55] (-.75,.75) -- (.75,.75) -- (.75,.1)
+    .. controls (.75,-.4) and (.3,-.6) .. (0,-.78) .. controls (-.3,-.6) and (-.75,-.4) .. (-.75,.1) -- cycle;
+    \node[font=\LARGE\DndSheetHand] at (0,.22) {#2};
+    \node[font=\DndSheetLabelFont\fontsize{4.6}{5}\selectfont, text=DndSheetLabel, align=center] at (0,-.42) {RÜSTUNGS-\\KLASSE};}\end{tcolorbox}}
+\newcommand{\DndSheetStat}[3]{\begin{DndSheetBox}[width=#1, height=1.55cm, halign=center, valign=center, nobeforeafter, box align=top, left=1pt, right=1pt]{\fontsize{4.6}{5}\selectfont #2}{\LARGE\DndSheetHand\DndSheetFit{#3}}\end{DndSheetBox}}
+\newcommand{\DndSheetAbility}[3]{\begin{tcolorbox}[dnd sheet, height=1.95cm, halign=center, valign=top, top=3pt, left=0pt, right=0pt, after skip=3pt]
+  {\sffamily\fontsize{4.6}{5}\selectfont\bfseries\color{DndSheetLabel}\MakeUppercase{#1}}\par\vspace{1pt}{\LARGE\DndSheetHand #2\par}\vspace{2pt}%
+  \tikz\node[draw=DndSheetLine, rounded corners=4pt, minimum width=.9cm, inner sep=1.5pt, fill=white, font=\footnotesize\DndSheetHand]{#3};\end{tcolorbox}}
+\newcommand{\DndSheetAbbr}[1]{{\color{DndSheetLine}\tiny(#1)}}
+% Übungspunkt: 0 leer, 1 voll, 2 voll mit Ring (Expertise)
+\newcommand{\DndSheetDot}[1]{\tikz[baseline=-.65ex]{\ifnum#1>0 \fill[DndSheetLine] (0,0) circle (2pt);\else
+  \draw[DndSheetLine] (0,0) circle (2pt);\fi\ifnum#1>1 \draw[DndSheetLine] (0,0) circle (3.2pt);\fi}}
+\newcommand{\DndSheetProf}[3]{\par\noindent\DndSheetDot{#1}\makebox[2.1em][r]{\underline{\makebox[1.6em][c]{\DndSheetHand#2}}}\enspace#3}
+\newcommand{\DndSheetPill}[2]{\par\noindent\tikz[baseline=(n.base)]\node[draw=DndSheetLine, rounded corners=2pt, minimum width=.75cm,
+  minimum height=.6cm, fill=white, fill opacity=.55, text opacity=1, font=\footnotesize\DndSheetHand](n){\strut#1};\enspace{\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\par\vspace{4pt}}
+\newcommand{\DndSheetSlots}[2]{#1.\,Grad:\ \foreach\i in {1,...,#2}{\tikz[baseline=-.6ex]\draw[DndSheetLine] (0,-.12) rectangle (.24,.12);\,}}
+% Kopffeld: Wert über einer Linie, Beschriftung darunter
+% Die Linie ist Schreiblinie: Grundlinie der Schrift 3 pt darüber, Unterlängen dürfen sie kreuzen
+\newcommand{\DndSheetField}[3][.32]{\begin{minipage}[t]{#1\linewidth}\vspace{7pt}\noindent
+  \rlap{\small\DndSheetHand\strut#3}{\color{DndSheetLine}\rule[-3pt]{\linewidth}{.4pt}}\par\vspace{1pt}%
+  {\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\end{minipage}}
+% Stufe mit Abstand hinter dem Klassennamen, wie von Hand eingetragen
+\newcommand{\DndSheetLevel}[2]{#1\hspace{1.1cm}#2}
+\newcommand{\DndSheetHead}[6]{\noindent
+  \begin{minipage}[b]{.34\textwidth}\DndSheetText[height=2.15cm, valign=center]{Charaktername}{\DndSheetFit{\Large\DndFontChapter\DndSheetGet{name}}}\end{minipage}\hfill
+  \begin{minipage}[b]{.645\textwidth}\begin{tcolorbox}[dnd sheet, height=2.15cm, top=1pt, bottom=2pt]
+    \DndSheetField{#1}{\DndSheetGet{#2}}\hfill\DndSheetField{#3}{\DndSheetGet{#4}}\hfill\DndSheetField{#5}{\DndSheetGet{#6}}\par\vspace{1pt}%
+    \DndSheetHeadTwo\end{tcolorbox}\end{minipage}\par\vspace{2pt}}
+\newcommand{\DndSheetColW}{.325\textwidth}\newcommand{\DndSheetColA}{.345\textwidth}\newcommand{\DndSheetColB}{.315\textwidth}
+\newcommand{\DndSheetListFont}{\fontsize{7.6}{11.1}\selectfont\setlength{\parskip}{0pt}}
+% zu lange Namen auf die Boxbreite verkleinern statt umbrechen
+\newcommand{\DndSheetFit}[1]{\sbox0{#1}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi}
+\newcommand{\DndSheetPageOne}{%
+  \def\DndSheetHeadTwo{\DndSheetField{Volk}{\DndSheetGet{race}}\hfill\DndSheetField{Gesinnung}{\DndSheetGet{alignment}}\hfill
+    \DndSheetField{Erfahrungspunkte}{\DndSheetGet{xp}}}%
+  \DndSheetHead{Klasse und Stufe}{class}{Hintergrund}{background}{Spielername}{player}%
+  \noindent\begin{minipage}[t]{\DndSheetColA}\vspace{0pt}
+    \begin{minipage}[t]{1.75cm}\vspace{0pt}\DndSheetGet{abilities}\end{minipage}\hfill
+    \begin{minipage}[t]{\dimexpr\linewidth-1.9cm}\vspace{0pt}
+      \DndSheetPill{\DndSheetGet{insp}}{Inspiration}\DndSheetPill{\DndSheetGet{prof}}{Übungsbonus}%
+      \DndSheetText[height=3.0cm]{Rettungswürfe}{\DndSheetListFont\DndSheetGet{saves}}%
+      \DndSheetText[height=8.3cm]{Fertigkeiten}{\DndSheetListFont\DndSheetGet{skills}}%
+    \end{minipage}\par
+    \DndSheetPill{\DndSheetGet{passive}}{Passive Weisheit (Wahrnehmung)}%
+    \DndSheetText[height from=8.4cm to 20cm]{Andere Übungen und Sprachen}{\DndSheetGet{otherprof}}%
+  \end{minipage}\hfill
+  \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
+    \begin{tcolorbox}[dnd sheet, colback=PalPergamentDunkel, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
+      \DndSheetShield{.31\linewidth}{\DndSheetGet{ac}}\hfill\DndSheetStat{.31\linewidth}{Initiative}{\DndSheetGet{init}}\hfill
+      \DndSheetStat{.31\linewidth}{Bewegungsrate}{\large\DndSheetGet{speed}}\par
+      \DndSheetText[height=2.4cm]{Aktuelle Trefferpunkte}{{\color{DndSheetLabel}\tiny Trefferpunktmaximum:}\ \normalsize\DndSheetVal{hp}}%
+      \DndSheetText[height=1.5cm]{Temporäre Trefferpunkte}{}%
+      \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\DndSheetText[height=1.9cm]{Trefferwürfel}{{\color{DndSheetLabel}\tiny Gesamt:}\ \footnotesize\DndSheetVal{hd}}\end{minipage}\hfill
+      \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\DndSheetText[height=1.9cm]{Todesrettungswürfe}{\tiny Erfolge\hfill\DndSheetBoxes\par\vspace{4pt}Fehlschläge\hfill\DndSheetBoxes}\end{minipage}
+    \end{tcolorbox}%
+    \DndSheetText[height=5.9cm]{Angriffe und Zauber}{\setlength{\tabcolsep}{2pt}%
+      \begin{tabularx}{\linewidth}{@{}>{\DndSheetHand\raggedright\arraybackslash}X >{\DndSheetHand}c >{\DndSheetHand\raggedright\arraybackslash}p{.4\linewidth}@{}}
+      {\DndSheetLabelFont NAME} & {\DndSheetLabelFont BONUS} & {\DndSheetLabelFont SCHADEN/ART}\\\hline
+      \DndSheetGet{attacks}\end{tabularx}}%
+    \DndSheetText[height from=8.1cm to 20cm]{Ausrüstung}{\begin{minipage}[t]{.9cm}\vspace{0pt}\DndSheetCoin{KM}{km}\DndSheetCoin{SM}{sm}\DndSheetCoin{EM}{em}\DndSheetCoin{GM}{gm}\DndSheetCoin{PM}{pm}\end{minipage}\hfill
+      \begin{minipage}[t]{\dimexpr\linewidth-1.1cm}\vspace{0pt}\DndSheetVal{equipment}\end{minipage}}%
+  \end{minipage}\hfill
+  \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
+    \begin{tcolorbox}[dnd sheet, colback=PalPergamentDunkel, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
+      \DndSheetText[height=3.2cm]{Persönlichkeitsmerkmale}{\DndSheetVal{personality}}%
+      \DndSheetText[height=2.1cm]{Ideale}{\DndSheetVal{ideals}}%
+      \DndSheetText[height=2.1cm]{Bindungen}{\DndSheetVal{bonds}}%
+      \DndSheetText[height=2.1cm]{Makel}{\DndSheetVal{flaws}}%
+    \end{tcolorbox}%
+    \DndSheetText[height from=11.8cm to 20cm]{Merkmale und Fähigkeiten}{\DndSheetGet{features}}%
+  \end{minipage}}
+\newcommand{\DndSheetBoxes}{\foreach\i in {1,2,3}{\,\tikz[baseline=-.6ex]\draw[DndSheetLine, fill=white] (0,0) circle (3pt);}}
+\newcommand{\DndSheetCoin}[2]{\tikz\node[draw=DndSheetLine, rounded corners=3pt, minimum width=.8cm, minimum height=.55cm, inner sep=1pt, align=center, fill=white, fill opacity=.55, text opacity=1]
+  {{\DndSheetLabelFont #1}\\[-1pt]\footnotesize\DndSheetHand\strut\DndSheetGet{coin#2}};\par\vspace{2pt}}
+\newcommand{\DndSheetPageTwo}{%
+  \def\DndSheetHeadTwo{\DndSheetField{Augen}{\DndSheetGet{eyes}}\hfill\DndSheetField{Haut}{\DndSheetGet{skin}}\hfill
+    \DndSheetField{Haare}{\DndSheetGet{hair}}}%
+  % der letzte Kasten rechts reicht bis zum Seitenende
+  \DndSheetIf{spells}{\tcbset{dnd sheet mf/.style={}}}{\tcbset{dnd sheet mf/.style={height from=15.15cm to 20cm}}}%
+  \DndSheetIf{morefeatures}{\tcbset{dnd sheet sp/.style={}}}{\tcbset{dnd sheet sp/.style={height from=15.15cm to 30cm}}}%
+  \DndSheetIf{spells}{\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\DndSheetIf{morefeatures}
+    {\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\tcbset{dnd sheet bs/.style={height from=22.9cm to 30cm}}}}%
+  \DndSheetHead{Alter}{age}{Größe}{height}{Gewicht}{weight}%
+  \noindent\begin{minipage}[t]{\DndSheetColW}\vspace{0pt}
+    \DndSheetText[height from=10.5cm to 20cm]{Aussehen}{\DndSheetGet{appearance}}%
+    \DndSheetText[height from=12.15cm to 20cm]{Verbündete und Organisationen}{\DndSheetGet{allies}}%
+    \DndSheetIf{treasure}{\DndSheetText{Schätze}{\DndSheetGet{treasure}}}{}%
+  \end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr\textwidth-\DndSheetColW-.25cm}\vspace{0pt}
+    \DndSheetText[dnd sheet bs]{Hintergrundgeschichte}{\DndSheetGet{backstory}}%
+    \DndSheetIf{morefeatures}{\DndSheetText[dnd sheet mf]{Weitere Merkmale}{\DndSheetGet{morefeatures}}}{}%
+    \DndSheetIf{spells}{\begin{DndSheetBox}[dnd sheet sp]{Zauber}\setlength{\parskip}{2pt}\setlength{\parindent}{0pt}%
+      \DndSheetField[.24]{Zauberklasse}{\DndSheetGet{spellclass}}\hfill\DndSheetField[.24]{Zauberattribut}{\DndSheetGet{spellability}}\hfill
+      \DndSheetField[.24]{Zauberrettungswurf-SG}{\DndSheetGet{spelldc}}\hfill\DndSheetField[.24]{Zauberangriffsbonus}{\DndSheetGet{spellatk}}\par
+      \DndSheetIf{slots}{\vspace{3pt}{\DndSheetLabelFont ZAUBERPLÄTZE}\quad\footnotesize\DndSheetGet{slots}\par}{}\vspace{3pt}%
+      \setlength{\columnsep}{10pt}\begin{multicols}{2}\raggedcolumns\DndSheetGet{spells}\end{multicols}\end{DndSheetBox}}{}%
+  \end{minipage}}
+% Open/Close stehen außerhalb der Gruppe mit den Werten: \DndColsEnd schließt multicols und damit jede offene Gruppe
+\newcommand{\DndSheetOpen}{%
+  \DndColsEnd\clearpage\global\DndSheetTwoColfalse\if@twocolumn\global\DndSheetTwoColtrue\fi
+  \newgeometry{margin=.45in}\ifDndSheetTwoCol\onecolumn\fi}% \newgeometry stellt twocolumn wieder her
+\newcommand{\DndSheet}{\RaggedRight
+  \thispagestyle{empty}\DndSheetPageOne\clearpage
+  \thispagestyle{empty}\DndSheetPageTwo\clearpage}
+\newcommand{\DndSheetClose}{\restoregeometry\ifDndSheetTwoCol\twocolumn\fi\DndColsBegin}

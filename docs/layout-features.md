@@ -58,6 +58,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Icons | `:fas_dice_d20:`, `:far_…:`, `:fab_…:` | `\faIcon` (fontawesome5) | ✓ |
 | Index | `[Begriff]{.idx}` | `\index`, Register am Ende | ✓ |
 | Stat Block 2024 | `> [!monster\|2024 frame]` | eigenes Layout in `dnd-extras.sty` | ✓ |
+| Charakterbogen | `> [!charakterbogen]` | zwei Seiten wie der Bogen im Spielerhandbuch, `dnd-extras.sty` | ✓ |
 
 ## Text und Struktur
 
@@ -308,6 +309,46 @@ So wird übersetzt:
 Im Zauber muss die Liste direkt nach Name und Typzeile stehen. Die vier Einträge erkennt die Toolchain am fetten Label (deutsch oder englisch: Casting Time, Range, Components, Duration), sonst an der Reihenfolge. Die Labels druckt rpgtex in der Sprache des Buchs.
 
 `[!spelllist] Titel` setzt den Inhalt zweispaltig, wie Homebrewerys *Spell List*. Die Liste bricht nicht über Spalten um, halte sie also kurz.
+
+## Charakterbogen
+
+`[!charakterbogen]` setzt einen vorgefertigten Charakter auf zwei eigene Seiten, aufgebaut wie der Bogen im Spielerhandbuch 2014: Seite 1 mit Attributen, Fertigkeiten, Kampfwerten und Merkmalen, Seite 2 mit Aussehen, Hintergrund und Zaubern. Die Grafik ist ein eigener Nachbau. Die Seiten stehen auf dem Pergamentgrund der Buchseiten, ohne Fußzeile, mit Messingrahmen. Eingetragene Werte stehen in einer Handschrift (Augie), Regeltexte wie Merkmale und Zauber in der Buchschrift. Für einen Kopierbogen ohne Hintergrund die Druckfassung bauen (`just print`).
+
+```markdown
+> [!charakterbogen]
+> ## Harbek Glutesse
+> - Klasse: Kämpfer 1
+> - Hintergrund: Soldat
+> - Volk: Hügelzwerg
+> - Gesinnung: rechtschaffen gut
+> - Attribute: ST 15, GE 10, KO 16, IN 8, WE 13, CH 13
+> - Rettungswürfe: Stärke, Konstitution
+> - Fertigkeiten: Athletik, Einschüchtern, Wahrnehmung
+> - Expertise: Wahrnehmung
+> - Rüstungsklasse: 19
+> - Trefferpunkte: 14
+> - Trefferwürfel: 1W10
+> - Bewegungsrate: 7,5 m
+> - Angriff: Kriegshammer | +4 | 1W8 + 2 Wucht
+> - Münzen: GM 10, SM 5
+> - Alter: 142 Jahre
+> - Zauberattribut: Weisheit
+> - Zauberplätze: 1. Grad 2
+>
+> ### Merkmale und Fähigkeiten
+> ***Durchatmen.*** Bonusaktion, 1W10 + 1 TP zurück.
+>
+> ### Zauber
+> ***Segnen.*** …
+```
+
+Der Filter rechnet selbst: Modifikatoren, Übungsbonus aus der Stufe, Rettungswürfe, alle 18 Fertigkeiten mit Übung und Expertise, Initiative, passive Wahrnehmung, Zauberrettungswurf-SG und Zauberangriffsbonus. Angriffsboni schreibst du selbst, weil sie von der Waffe abhängen. `Initiative:` überschreibt den berechneten Wert.
+
+Weitere Einträge der Liste: `Spieler`, `Erfahrung`, `Inspiration`, `Größe`, `Gewicht`, `Augen`, `Haut`, `Haare`, `Zauberklasse`. Münzen: KM, SM, EM, GM, PM.
+
+Abschnitte unter `###`: Übungen und Sprachen, Ausrüstung, Persönlichkeitsmerkmale, Ideale, Bindungen, Makel, Merkmale und Fähigkeiten (Seite 1); Aussehen, Verbündete und Organisationen, Hintergrundgeschichte, Weitere Merkmale, Schätze, Zauber (Seite 2). Ein Bild oder ein `[!placeholder]` unter Aussehen wird das Porträt. Beim verschachtelten Platzhalter nur die Titelzeile schreiben, eine Beschreibungszeile landet sonst unter dem Rahmen.
+
+Grenzen: nur deutsche Schlüssel und Beschriftungen. Die Kästen wachsen mit dem Text, zu viel Text schiebt die Spalte über die Seite. Halte Merkmale knapp und prüfe den Umbruch im PDF.
 
 ## Variablen, Icons, Index
 
