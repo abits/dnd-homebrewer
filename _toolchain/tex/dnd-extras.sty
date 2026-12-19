@@ -166,12 +166,12 @@
 \newcommand{\DndSheetGet}[1]{\@ifundefined{DndSheet@#1}{}{\@nameuse{DndSheet@#1}}}
 \newcommand{\DndSheetIf}[3]{\@ifundefined{DndSheet@#1}{#3}{#2}}
 \tcbset{dnd sheet/.style={enhanced, colback=white, colframe=DndSheetLine, boxrule=.6pt, arc=2mm,
-  left=4pt, right=4pt, top=3pt, bottom=3pt, boxsep=0pt, fontupper=\scriptsize, before skip=0pt, after skip=4pt}}
+  left=6pt, right=6pt, top=5pt, bottom=4pt, boxsep=0pt, fontupper=\footnotesize, before skip=0pt, after skip=4pt}}
 \newcommand{\DndSheetLabelFont}{\fontsize{5.5}{6}\selectfont\bfseries}
 % Box mit Beschriftung unten, wie im PHB-Bogen. #1 tcolorbox-Optionen (Höhe), #2 Beschriftung
-\newtcolorbox{DndSheetBox}[2][]{dnd sheet, bottom=10pt, #1,
+\newtcolorbox{DndSheetBox}[2][]{dnd sheet, bottom=12pt, #1,
   overlay={\node[anchor=south, inner sep=2pt, text=DndSheetLine, font=\DndSheetLabelFont] at (frame.south) {\MakeUppercase{#2}};}}
-\newcommand{\DndSheetText}[3][]{\begin{DndSheetBox}[#1]{#2}\setlength{\parskip}{2pt}\setlength{\parindent}{0pt}#3\end{DndSheetBox}}
+\newcommand{\DndSheetText}[3][]{\begin{DndSheetBox}[#1]{#2}\linespread{1.12}\selectfont\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}#3\end{DndSheetBox}}
 \newcommand{\DndSheetStat}[3]{\begin{DndSheetBox}[width=#1, height=1.55cm, halign=center, valign=center, nobeforeafter, box align=top, left=1pt, right=1pt]{\fontsize{4.6}{5}\selectfont #2}{\LARGE\DndSheetFit{#3}}\end{DndSheetBox}}
 \newcommand{\DndSheetAbility}[3]{\begin{tcolorbox}[dnd sheet, height=1.95cm, halign=center, valign=top, top=3pt, left=0pt, right=0pt, after skip=3pt]
   {\fontsize{4.3}{5}\selectfont\bfseries\MakeUppercase{#1}}\par\vspace{1pt}{\LARGE #2\par}\vspace{2pt}%
@@ -185,31 +185,32 @@
   minimum height=.6cm, font=\footnotesize](n){\strut#1};\enspace{\DndSheetLabelFont\MakeUppercase{#2}}\par\vspace{4pt}}
 \newcommand{\DndSheetSlots}[2]{#1.\,Grad:\ \foreach\i in {1,...,#2}{\tikz[baseline=-.6ex]\draw[DndSheetLine] (0,-.12) rectangle (.24,.12);\,}}
 % Kopffeld: Wert über einer Linie, Beschriftung darunter
-\newcommand{\DndSheetField}[3][.32]{\begin{minipage}[t]{#1\linewidth}\footnotesize\strut#3\par\vspace{-3pt}
+\newcommand{\DndSheetField}[3][.32]{\begin{minipage}[t]{#1\linewidth}\small\strut#3\par\vspace{-3pt}
   {\color{DndSheetLine}\rule{\linewidth}{.4pt}}\par{\DndSheetLabelFont\color{DndSheetLine}\MakeUppercase{#2}}\end{minipage}}
 \newcommand{\DndSheetHead}[6]{\noindent
-  \begin{minipage}[b]{.34\textwidth}\DndSheetText[height=1.75cm, valign=center]{Charaktername}{\DndSheetFit{\Large\DndFontChapter\DndSheetGet{name}}}\end{minipage}\hfill
-  \begin{minipage}[b]{.645\textwidth}\begin{tcolorbox}[dnd sheet, height=1.75cm, top=0pt, bottom=2pt]
+  \begin{minipage}[b]{.34\textwidth}\DndSheetText[height=2.15cm, valign=center]{Charaktername}{\DndSheetFit{\Large\DndFontChapter\DndSheetGet{name}}}\end{minipage}\hfill
+  \begin{minipage}[b]{.645\textwidth}\begin{tcolorbox}[dnd sheet, height=2.15cm, top=1pt, bottom=2pt]
     \DndSheetField{#1}{\DndSheetGet{#2}}\hfill\DndSheetField{#3}{\DndSheetGet{#4}}\hfill\DndSheetField{#5}{\DndSheetGet{#6}}\par\vspace{1pt}%
     \DndSheetHeadTwo\end{tcolorbox}\end{minipage}\par\vspace{2pt}}
-\newcommand{\DndSheetColW}{.325\textwidth}
+\newcommand{\DndSheetColW}{.325\textwidth}\newcommand{\DndSheetColA}{.345\textwidth}\newcommand{\DndSheetColB}{.315\textwidth}
+\newcommand{\DndSheetListFont}{\fontsize{7.6}{11.1}\selectfont\setlength{\parskip}{0pt}}
 % zu lange Namen auf die Boxbreite verkleinern statt umbrechen
 \newcommand{\DndSheetFit}[1]{\sbox0{#1}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi}
 \newcommand{\DndSheetPageOne}{%
   \def\DndSheetHeadTwo{\DndSheetField{Volk}{\DndSheetGet{race}}\hfill\DndSheetField{Gesinnung}{\DndSheetGet{alignment}}\hfill
     \DndSheetField{Erfahrungspunkte}{\DndSheetGet{xp}}}%
   \DndSheetHead{Klasse und Stufe}{class}{Hintergrund}{background}{Spielername}{player}%
-  \noindent\begin{minipage}[t]{\DndSheetColW}\vspace{0pt}
+  \noindent\begin{minipage}[t]{\DndSheetColA}\vspace{0pt}
     \begin{minipage}[t]{1.75cm}\vspace{0pt}\DndSheetGet{abilities}\end{minipage}\hfill
     \begin{minipage}[t]{\dimexpr\linewidth-1.9cm}\vspace{0pt}
       \DndSheetPill{\DndSheetGet{insp}}{Inspiration}\DndSheetPill{\DndSheetGet{prof}}{Übungsbonus}%
-      \DndSheetText[height=3.05cm]{Rettungswürfe}{\linespread{1.25}\selectfont\DndSheetGet{saves}}%
-      \DndSheetText[height=7.9cm]{Fertigkeiten}{\linespread{1.2}\selectfont\DndSheetGet{skills}}%
+      \DndSheetText[height=3.0cm]{Rettungswürfe}{\DndSheetListFont\DndSheetGet{saves}}%
+      \DndSheetText[height=8.3cm]{Fertigkeiten}{\DndSheetListFont\DndSheetGet{skills}}%
     \end{minipage}\par
     \DndSheetPill{\DndSheetGet{passive}}{Passive Weisheit (Wahrnehmung)}%
-    \DndSheetText[height from=8.65cm to 20cm]{Andere Übungen und Sprachen}{\DndSheetGet{otherprof}}%
+    \DndSheetText[height from=8.4cm to 20cm]{Andere Übungen und Sprachen}{\DndSheetGet{otherprof}}%
   \end{minipage}\hfill
-  \begin{minipage}[t]{\DndSheetColW}\vspace{0pt}
+  \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
     \begin{tcolorbox}[dnd sheet, colback=PalStatblock, left=3pt, right=3pt, top=3pt, bottom=0pt]
       \DndSheetStat{.31\linewidth}{Rüstungsklasse}{\DndSheetGet{ac}}\hfill\DndSheetStat{.31\linewidth}{Initiative}{\DndSheetGet{init}}\hfill
       \DndSheetStat{.31\linewidth}{Bewegungsrate}{\large\DndSheetGet{speed}}\par
@@ -225,7 +226,7 @@
     \DndSheetText[height from=8.1cm to 20cm]{Ausrüstung}{\begin{minipage}[t]{.9cm}\vspace{0pt}\DndSheetCoin{KM}{km}\DndSheetCoin{SM}{sm}\DndSheetCoin{EM}{em}\DndSheetCoin{GM}{gm}\DndSheetCoin{PM}{pm}\end{minipage}\hfill
       \begin{minipage}[t]{\dimexpr\linewidth-1.1cm}\vspace{0pt}\DndSheetGet{equipment}\end{minipage}}%
   \end{minipage}\hfill
-  \begin{minipage}[t]{\DndSheetColW}\vspace{0pt}
+  \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
     \begin{tcolorbox}[dnd sheet, colback=PalStatblock, left=3pt, right=3pt, top=3pt, bottom=0pt]
       \DndSheetText[height=3.2cm]{Persönlichkeitsmerkmale}{\DndSheetGet{personality}}%
       \DndSheetText[height=2.1cm]{Ideale}{\DndSheetGet{ideals}}%
