@@ -35,7 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.1.0`. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.2.0`. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 ## Dokumentation
 
@@ -49,9 +49,13 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Version
 
-Aktuell: **v1.1.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.1.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.2.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.2.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.1.0:
+Neu in v1.2.0:
+
+- Charakterbogen-Box `> [!charakterbogen]`: vorgefertigte Charaktere auf zwei Seiten wie der Bogen im Spielerhandbuch, siehe [Layout-Features](docs/layout-features.md)
+
+v1.1.0:
 
 - Regelhinweis-Box `> [!regel] Titel` (auch `rule`) für Regelanhänge, siehe [Layout-Features](docs/layout-features.md)
 - Farbpalette aus den 5e-Quellbüchern als `Pal*`-Farben, siehe [Farbpalette und Schriften](docs/farbpalette.md)
