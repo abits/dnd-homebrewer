@@ -565,6 +565,9 @@ local function sheet(body)
     "insp", "age", "height", "weight", "eyes", "skin", "hair", "spellclass" } do
     if f[k] then set(k, f[k].tex) end
   end
+  -- "Kämpfer 1" → Klasse und Stufe getrennt setzen
+  local cname, clevel = txt("class"):match("^(.-)%s+(%d+)$")
+  if cname then set("class", "\\DndSheetLevel{" .. tex(pandoc.Inlines(cname)) .. "}{" .. clevel .. "}") end
   set("prof", signed(pb))
   local abil, sv = {}, {}
   for i, a in ipairs(SHEET_ABIL) do

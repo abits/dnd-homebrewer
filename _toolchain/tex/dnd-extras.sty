@@ -174,7 +174,7 @@
   left=6pt, right=6pt, top=5pt, bottom=4pt, boxsep=0pt, fontupper=\footnotesize, before skip=0pt, after skip=4pt}}
 \newcommand{\DndSheetLabelFont}{\sffamily\fontsize{5.6}{6}\selectfont\bfseries}
 % Box mit Beschriftung unten, wie im PHB-Bogen. #1 tcolorbox-Optionen (Höhe), #2 Beschriftung
-\newtcolorbox{DndSheetBox}[2][]{dnd sheet, bottom=12pt, #1,
+\newtcolorbox{DndSheetBox}[2][]{dnd sheet, left=8pt, right=8pt, top=7pt, bottom=14pt, #1,
   overlay={\node[anchor=south, inner sep=2.5pt, text=DndSheetLabel, font=\DndSheetLabelFont] at (frame.south) {\MakeUppercase{#2}};}}
 \newcommand{\DndSheetText}[3][]{\begin{DndSheetBox}[#1]{#2}\linespread{1.12}\selectfont\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}#3\end{DndSheetBox}}
 \newcommand{\DndSheetShield}[2]{\begin{tcolorbox}[blankest, width=#1, height=1.55cm, nobeforeafter, box align=top, halign=center]
@@ -195,8 +195,12 @@
   minimum height=.6cm, fill=white, fill opacity=.55, text opacity=1, font=\footnotesize\DndSheetHand](n){\strut#1};\enspace{\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\par\vspace{4pt}}
 \newcommand{\DndSheetSlots}[2]{#1.\,Grad:\ \foreach\i in {1,...,#2}{\tikz[baseline=-.6ex]\draw[DndSheetLine] (0,-.12) rectangle (.24,.12);\,}}
 % Kopffeld: Wert über einer Linie, Beschriftung darunter
-\newcommand{\DndSheetField}[3][.32]{\begin{minipage}[t]{#1\linewidth}\small\DndSheetHand\strut#3\par\vspace{-3pt}
-  {\color{DndSheetLine}\rule{\linewidth}{.4pt}}\par{\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\end{minipage}}
+% Die Linie ist Schreiblinie: Grundlinie der Schrift 3 pt darüber, Unterlängen dürfen sie kreuzen
+\newcommand{\DndSheetField}[3][.32]{\begin{minipage}[t]{#1\linewidth}\vspace{7pt}\noindent
+  \rlap{\small\DndSheetHand\strut#3}{\color{DndSheetLine}\rule[-3pt]{\linewidth}{.4pt}}\par\vspace{1pt}%
+  {\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\end{minipage}}
+% Stufe mit Abstand hinter dem Klassennamen, wie von Hand eingetragen
+\newcommand{\DndSheetLevel}[2]{#1\hspace{1.1cm}#2}
 \newcommand{\DndSheetHead}[6]{\noindent
   \begin{minipage}[b]{.34\textwidth}\DndSheetText[height=2.15cm, valign=center]{Charaktername}{\DndSheetFit{\Large\DndFontChapter\DndSheetGet{name}}}\end{minipage}\hfill
   \begin{minipage}[b]{.645\textwidth}\begin{tcolorbox}[dnd sheet, height=2.15cm, top=1pt, bottom=2pt]
