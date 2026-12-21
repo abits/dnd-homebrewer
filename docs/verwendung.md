@@ -157,6 +157,29 @@ Schreibst du irgendwo im Buch `[[Goblin-Hexer]]`, landet der Stat Block im Besti
 
 Ohne Anhang-Box ändert sich nichts.
 
+## SRD-Monster und Zauber importieren
+
+`scripts/srd-import.py` lädt das [deutsche SRD 5.2.1](https://www.dndbeyond.com/srd) (PDF) und macht daraus Notizen: 330 Monster, 339 Zauber und vier Wertekästen, die zu Zaubern gehören. Du brauchst nur [uv](https://docs.astral.sh/uv/). Im eigenen Vault ausführen, nicht in diesem Repo:
+
+```sh
+cd mein-vault
+uv run https://raw.githubusercontent.com/abits/dnd-homebrewer/main/scripts/srd-import.py
+```
+
+```text
+mein-vault/
+├─ bestiary/srd/Goblinkrieger.md    ← [!monster|2024 frame]
+├─ spells/srd/Feuerball.md          ← [!spell]
+└─ SRD-Lizenz.md                    ← Pflicht-Quellenangabe
+```
+
+Danach bettest du sie ein wie eigene Notizen: `![[Goblinkrieger]]`.
+
+- **Quellenangabe:** Das SRD steht unter CC BY 4.0. Wenn du ein PDF oder den Vault mit SRD-Texten weitergibst, muss die Quellenangabe dabei sein. Am einfachsten `![[SRD-Lizenz]]` ans Ende der Buch-Notiz setzen.
+- **Eigene Notizen sind sicher:** Ist ein Name im Vault schon vergeben, lässt das Skript diese Notiz aus und meldet sie. `--force` überschreibt nur früher importierte Notizen, also auch deine Änderungen daran.
+- **Namen:** Ein Doppelpunkt wird im Dateinamen zum Strich (`Wort der Macht - Tod`). `Rieseninsekt` ist der Zauber, `Rieseninsekt (Monster)` sein Wertekasten.
+- `--pdf datei.pdf` nimmt ein schon geladenes PDF. Andere Versionen und Sprachen des SRD gehen nicht.
+
 ## Was nicht ins PDF kommt
 
 - `%% Notizen für die Spielleitung %%`, auch über mehrere Zeilen

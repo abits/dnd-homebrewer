@@ -88,6 +88,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 | `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |
 | `action.yml`, `Dockerfile` | GitHub Action und Image (`ghcr.io/abits/dnd-homebrewer`) |
 | `.github/workflows/` | CI, Release (Image + Tag `v1`), Action-Test |
+| `scripts/srd-import.py` | Macht aus dem deutschen SRD 5.2.1 Vault-Notizen, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren) |
 | `tests/` | Filter-Tests: `just test` |
 | `examples/vault/` | Beispiel-Vault „Der Turm der Asche“ |
 
