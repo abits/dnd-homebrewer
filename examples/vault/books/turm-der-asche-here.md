@@ -31,3 +31,5 @@ schurke: Vaelra die Glutzunge
 ![[04 Regelanhang]]
 
 ![[05 Bestiarium]]
+
+> [!rechtliches]

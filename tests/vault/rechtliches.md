@@ -1,0 +1,10 @@
+---
+title: Käse & Kessel
+---
+
+> [!rechtliches]
+
+> [!rechtliches|5.2.1]
+> Titelbild: Mira Kessel
+
+> [!legal|5.1 5.2.1 PhbMauve] Impressum
