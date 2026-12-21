@@ -283,3 +283,26 @@
   \thispagestyle{empty}\DndSheetPageOne\clearpage
   \thispagestyle{empty}\DndSheetPageTwo\clearpage}
 \newcommand{\DndSheetClose}{\restoregeometry\ifDndSheetTwoCol\twocolumn\fi\DndColsBegin}
+
+% Raster als Kopiervorlage (> [!raster]): eigene Seite wie der Charakterbogen, Quadrat- oder Hexraster füllt die Seite.
+% #1 square|hex, #2 Feldgröße (Quadrat: Kante, Hex: Abstand zweier gegenüberliegender Seiten), #3 Titel, #4 Beschriftung
+\colorlet{DndGridLine}{PalTinte!45}
+\newdimen\DndGridH \newdimen\DndGridW \newdimen\DndGridS
+\newcommand{\DndGrid}[4]{%
+  \DndSheetOpen\thispagestyle{empty}\noindent
+  \begin{minipage}[b]{\textwidth}{\Large\DndFontChapter #3\strut}\hfill{\sffamily\small\color{DndSheetLabel}#4}\end{minipage}\par\vspace{8pt}%
+  \DndGridH=\dimexpr\textheight-\pagetotal-14pt\relax \DndGridW=\textwidth \DndGridS=#2\relax
+  \noindent\hfil\csname DndGrid@#1\endcsname\hfil\par
+  \clearpage\DndSheetClose}
+\newcommand{\DndGrid@square}{\begin{tikzpicture}[x=1pt, y=1pt]
+  \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathtruncatemacro\DndGx{floor(\DndGridW/\DndGs)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs)}
+  \draw[DndGridLine, line width=.4pt, step=\DndGs] (0,0) grid (\DndGx*\DndGs, \DndGy*\DndGs);
+  \draw[DndSheetLine, line width=.8pt] (0,0) rectangle (\DndGx*\DndGs, \DndGy*\DndGs);\end{tikzpicture}}
+% flache Oberkante: Spalten im Abstand 1,5 r, jede zweite um s/2 versetzt
+\newcommand{\DndGrid@hex}{\begin{tikzpicture}[x=1pt, y=1pt]
+  \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathsetmacro\DndGr{\DndGs/sqrt(3)}
+  \pgfmathtruncatemacro\DndGx{floor((\DndGridW/\DndGr-2)/1.5)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs-1.5)}
+  \foreach \i in {0,...,\DndGx} \foreach \j in {0,...,\DndGy} {
+    \pgfmathsetmacro\DndGcx{\DndGr+1.5*\DndGr*\i}\pgfmathsetmacro\DndGcy{\DndGs/2+\DndGs*\j+mod(\i,2)*\DndGs/2}
+    \draw[DndGridLine, line width=.4pt] (\DndGcx,\DndGcy) +(0:\DndGr) -- +(60:\DndGr) -- +(120:\DndGr) -- +(180:\DndGr) -- +(240:\DndGr) -- +(300:\DndGr) -- cycle;}
+  \end{tikzpicture}}

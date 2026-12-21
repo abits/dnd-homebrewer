@@ -59,6 +59,8 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Index | `[Begriff]{.idx}` | `\index`, Register am Ende | ✓ |
 | Stat Block 2024 | `> [!monster\|2024 frame]` | eigenes Layout in `dnd-extras.sty` | ✓ |
 | Charakterbogen | `> [!charakterbogen]` | zwei Seiten wie der Bogen im Spielerhandbuch, `dnd-extras.sty` | ✓ |
+| Leerer Charakterbogen | `> [!charakterbogen\|leer]` | dieselben zwei Seiten ohne Einträge, als Kopiervorlage | ✓ |
+| Raster als Kopiervorlage | `> [!raster] Titel`, `> [!raster\|hex 1,5cm] Titel` | `\DndGrid` (TikZ), eigene Seite | ✓ |
 
 ## Text und Struktur
 
@@ -349,6 +351,31 @@ Weitere Einträge der Liste: `Spieler`, `Erfahrung`, `Inspiration`, `Größe`, `
 Abschnitte unter `###`: Übungen und Sprachen, Ausrüstung, Persönlichkeitsmerkmale, Ideale, Bindungen, Makel, Merkmale und Fähigkeiten (Seite 1); Aussehen, Verbündete und Organisationen, Hintergrundgeschichte, Weitere Merkmale, Schätze, Zauber (Seite 2). Ein Bild oder ein `[!placeholder]` unter Aussehen wird das Porträt. Beim verschachtelten Platzhalter nur die Titelzeile schreiben, eine Beschreibungszeile landet sonst unter dem Rahmen.
 
 Grenzen: nur deutsche Schlüssel und Beschriftungen. Die Kästen wachsen mit dem Text, zu viel Text schiebt die Spalte über die Seite. Halte Merkmale knapp und prüfe den Umbruch im PDF.
+
+### Leerer Bogen
+
+`> [!charakterbogen|leer]` setzt dieselben zwei Seiten ohne Einträge, zum Kopieren und Ausfüllen. Der Filter rechnet dann nichts aus: Attribute, Rettungswürfe, Fertigkeiten, Übungsbonus und Initiative bleiben leer, auf Seite 2 steht ein leerer Zauberkasten. Name und Einträge sind optional.
+
+```markdown
+> [!charakterbogen|leer]
+```
+
+## Raster
+
+`[!raster]` setzt eine leere Seite mit Raster, etwa als Kopiervorlage für Kampfkarten oder Landkarten. Wie beim Charakterbogen hat die Seite keine Fußzeile. Das Raster füllt die Seite mit ganzen Feldern. Der Titel steht oben links, die Zeilen im Callout klein oben rechts.
+
+```markdown
+> [!raster] Kampfraster
+> 1 Feld = 1,5 m (5 Fuß)
+
+> [!raster|hex 1,5cm] Hexkarte
+> Maßstab: 1 Feld = ______
+```
+
+| Option | Wirkung |
+| --- | --- |
+| `hex` | Hexraster mit flacher Oberkante statt Quadraten |
+| `1in`, `2,5cm`, `15mm` | Feldgröße: Kante des Quadrats, beim Hex der Abstand zweier gegenüberliegender Seiten (Standard 1 Zoll, passend für Miniaturen) |
 
 ## Variablen, Icons, Index
 
