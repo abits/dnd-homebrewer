@@ -63,7 +63,7 @@ assets/                          Karten, Illustrationen, Cover
 | Zauberliste `[!spelllist]` | `04 Regelanhang` | 3 |
 | Gegenstand `[!item]`, eingebettet und direkt | `Amulett der Glut`, Rußfackel in `04` | 3 |
 | Talent und Klassenmerkmal `[!feat]` | `04 Regelanhang` | 3 |
-| Rechtliches `[!rechtliches]` | Buch, am Ende | – |
+| Rechtliches `[!rechtliches\|nur-srd]` | Buch, am Ende | – |
 | Cover `cover:` | Buch | 4 |
 | Variablen `$[ort]`, `$[schurke]` | `01 Einleitung` | 4 |
 | Icons `:fas_dice_d20:` | `04 Regelanhang` | 4 |

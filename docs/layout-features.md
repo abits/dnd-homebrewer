@@ -394,6 +394,9 @@ Grenzen: nur deutsche Schlüssel und Beschriftungen. Die Kästen wachsen mit dem
 | `5.1` | Namensnennung für SRD 5.1 (Standard) |
 | `5.2.1` | Namensnennung für SRD 5.2.1 |
 | `5.1 5.2.1` | beide, für Bücher mit Material aus beiden Versionen |
+| `nur-srd` | ohne den Absatz zum Fan-Inhalt, kombinierbar: `[!rechtliches\|5.2.1 nur-srd]` |
+
+Nutzt dein Buch nur eigenes und SRD-Material, nimm `nur-srd`: Laut Seite 1 des SRD darf ein Werk neben der Namensnennung keine weitere Zuschreibung zu Wizards enthalten.
 
 Eigene Zeilen im Callout stehen unter dem Standardtext. Der Text ist immer deutsch, auch mit `lang: en`.
 

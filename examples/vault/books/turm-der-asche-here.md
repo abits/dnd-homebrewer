@@ -32,4 +32,4 @@ schurke: Vaelra die Glutzunge
 
 ![[05 Bestiarium]]
 
-> [!rechtliches]
+> [!rechtliches|nur-srd]

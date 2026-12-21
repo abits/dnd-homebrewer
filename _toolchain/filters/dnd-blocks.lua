@@ -13,6 +13,7 @@
 --   > [!charakterbogen|leer]         derselbe Bogen ohne Einträge, als Kopiervorlage
 --   > [!raster|hex 1,5cm] Titel      leere Seite mit Quadrat- oder Hexraster
 --   > [!rechtliches|5.2.1]           SRD-Namensnennung und Fan-Inhalt-Hinweis mit dem Buchtitel (Standard: SRD 5.1)
+--   > [!rechtliches|nur-srd]         nur die Namensnennung, ohne Fan-Inhalt-Hinweis
 -- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
 -- [!table] übernimmt dnd-layout.lua.
 
@@ -683,13 +684,14 @@ local function legal(opts, title, body)
   end
   table.sort(versions)
   if #versions == 0 then versions[1] = "5.1" end
-  if not meta.title then warn("Rechtliches: title fehlt im Frontmatter der Buch-Notiz") end
+  local fan = not opts["nur-srd"]
+  if fan and not meta.title then warn("Rechtliches: title fehlt im Frontmatter der Buch-Notiz") end
   local out = pandoc.Blocks { raw("\\footnotesize\\urlstyle{same}") }
   for _, v in ipairs(versions) do out:insert(raw(SRD_NOTICE[v] .. "\\par")) end
-  out:insert(raw((meta.title and tex(pandoc.Inlines(meta.title)) or "Dieses Werk")
+  if fan then out:insert(raw((meta.title and tex(pandoc.Inlines(meta.title)) or "Dieses Werk")
     .. " ist ein inoffizieller Fan-Inhalt im Rahmen der Richtlinie für Fan-Inhalte. "
     .. "Nicht von Wizards gefördert/gesponsert. Bestandteile des enthaltenen Materials sind Eigentum von "
-    .. "Wizards of the Coast. ©Wizards of the Coast LLC.\\par"))
+    .. "Wizards of the Coast. ©Wizards of the Coast LLC.\\par")) end
   out:extend(body)
   return box("rechtliches", opts, #title > 0 and title or pandoc.Inlines("Rechtliches"), out)
 end
