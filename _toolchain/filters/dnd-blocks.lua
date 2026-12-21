@@ -10,6 +10,8 @@
 --   > [!spelllist] Titel             mehrspaltige Liste
 --   > [!placeholder|map wide 8cm] Titel   schraffierter Rahmen für ein fehlendes Bild, Text = Beschreibung
 --   > [!charakterbogen]              zweiseitiger Charakterbogen wie im Spielerhandbuch (dnd-extras.sty)
+--   > [!charakterbogen|leer]         derselbe Bogen ohne Einträge, als Kopiervorlage
+--   > [!raster|hex 1,5cm] Titel      leere Seite mit Quadrat- oder Hexraster
 -- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
 -- [!table] übernimmt dnd-layout.lua.
 
@@ -505,7 +507,8 @@ local SHEET_SECTIONS = {
   zauber = "spells",
 }
 
-local function sheet(body)
+local function sheet(body, opts)
+  local blank = opts.leer or opts.blank
   local name, f, attacks, sections, cur = nil, {}, {}, {}, nil
   for _, b in ipairs(body) do
     if b.t == "Header" and not name then
@@ -535,7 +538,8 @@ local function sheet(body)
       end
     end
   end
-  if not name then fail("Charakterbogen ohne Namen (erste Überschrift im Callout fehlt)") end
+  if not name and not blank then fail("Charakterbogen ohne Namen (erste Überschrift im Callout fehlt)") end
+  name = name or ""
   local function txt(k) return f[k] and f[k].text or "" end
 
   local level = 0
@@ -568,6 +572,22 @@ local function sheet(body)
   -- "Kämpfer 1" → Klasse und Stufe getrennt setzen
   local cname, clevel = txt("class"):match("^(.-)%s+(%d+)$")
   if cname then set("class", "\\DndSheetLevel{" .. tex(pandoc.Inlines(cname)) .. "}{" .. clevel .. "}") end
+  if blank then
+    -- Kopiervorlage: nichts ausrechnen, alle Felder bleiben zum Ausfüllen leer
+    local abil, sv, sk = {}, {}, {}
+    for _, a in ipairs(SHEET_ABIL) do
+      abil[#abil + 1] = "\\DndSheetAbility{" .. a[2] .. "}{\\strut}{\\strut}"
+      sv[#sv + 1] = "\\DndSheetProf{0}{}{" .. a[2] .. "}"
+    end
+    for _, s in ipairs(SHEET_SKILLS) do
+      sk[#sk + 1] = "\\DndSheetProf{0}{}{" .. s[1] .. " \\DndSheetAbbr{" .. SHEET_ABIL[s[2]][1] .. "}}"
+    end
+    set("abilities", table.concat(abil))
+    set("saves", table.concat(sv))
+    set("skills", table.concat(sk))
+    if not sections.spells then set("spells", "") end  -- leerer Zauberkasten auf Seite 2
+  end
+  if not blank then
   set("prof", signed(pb))
   local abil, sv = {}, {}
   for i, a in ipairs(SHEET_ABIL) do
@@ -606,6 +626,7 @@ local function sheet(body)
   local slots = {}
   for g, n in txt("slots"):gmatch("(%d+)%.?%s*[%a]*%s*:?%s*(%d+)") do slots[#slots + 1] = "\\DndSheetSlots{" .. g .. "}{" .. n .. "}" end
   if #slots > 0 then set("slots", table.concat(slots, "\\quad ")) end
+  end
   local keys = {}
   for k in pairs(sections) do keys[#keys + 1] = k end
   table.sort(keys)  -- feste Reihenfolge, damit die Testausgabe stabil bleibt
@@ -619,6 +640,23 @@ local function sheet(body)
 end
 
 ---------------------------------------------------------------------------
+-- Raster (> [!raster|hex 1,5cm] Titel): eine leere Seite mit Quadrat- oder Hexraster als Kopiervorlage.
+-- Die Zeilen im Callout stehen klein oben rechts (z. B. der Maßstab).
+
+local function grid(opts, title, body)
+  local size = "1in"
+  for o in pairs(opts) do
+    if type(o) == "string" then
+      local o2 = o:gsub(",", ".")
+      if o2:match("^%d+%.?%d*[cm]m$") or o2:match("^%d+%.?%d*in$") then size = o2 end
+    end
+  end
+  local caption = pandoc.write(pandoc.Pandoc(body), "latex"):gsub("^%s+", ""):gsub("%s+$", "")
+  return pandoc.Blocks { raw("\\DndGrid{" .. (opts.hex and "hex" or "square") .. "}{" .. size .. "}{"
+    .. tex(title) .. "}{" .. caption .. "}") }
+end
+
+---------------------------------------------------------------------------
 
 local function callout(bq)
   local kind, opts, title, body = callout_head(bq)
@@ -629,7 +667,8 @@ local function callout(bq)
   if kind == "feat" then return wrap(feat(body), opts) end
   if kind == "spelllist" then return wrap(spelllist(title, body), opts) end
   if kind == "placeholder" then return wrap(placeholder(opts, title, body), opts) end
-  if kind == "charakterbogen" or kind == "character" then return sheet(body) end
+  if kind == "charakterbogen" or kind == "character" then return sheet(body, opts) end
+  if kind == "raster" or kind == "grid" then return grid(opts, title, body) end
   return box(kind, opts, title, body)
 end
 

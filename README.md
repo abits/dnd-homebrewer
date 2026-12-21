@@ -49,9 +49,13 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Version
 
-Aktuell: **v1.2.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.2.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.3.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.3.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.2.0:
+Neu in v1.3.0:
+
+- Kopiervorlagen: leerer Charakterbogen `> [!charakterbogen|leer]` und Raster-Seiten `> [!raster]` (Quadrat oder `hex`), siehe [Layout-Features](docs/layout-features.md)
+
+v1.2.0:
 
 - Charakterbogen-Box `> [!charakterbogen]`: vorgefertigte Charaktere auf zwei Seiten wie der Bogen im Spielerhandbuch, siehe [Layout-Features](docs/layout-features.md)
 
