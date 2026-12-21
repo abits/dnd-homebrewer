@@ -13,6 +13,9 @@ jobs:
         with:
           submodules: true
 
+      - name: Test SRD-Import
+        run: python3 tests/srd_import_test.py
+
       - name: Docker-Image bauen
         run: docker build -t dnd-homebrewer:ci .
 
