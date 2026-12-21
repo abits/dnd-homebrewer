@@ -62,6 +62,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Charakterbogen | `> [!charakterbogen]` | zwei Seiten wie der Bogen im Spielerhandbuch, `dnd-extras.sty` | ✓ |
 | Leerer Charakterbogen | `> [!charakterbogen\|leer]` | dieselben zwei Seiten ohne Einträge, als Kopiervorlage | ✓ |
 | Raster als Kopiervorlage | `> [!raster] Titel`, `> [!raster\|hex 1,5cm] Titel` | `\DndGrid` (TikZ), eigene Seite | ✓ |
+| Rechtliches | `> [!rechtliches]`, `> [!rechtliches\|5.2.1]` | `DndComment` mit SRD-Namensnennung und Fan-Inhalt-Hinweis | ✓ |
 
 ## Text und Struktur
 
@@ -377,6 +378,28 @@ Grenzen: nur deutsche Schlüssel und Beschriftungen. Die Kästen wachsen mit dem
 | --- | --- |
 | `hex` | Hexraster mit flacher Oberkante statt Quadraten |
 | `1in`, `2,5cm`, `15mm` | Feldgröße: Kante des Quadrats, beim Hex der Abstand zweier gegenüberliegender Seiten (Standard 1 Zoll, passend für Miniaturen) |
+
+## Rechtliches
+
+`[!rechtliches]` (auch `legal`) setzt den Standardtext: die Namensnennung für das SRD und den Hinweis auf die Richtlinie für Fan-Inhalte. Als Werktitel steht dort `title:` aus der Buch-Notiz.
+
+```markdown
+> [!rechtliches]
+
+> [!rechtliches|5.2.1]
+> Titelbild: Mira Kessel, CC BY 4.0
+```
+
+| Option | Wirkung |
+| --- | --- |
+| `5.1` | Namensnennung für SRD 5.1 (Standard) |
+| `5.2.1` | Namensnennung für SRD 5.2.1 |
+| `5.1 5.2.1` | beide, für Bücher mit Material aus beiden Versionen |
+| `nur-srd` | ohne den Absatz zum Fan-Inhalt, kombinierbar: `[!rechtliches\|5.2.1 nur-srd]` |
+
+Nutzt dein Buch nur eigenes und SRD-Material, nimm `nur-srd`: Laut Seite 1 des SRD darf ein Werk neben der Namensnennung keine weitere Zuschreibung zu Wizards enthalten.
+
+Eigene Zeilen im Callout stehen unter dem Standardtext. Der Text ist immer deutsch, auch mit `lang: en`.
 
 ## Variablen, Icons, Index
 
