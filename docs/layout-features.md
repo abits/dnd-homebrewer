@@ -34,6 +34,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Tabelle mit Rahmen, Farbe, volle Breite | `> [!table\|frame wide PhbLightCyan]` | `DndFrame`, `DndTable[color=…]`, `DndWide` | ✓ |
 | Teil | `# Teil I: Name {.part}` | `\part` („Teil 1: Name“) | ✓ |
 | Anhang | `\appendix` in der Buch-Notiz vor dem ersten Anhang-Embed | Kapitel heißen „Anhang A: …“ | ✓ |
+| Automatischer Anhang | `> [!anhang\|monster]`, `> [!anhang\|item]` | bettet verlinkte Notizen ein, siehe [Verwendung](verwendung.md#automatischer-anhang) | ✓ |
 | Inhaltsverzeichnis | `toc: true` | `\tableofcontents` | ✓ |
 | Initiale | `dropcap: true` | `\DndDropCapLine` | ✓ |
 | Kommentarbox | `> [!note] Titel` (auch `tip`, `info`, `warning` …) | `DndComment` | ✓ |

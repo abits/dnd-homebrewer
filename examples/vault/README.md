@@ -25,11 +25,12 @@ assets/                          Karten, Illustrationen, Cover
 | Fußnoten | `01 Einleitung` | 0 |
 | Druckversion `bg:` | `books/turm-der-asche.md` (auf `print` umstellen) | 0 |
 | Frontmatter: Titel, Untertitel, Autor, Sprache | `books/turm-der-asche.md` | 0 |
-| Embed ganzer Notiz, verschachtelt (Buch → Kapitel → Monster → Bild) | Buch, `05 Bestiarium`, `bestiary/Goblin-Hexer` | 1 |
+| Embed ganzer Notiz, verschachtelt (Buch → Kapitel → Gegenstand → Bild) | Buch, `04 Regelanhang`, `items/Amulett der Glut` | 1 |
 | Embed eines Abschnitts (`#Überschrift`) | `02 Aschenfurt` → `Gerüchte#Gerüchte in der Taverne` | 1 |
 | Embed eines Blocks (`#^id`) | `01 Einleitung` → `03 Der Turm#^drache-frei` | 1 |
 | Dieselbe Notiz zweimal eingebettet | `Kellerratten-Schwarm` in `03` und `05` | 1 |
 | Wikilink, mit Alias, auf Abschnitt | `01 Einleitung`, `02 Aschenfurt`, `04 Regelanhang` | 1 |
+| Automatischer Anhang `[!anhang\|monster]` | `05 Bestiarium` (Aschendrache, Aschenwichtel, Goblin-Hexer über Links) | – |
 | Bilder: Spaltenbreite, feste Breite, volle Breite, im Callout | `02` (Regionalkarte `\|wide`), `03` (`\|300`, `\|wide`), Goblin (`\|200`), Amulett | 1 |
 | Nicht drucken `%% … %%` | Buch, `Gerüchte`, `Aschendrache` | 1 |
 | Tags `#spoiler`, Frontmatter in eingebetteten Notizen | `01 Einleitung`, alle Notizen | 1 |

@@ -134,6 +134,29 @@ Die Vorschau fragt einmal pro Sekunde den ganzen Vault ab, statt auf Dateisystem
 
 Wird dieselbe Notiz mehrmals eingebettet, erscheint sie mehrmals; Verweise zeigen auf das erste Vorkommen. Ein Embed, der sich selbst (auch über Umwege) einbettet, bricht den Build ab. Fehlt eine Notiz, steht im PDF **[Fehlt: Name]** und im Build-Log eine Warnung.
 
+### Automatischer Anhang
+
+Verlinkte Monster und Gegenstände musst du nicht einzeln einbetten. Setz im Anhang eine Box dorthin, wo sie stehen sollen:
+
+```markdown
+# Bestiarium
+
+> [!anhang|monster]
+
+# Magische Gegenstände
+
+> [!anhang|item]
+```
+
+Schreibst du irgendwo im Buch `[[Goblin-Hexer]]`, landet der Stat Block im Bestiarium, und der Link bekommt die Seitenzahl. Alles steht alphabetisch nach Dateiname. Die Überschriften schreibst du selbst, Text in der Box wird nicht gedruckt.
+
+- **Nur Links zählen.** Ein fett geschriebener Name ohne `[[…]]` zieht nichts nach.
+- **Keine Dopplung.** Was du schon mit `![[…]]` eingebettet hast, kommt nicht noch einmal. Willst du es trotzdem auch im Anhang, bette es dort von Hand ein.
+- **Auch über Umwege.** Verlinkt ein Monster im Anhang ein weiteres Monster, kommt das ebenfalls dazu.
+- **Was als Monster gilt:** eine Notiz mit `> [!monster]` (bzw. `> [!item]`) vor der ersten Überschrift. Sie wird ganz eingebettet, samt Bild und Text. Ein Kapitel mit einem Stat Block mittendrin zählt nicht.
+
+Ohne Anhang-Box ändert sich nichts.
+
 ## Was nicht ins PDF kommt
 
 - `%% Notizen für die Spielleitung %%`, auch über mehrere Zeilen
@@ -172,6 +195,7 @@ Nicht geprüft werden Links innerhalb derselben Notiz (`[[#Abschnitt]]`). Die Me
 | `[obsidian] Embed nicht gefunden: …` | Notiz- oder Abschnittsname falsch geschrieben |
 | `[obsidian] Link-Ziel nicht gefunden: [[…]]` | Link auf eine Notiz, die es im Vault nicht gibt. Im PDF steht nur der Linktext |
 | `[obsidian] Abschnitt nicht gefunden: [[…]]` | Notiz gibt es, die Überschrift oder `^block`-ID darin nicht |
+| `[obsidian] Anhang-Box braucht monster oder item …` | Nach `[!anhang\|` steht etwas anderes oder nichts |
 | `[obsidian] Name nicht eindeutig: …` | Zwei Dateien mit gleichem Namen im Vault |
 | `[obsidian] Zyklische Einbettung: …` | Notizen betten sich gegenseitig ein |
 | `[dnd-blocks] Monster '…': unbekannter Wert '…'` | Tippfehler in einem Stat-Block-Label vor den Aktionen (Liste der Labels in den Layout-Features) |

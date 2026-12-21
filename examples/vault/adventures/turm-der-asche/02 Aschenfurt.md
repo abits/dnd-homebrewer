@@ -58,7 +58,8 @@ Auf halbem Weg zum Turm liegt die Wegkreuzung Rabenkreuz. Würfle einmal pro Rei
 > | 3 | Ein reisender Kesselflicker, der Heiltränke verkauft |
 > | 4 | Aschesturm: SG 12 Konstitutionsrettungswurf oder 1 Stufe Erschöpfung |
 > | 5–6 | Verlassener Karren mit `dice:2d6` GM |
-> | 7–8 | Keine Begegnung |
+> | 7 | Ein [[Aschenwichtel]] im verkohlten Wegweiser |
+> | 8 | Keine Begegnung |
 
 :::
 

@@ -3,6 +3,7 @@
 --   ![[bild.png]], ![[bild.png|300]], ![[bild.png|wide]]  → Grafik aus dem Vault
 --   [[Notiz]], [[Notiz#Abschnitt|Text]]                  → Querverweis mit Seitenzahl, wenn im Buch, sonst Text
 --   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
+--   > [!anhang|monster], > [!anhang|item]                  → alle verlinkten, noch nicht eingebetteten Monster/Gegenstände
 --   cover: bild.jpg im Frontmatter                         → Pfad im Vault
 -- Dateien werden wie in Obsidian über den Dateinamen gefunden, egal in welchem Ordner.
 
@@ -226,14 +227,85 @@ end
 
 -- Gibt es den Abschnitt bzw. die Block-ID in der Notiz? (für Links auf Notizen, die nicht im Buch stehen)
 local notes = {} -- Datei -> gelesene Blöcke
-local function has_fragment(file, frag)
+local function note_blocks(file)
   if not notes[file] then
     local fh = assert(io.open(file, "r"))
     notes[file] = reader.read(fh:read("a")).blocks
     fh:close()
   end
-  if frag:match("^%^") then return block_ref(notes[file], frag:sub(2)) ~= nil end
-  return section(notes[file], frag) ~= nil
+  return notes[file]
+end
+
+local function has_fragment(file, frag)
+  local blocks = note_blocks(file)
+  if frag:match("^%^") then return block_ref(blocks, frag:sub(2)) ~= nil end
+  return section(blocks, frag) ~= nil
+end
+
+-- Erstes Wort eines Callouts, z. B. "[!monster|frame]" (sonst "")
+local function callout_word(bq)
+  local il = bq.content[1] and bq.content[1].content and bq.content[1].content[1]
+  return il and il.t == "Str" and pandoc.text.lower(il.text) or ""
+end
+
+-- "monster" bzw. "item", wenn die Notiz so ein Callout vor der ersten Überschrift hat.
+-- Kapitel mit Stat Block mittendrin zählen nicht, sonst käme das ganze Kapitel in den Anhang.
+local function note_kind(file)
+  if ext_of(file) ~= "md" then return nil end
+  for _, b in ipairs(note_blocks(file)) do
+    if b.t == "Header" then return nil end
+    local kind = b.t == "BlockQuote" and callout_word(b):match("^%[!(%w+)")
+    if kind == "monster" or kind == "item" then return kind end
+  end
+end
+
+-- [!anhang|monster] und [!anhang|item] mit verlinkten Notizen füllen, die noch nicht ganz im Buch stehen.
+local function fill_appendix(blocks)
+  local found = {} -- Art -> Liste von { key, blocks }, nur für Arten mit Anhang-Box
+  blocks:walk {
+    BlockQuote = function(bq)
+      local word = callout_word(bq)
+      if not word:match("^%[!anhang") then return nil end
+      local kind = word:match("^%[!anhang|(%w+)%]$")
+      if kind == "monster" or kind == "item" then
+        found[kind] = {}
+      else
+        warn("Anhang-Box braucht monster oder item, z. B. [!anhang|monster]")
+      end
+    end,
+  }
+
+  local function collect(bs)
+    bs:walk {
+      Link = function(l)
+        if not l.classes:includes("wikilink") then return nil end
+        local file = resolve(l.target:match("^[^#]*"))
+        if not file then return nil end
+        local name = path.filename(file)
+        local key = slug((name:gsub("%.md$", "")))
+        local list = not ids["n-" .. key] and found[note_kind(file)]
+        if not list then return nil end
+        local embedded = embed_note(name)
+        table.insert(list, { key = key, blocks = embedded })
+        collect(embedded) -- auch Verlinktes in den Anhang-Notizen selbst
+      end,
+    }
+  end
+  collect(blocks)
+
+  return blocks:walk {
+    BlockQuote = function(bq)
+      local word = callout_word(bq)
+      if not word:match("^%[!anhang") then return nil end
+      local kind = word:match("^%[!anhang|(%w+)%]$") or ""
+      local list = found[kind] or {}
+      found[kind] = nil -- eine zweite Box derselben Art bleibt leer
+      table.sort(list, function(a, b) return a.key < b.key end)
+      local out = pandoc.Blocks {}
+      for _, e in ipairs(list) do out:extend(e.blocks) end
+      return out
+    end,
+  }
 end
 
 -- Zweiter Durchgang: Links, Tags, Block-IDs, Markierungen.
@@ -289,7 +361,7 @@ function Pandoc(doc)
   end
   local book = PANDOC_STATE.input_files[1]
   if book then table.insert(stack, abs(book)) end
-  doc.blocks = process(doc.blocks)
+  doc.blocks = fill_appendix(process(doc.blocks))
   doc.blocks = doc.blocks:walk {
     Link = link,
     Str = function(s) if s.text:match("^#[%a_][%w_/%-]*$") then return {} end end,

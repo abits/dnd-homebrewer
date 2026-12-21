@@ -8,5 +8,6 @@
 .callout[data-callout="item"] { --callout-color: 160, 120, 30; --callout-icon: lucide-gem; }
 .callout[data-callout="feat"] { --callout-color: 30, 100, 130; --callout-icon: lucide-award; }
 .callout[data-callout="table"] { --callout-color: 90, 110, 80; --callout-icon: lucide-table; }
+.callout[data-callout="anhang"] { --callout-color: 122, 32, 13; --callout-icon: lucide-book-open; }
 /* Homebrewery-Zeilen "**Key** :: Wert" bleiben im Editor lesbar; im PDF macht der Reader daraus Listen. */
 .callout[data-callout="monster"] .callout-content { font-variant-numeric: tabular-nums; }
