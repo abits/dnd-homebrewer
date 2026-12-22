@@ -116,6 +116,13 @@ for pattern in "$@"; do
       echo "[dnd-build] Keine Silbentrennmuster für die Sprache des Buchs installiert (tlmgr install hyphen-<sprache>)" >&2
       [ "${DND_STRICT:-}" != 1 ] || exit 1
     fi
+    # Zwei Spaltenbilder nebeneinander auf gleicher Höhe wirken unruhig: melden, versetzen muss der Autor
+    awk '$1 == "DndImage" && NF == 6 {
+        for (i = 1; i <= n; i++)
+          if (pg[i] == $2 && ($3 >= x[i] + w[i] || x[i] >= $3 + $5) && $4 < y[i] + h[i] && y[i] < $4 + $6 && !seen[$2]++)
+            print "[dnd-build] Seite " $2 ": zwei Bilder nebeneinander auf gleicher Höhe, eins im Text verschieben"
+        n++; pg[n] = $2; x[n] = $3; y[n] = $4; w[n] = $5; h[n] = $6
+      }' "$out/$name.log" >&2
     built=$((built + 1))
   done
 done
