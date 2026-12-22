@@ -84,6 +84,36 @@ function M.read(text, opts)
   return pandoc.read(M.preprocess(text), M.extensions, opts)
 end
 
+-- "datei:zeile: " der ersten noch nicht gemeldeten Stelle, an der eine der Zeichenketten steht, sonst "".
+-- files: gelesene Notizen in Buchreihenfolge. Kommentare zählen nicht, sie kommen nicht ins Buch.
+local reported = {}
+function M.locate(files, needles)
+  local last = ""
+  for _, file in ipairs(files) do
+    local fh = io.open(file, "r")
+    if fh then
+      local text = fh:read("a"):gsub("%%%%.-%%%%", function(c) return (c:gsub("[^\n]", "")) end)
+      fh:close()
+      local n = 0
+      for line in (text .. "\n"):gmatch("(.-)\n") do
+        n = n + 1
+        for _, needle in ipairs(needles) do
+          if line:find(needle, 1, true) then
+            local pos = pandoc.path.make_relative(file, pandoc.system.get_working_directory()) .. ":" .. n .. ": "
+            local key = pos .. needle
+            if not reported[key] then
+              reported[key] = true
+              return pos
+            end
+            if last == "" then last = pos end
+          end
+        end
+      end
+    end
+  end
+  return last
+end
+
 -- Einstiegspunkt für `pandoc -f obsidian-reader.lua`
 function Reader(input, opts)
   return M.read(tostring(input), opts)

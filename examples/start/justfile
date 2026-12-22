@@ -1,0 +1,33 @@
+# PDFs mit dem fertigen Image bauen, gebraucht werden nur Docker und just.
+#   just pdf books/mein-abenteuer.md
+set positional-arguments
+
+image := "ghcr.io/abits/dnd-homebrewer:v1"
+run := 'docker run --rm --init -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp ' + image
+
+default:
+    @just --list
+
+# Buch-Notiz(en) → _build/<name>.pdf (auch Globs wie 'books/*.md')
+pdf +books:
+    {{run}} "$@"
+
+# Bei jeder Änderung im Vault neu bauen (Strg+C beendet)
+watch +books:
+    {{run}} --watch "$@"
+
+# Nur prüfen: kaputte Links, Embeds, Bilder, Variablen (kein PDF)
+check +books:
+    {{run}} --check "$@"
+
+# Druckfassung → _build/<name>-print.pdf (ohne Hintergrund, mit Beschnitt)
+print +books:
+    {{run}} --print "$@"
+
+# Einzelne Notiz(en) mit den Einstellungen eines Buchs, z. B. just notiz books/mein-abenteuer.md "adventures/01 Einleitung.md"
+notiz buch +notizen:
+    {{run}} --buch "$@"
+
+# Neueste 1.x-Version der Toolchain holen
+update:
+    docker pull {{image}}

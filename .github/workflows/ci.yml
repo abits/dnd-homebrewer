@@ -27,7 +27,8 @@ jobs:
 
       - name: Beispiel-PDFs bauen
         run: |
-          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci books/hallo-welt.md examples/vault/books/turm-der-asche.md examples/vault/books/turm-der-asche-here.md
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci books/hallo-welt.md examples/vault/books/turm-der-asche.md examples/vault/books/turm-der-asche-here.md examples/start/books/mein-abenteuer.md
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --buch examples/vault/books/turm-der-asche.md "examples/vault/adventures/turm-der-asche/03 Der Turm.md"
           docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_LANG=en -e DND_OUT=_build/en dnd-homebrewer:ci examples/vault/books/turm-der-asche.md
           docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --print examples/vault/books/turm-der-asche.md
           docker run --rm -v "$PWD":/data --entrypoint just dnd-homebrewer:ci example

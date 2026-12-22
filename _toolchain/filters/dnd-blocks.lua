@@ -20,10 +20,17 @@
 local utils = pandoc.utils
 local stringify = utils.stringify
 
-local function fail(msg) error("[dnd-blocks] " .. msg, 0) end
-local function warn(msg)
-  if os.getenv("DND_STRICT") == "1" then fail(msg) end
-  io.stderr:write("[dnd-blocks] " .. msg .. "\n")
+local reader = dofile(pandoc.path.join { pandoc.path.directory(PANDOC_SCRIPT_FILE), "..", "reader", "obsidian-reader.lua" })
+local sources = {} -- gelesene Notizen (von obsidian.lua)
+
+-- needle: Text der gemeldeten Stelle, für Datei und Zeile
+local function message(msg, needle)
+  return (needle and reader.locate(sources, { needle }) or "") .. "[dnd-blocks] " .. msg
+end
+local function fail(msg, needle) error(message(msg, needle), 0) end
+local function warn(msg, needle)
+  if os.getenv("DND_STRICT") == "1" then fail(msg, needle) end
+  io.stderr:write(message(msg, needle) .. "\n")
 end
 
 local function raw(s) return pandoc.RawBlock("latex", s) end
@@ -348,7 +355,7 @@ local function monster(opts, body)
       end
     elseif key then
       if #rest == 0 and not list and not scores then
-        fail("Monster '" .. stringify(name or {}) .. "': unbekannter Wert '" .. stringify(key) .. "'")
+        fail("Monster '" .. stringify(name or {}) .. "': unbekannter Wert '" .. stringify(key) .. "'", "**" .. stringify(key) .. "**")
       end
       -- Zauberzeile: "1st level (4 slots) :: *fireball*"
       add_item("DndMonsterSpells", raw("\\item[" .. tex(key) .. ":] " .. tex(val)))
@@ -422,7 +429,7 @@ local function spell(body)
   if not name then fail("Zauber ohne Namen (erste Überschrift im Callout fehlt)") end
   local f = rest[1] and rest[1].t == "BulletList" and spell_fields(rest[1])
   if not f then
-    warn("Zauber '" .. stringify(name) .. "': Liste mit Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer fehlt")
+    warn("Zauber '" .. stringify(name) .. "': Liste mit Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer fehlt", "# " .. stringify(name))
     return pandoc.Blocks { raw("\\DndItemHeader{" .. tex(name) .. "}{" .. tex(typ or {}) .. "}") } .. rest
   end
   local args = { tex(name), tex(typ or {}), f[1] or "", f[2] or "", f[3] or "", f[4] or "" }
@@ -517,7 +524,7 @@ local function sheet(body, opts)
       name = tex(b.content)
     elseif b.t == "Header" then
       cur = SHEET_SECTIONS[lower(stringify(b.content))]
-      if not cur then warn("Charakterbogen: unbekannter Abschnitt '" .. stringify(b.content) .. "'") end
+      if not cur then warn("Charakterbogen: unbekannter Abschnitt '" .. stringify(b.content) .. "'", "# " .. stringify(b.content)) end
       if cur then sections[cur] = pandoc.Blocks {} end
     elseif cur then
       sections[cur]:insert(b)
@@ -528,7 +535,7 @@ local function sheet(body, opts)
         local label = s:match("^([^:]+):")
         local key = label and SHEET_KEYS[lower(label:gsub("^%s+", ""):gsub("%s+$", ""))]
         if not key then
-          warn("Charakterbogen: unbekannter Eintrag '" .. s .. "'")
+          warn("Charakterbogen: unbekannter Eintrag '" .. s .. "'", label or s)
         else
           -- Wert ohne "Label:" (Label auch fett möglich)
           local val = s:gsub("^[^:]+:%s*", "")
@@ -698,6 +705,41 @@ end
 
 ---------------------------------------------------------------------------
 
+-- Blöcke der Toolchain, für den Vorschlag bei Tippfehlern
+local KNOWN = { "monster", "spell", "item", "feat", "spelllist", "placeholder", "charakterbogen", "character",
+  "raster", "grid", "rechtliches", "legal", "anhang", "table",
+  "descriptive", "readaloud", "read-aloud", "sidebar", "quote", "regel", "rule" }
+-- Callouts, die Obsidian selbst kennt: nie ein Tippfehler
+local OBSIDIAN = {}
+for w in ([[note abstract summary tldr info todo tip hint important success check done question help faq
+  warning caution attention failure fail missing danger error bug example quote cite]]):gmatch("%S+") do OBSIDIAN[w] = true end
+
+-- Zahl der Tippfehler zwischen zwei Wörtern (Levenshtein)
+local function distance(a, b)
+  local row = {}
+  for j = 0, #b do row[j] = j end
+  for i = 1, #a do
+    local diag = row[0]
+    row[0] = i
+    for j = 1, #b do
+      local cost = a:byte(i) == b:byte(j) and 0 or 1
+      diag, row[j] = row[j], math.min(row[j] + 1, row[j - 1] + 1, diag + cost)
+    end
+  end
+  return row[#b]
+end
+
+local function check_kind(kind)
+  if OBSIDIAN[kind] then return end
+  local best, dist = nil, #kind > 5 and 3 or 2 -- höchstens 2 Tippfehler, bei kurzen Wörtern 1
+  for _, k in ipairs(KNOWN) do
+    local d = distance(kind, k)
+    if d == 0 then return end
+    if d < dist then best, dist = k, d end
+  end
+  if best then warn("Unbekannter Block [!" .. kind .. "], meintest du [!" .. best .. "]?", "[!" .. kind) end
+end
+
 local function callout(bq)
   local kind, opts, title, body = callout_head(bq)
   if not kind or kind == "table" then return nil end
@@ -710,6 +752,7 @@ local function callout(bq)
   if kind == "charakterbogen" or kind == "character" then return sheet(body, opts) end
   if kind == "raster" or kind == "grid" then return grid(opts, title, body) end
   if kind == "rechtliches" or kind == "legal" then return legal(opts, title, body) end
+  check_kind(kind)
   return box(kind, opts, title, body)
 end
 
@@ -725,7 +768,7 @@ local inline_pass = {
       local name = stringify(s)
       local v = meta[name]
       if v == nil then
-        warn("Variable nicht im Frontmatter der Buch-Notiz: $[" .. name .. "]")
+        warn("Variable nicht im Frontmatter der Buch-Notiz: $[" .. name .. "]", "$[" .. name .. "]")
         return pandoc.Str("$[" .. name .. "]")
       end
       return utils.type(v) == "Inlines" and v or pandoc.Inlines(stringify(v))
@@ -741,6 +784,8 @@ local inline_pass = {
 
 function Pandoc(doc)
   meta = doc.meta
+  for _, f in ipairs(meta["dnd-sources"] or {}) do sources[#sources + 1] = stringify(f) end
+  meta["dnd-sources"] = nil
   doc = doc:walk(inline_pass)
   -- Innerste Callouts zuerst (walk arbeitet von innen nach außen)
   doc = doc:walk { BlockQuote = callout }

@@ -8,6 +8,7 @@ $if(index)$
 \makeindex
 $endif$
 \usepackage[hidelinks]{hyperref}
+\hypersetup{$if(title-meta)$pdftitle={$title-meta$},$endif$$if(author-meta)$pdfauthor={$author-meta$},$endif$$if(lang)$pdflang={$lang$}$endif$}
 \usepackage{dnd-fixes,dnd-extras}
 $if(print)$
 \DndBleed{$if(bleed)$$bleed$$else$3mm$endif$}
@@ -38,6 +39,9 @@ $if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
 $if(theme-color)$
 \DndSetThemeColor[$theme-color$]
 $endif$
+$if(notiz)$
+% Einzelne Notiz (dnd-build --buch): ohne Titelseite und Inhaltsverzeichnis
+$else$
 $if(cover)$
 % Titelseite: Coverbild randlos, Titel oben, Autor unten
 \begin{titlepage}
@@ -68,6 +72,7 @@ $endif$
 $if(toc)$
 \tableofcontents
 \clearpage
+$endif$
 $endif$
 \DndColsBegin
 $body$

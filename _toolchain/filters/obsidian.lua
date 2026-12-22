@@ -17,12 +17,18 @@ local TEXT = { de = { page = "S.", missing = "Fehlt" }, en = { page = "p.", miss
 local T = TEXT.en
 local ids = {}   -- im Buch vorhandene Sprungziele
 local stack = {} -- aktuelle Einbettungskette, gegen Zyklen
+local sources = {} -- alle gelesenen Notizen in Buchreihenfolge, für Meldungen mit Datei und Zeile
 
 -- Mit DND_STRICT=1 (z. B. in CI) bricht ein fehlendes Embed oder Bild den Build ab.
-local function warn(msg)
-  if os.getenv("DND_STRICT") == "1" then error("[obsidian] " .. msg) end
-  io.stderr:write("[obsidian] " .. msg .. "\n")
+-- needles: Text der gesuchten Stelle, files: Notizen, in denen sie stehen kann (Standard: alle gelesenen).
+local function warn(msg, needles, files)
+  msg = (needles and reader.locate(files or sources, needles) or "") .. "[obsidian] " .. msg
+  if os.getenv("DND_STRICT") == "1" then error(msg, 0) end
+  io.stderr:write(msg .. "\n")
 end
+
+-- Schreibweisen eines Wikilinks oder Embeds im Quelltext, mit und ohne Alias (in Tabellen \|)
+local function wikilink(target) return { "[[" .. target .. "]]", "[[" .. target .. "|", "[[" .. target .. "\\|" } end
 
 local function slug(s)
   s = pandoc.text.lower(s)
@@ -118,7 +124,7 @@ local function block_ref(blocks, id)
 end
 
 local function missing(target)
-  warn("Embed nicht gefunden: " .. target)
+  warn("Embed nicht gefunden: " .. target, wikilink(target), { stack[#stack] })
   return pandoc.Blocks { pandoc.Para { pandoc.Strong { pandoc.Str("[" .. T.missing .. ": " .. target .. "]") } } }
 end
 
@@ -158,6 +164,7 @@ local function embed_note(target)
   }
 
   table.insert(stack, file)
+  table.insert(sources, file)
   blocks = process(blocks)
   table.remove(stack)
 
@@ -173,7 +180,7 @@ end
 local function image(img)
   local file = resolve(img.src)
   if not file then
-    warn("Bild nicht gefunden: " .. img.src)
+    warn("Bild nicht gefunden: " .. img.src, wikilink(img.src), { stack[#stack] })
     return pandoc.Strong { pandoc.Str("[" .. T.missing .. ": " .. img.src .. "]") }
   end
   local opt = utils.stringify(img.caption)
@@ -270,7 +277,7 @@ local function fill_appendix(blocks)
       if kind == "monster" or kind == "item" then
         found[kind] = {}
       else
-        warn("Anhang-Box braucht monster oder item, z. B. [!anhang|monster]")
+        warn("Anhang-Box braucht monster oder item, z. B. [!anhang|monster]", { "[!anhang" })
       end
     end,
   }
@@ -316,9 +323,9 @@ local function link(l)
   -- shortcut: [[#Abschnitt]] in derselben Notiz wird nicht geprüft (im zweiten Durchgang ist die Quellnotiz unbekannt)
   if note == "" then -- nichts prüfen
   elseif not file then
-    warn("Link-Ziel nicht gefunden: [[" .. l.target .. "]]")
+    warn("Link-Ziel nicht gefunden: [[" .. l.target .. "]]", wikilink(l.target))
   elseif frag ~= "" and not has_fragment(file, frag) then
-    warn("Abschnitt nicht gefunden: [[" .. l.target .. "]]")
+    warn("Abschnitt nicht gefunden: [[" .. l.target .. "]]", wikilink(l.target))
   end
   local nslug = file and slug(path.filename(file):gsub("%.md$", "")) or slug(note)
   local id = "n-" .. nslug
@@ -348,6 +355,11 @@ end
 function Pandoc(doc)
   T = utils.stringify(doc.meta.lang or ""):match("^de") and TEXT.de or TEXT.en
   index = scan(find_vault_root(), {})
+  local book = PANDOC_STATE.input_files[1]
+  if book then
+    table.insert(stack, abs(book))
+    table.insert(sources, abs(book))
+  end
   -- Coverbild wie ein Embed über den Dateinamen suchen; roh, damit LaTeX den Pfad nicht maskiert
   if doc.meta.cover then
     local name = utils.stringify(doc.meta.cover)
@@ -355,12 +367,10 @@ function Pandoc(doc)
     if file then
       doc.meta.cover = pandoc.MetaInlines { pandoc.RawInline("latex", file) }
     else
-      warn("Coverbild nicht gefunden: " .. name)
+      warn("Coverbild nicht gefunden: " .. name, { "cover:" })
       doc.meta.cover = nil
     end
   end
-  local book = PANDOC_STATE.input_files[1]
-  if book then table.insert(stack, abs(book)) end
   doc.blocks = fill_appendix(process(doc.blocks))
   doc.blocks = doc.blocks:walk {
     Link = link,
@@ -369,5 +379,6 @@ function Pandoc(doc)
     Para = strip_markers,
     Plain = strip_markers,
   }
+  doc.meta["dnd-sources"] = pandoc.MetaList(sources) -- für die Meldungen in dnd-blocks.lua
   return doc
 end

@@ -1,8 +1,11 @@
 ==> tests/vault/lint.md
-[obsidian] Bild nicht gefunden: Fehlt.png
-[obsidian] Embed nicht gefunden: Auch weg
-[obsidian] Link-Ziel nicht gefunden: [[Gibtsnicht]]
-[obsidian] Abschnitt nicht gefunden: [[Kapitel#Abschnitt Z]]
-[obsidian] Abschnitt nicht gefunden: [[Kapitel#^nope]]
-[dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[unbekannt]
-6 Problem(e) gefunden.
+tests/vault/lint.md:7: [obsidian] Bild nicht gefunden: Fehlt.png
+tests/vault/lint.md:9: [obsidian] Embed nicht gefunden: Auch weg
+tests/vault/lint.md:5: [obsidian] Link-Ziel nicht gefunden: [[Gibtsnicht]]
+tests/vault/lint.md:5: [obsidian] Abschnitt nicht gefunden: [[Kapitel#Abschnitt Z]]
+tests/vault/lint.md:5: [obsidian] Abschnitt nicht gefunden: [[Kapitel#^nope]]
+tests/vault/lint.md:21: [obsidian] Link-Ziel nicht gefunden: [[Gibtsnicht]]
+tests/vault/lint.md:21: [obsidian] Link-Ziel nicht gefunden: [[Gibtsnicht2]]
+tests/vault/lint.md:11: [dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[unbekannt]
+tests/vault/lint.md:13: [dnd-blocks] Unbekannter Block [!monstr], meintest du [!monster]?
+9 Problem(e) gefunden.

@@ -37,6 +37,8 @@ Als GitHub Action in deinem Vault-Repo:
 
 `@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.4.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
+Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
+
 ## Dokumentation
 
 - [Installation](docs/installation.md): Obsidian, GitHub Action, Docker, lokal
@@ -97,6 +99,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 | `.github/workflows/` | CI, Release (Image + Tag `v1`), Action-Test |
 | `scripts/srd-import.py` | Macht aus dem deutschen SRD 5.2.1 Vault-Notizen, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren) |
 | `tests/` | Filter-Tests: `just test` |
+| `examples/start/` | Startpaket für einen neuen Vault, mit Vorlagen |
 | `examples/vault/` | Beispiel-Vault „Der Turm der Asche“ |
 
 ## Bekannte Grenzen
