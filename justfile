@@ -23,6 +23,10 @@ check +books:
 print +books:
     _toolchain/bin/dnd-build --print "$@"
 
+# Einzelne Notiz(en) mit den Einstellungen eines Buchs, z. B. just notiz books/abenteuer.md "bestiary/Alter Drache.md"
+notiz buch +notizen:
+    _toolchain/bin/dnd-build --buch "$@"
+
 # Filter-Tests (Markdown → erwartetes LaTeX)
 test:
     tests/run.sh

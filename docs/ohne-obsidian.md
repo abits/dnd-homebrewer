@@ -67,11 +67,11 @@ Ein Tippfehler in `[[Goblin-Hexr]]` sieht dann so aus:
 
 ```text
 ==> books/turm-der-asche.md
-[obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
+adventures/turm-der-asche/02 Aschenfurt.md:12: [obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
 1 Problem(e) gefunden.
 ```
 
-Die Meldung nennt das Link-Ziel, nicht die Datei. Finden kannst du die Stelle mit `:vimgrep /Goblin-Hexr/ **/*.md` oder `rg Goblin-Hexr`.
+Datei und Zeile stehen vorn. In Neovim füllt `:cexpr system('just check books/turm-der-asche.md')` damit die Quickfix-Liste, und `:cnext` springt zur nächsten Stelle.
 
 ## Neovim-Plugins (optional)
 

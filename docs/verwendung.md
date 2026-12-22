@@ -56,6 +56,15 @@ bg: full
 
 Frontmatter in eingebetteten Notizen (Kapitel, Monster …) wird ignoriert. Dort kannst du Tags und eigene Felder für Obsidian pflegen.
 
+## Vorlagen
+
+Das [Startpaket](installation.md#startpaket-für-einen-neuen-vault) bringt im Ordner `_vorlagen/` je eine Vorlage für Buch, Kapitel, Monster (2014 und 2024), Zauber, Gegenstand, Talent und NSC mit. So fügst du sie in Obsidian ein:
+
+1. Neue Notiz anlegen und so nennen wie das Monster oder den Zauber.
+2. Befehlspalette öffnen, *Vorlagen: Vorlage einfügen* wählen. `{{title}}` wird durch den Namen der Notiz ersetzt.
+
+Dahinter steckt das mitgelieferte Plugin [Vorlagen](https://obsidian.md/help/plugins/templates) (*Einstellungen → Core-Plugins*). Für einen vorhandenen Vault kopierst du den Ordner [`_vorlagen`](../examples/start/_vorlagen) und trägst ihn dort als Vorlagenordner ein. Die Toolchain überspringt Ordner mit `_` am Anfang, die Vorlagen landen also nie im Buch.
+
 ## Bauen
 
 ```sh
@@ -65,6 +74,18 @@ DND_OUT=pdf just pdf books/*.md           # anderer Ausgabeordner
 ```
 
 Im Ausgabeordner (Standard `_build/`) liegen danach `<buch>.pdf` und `<buch>.tex`. Das `.tex` ist nützlich, wenn etwas nicht so aussieht wie erwartet: Dort siehst du, welche rpgtex-Befehle erzeugt wurden.
+
+Leerzeichen im Pfad sind erlaubt, der Pfad steht dann in Anführungszeichen. Im Namen des PDFs werden sie zu Bindestrichen (`Mein Buch.md` → `Mein-Buch.pdf`). `title` und `author` stehen auch in den Dokumenteigenschaften des PDFs.
+
+### Einzelne Notiz bauen
+
+```sh
+just notiz books/turm-der-asche.md "adventures/turm-der-asche/03 Der Turm.md"
+dnd-build --buch books/turm-der-asche.md bestiary/Goblin-Hexer.md               # ohne just
+dnd-build --watch --buch books/turm-der-asche.md bestiary/Goblin-Hexer.md       # Live-Vorschau
+```
+
+Baut nur diese Notiz als PDF, mit Sprache, Farben und Variablen aus der Buch-Notiz, aber ohne Titelseite und Inhaltsverzeichnis. Praktisch, um ein Monster oder ein Kapitel schnell anzusehen. Kapitel zählen dabei immer ab 1, und Links auf Notizen, die nicht in diesem PDF stehen, erscheinen ohne Seitenzahl.
 
 ### Sprache
 
@@ -200,16 +221,19 @@ Liest das Buch samt aller Embeds, baut aber kein PDF, und listet alle Probleme a
 
 ```text
 ==> books/turm-der-asche.md
-[obsidian] Bild nicht gefunden: karte-keller.png
-[obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
-[obsidian] Abschnitt nicht gefunden: [[03 Der Turm#Archiv]]
-[dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[ort]
-4 Problem(e) gefunden.
+adventures/03 Der Turm.md:5: [obsidian] Bild nicht gefunden: karte-keller.png
+adventures/02 Aschenfurt.md:12: [obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
+adventures/02 Aschenfurt.md:20: [obsidian] Abschnitt nicht gefunden: [[03 Der Turm#Archiv]]
+adventures/01 Einleitung.md:9: [dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[ort]
+bestiary/Goblin-Hexer.md:7: [dnd-blocks] Unbekannter Block [!monstr], meintest du [!monster]?
+5 Problem(e) gefunden.
 ```
 
-Geprüft werden Embeds, Bilder, Links (Notiz und Abschnitt bzw. `^block`, auch auf Notizen, die nicht im Buch stehen), Variablen und Stat-Block-Labels. Platzhalter zählen nicht als Fehler. Der Exit-Code ist 1, wenn etwas gefunden wurde; so taugt `--check` für die CI oder einen Git-Hook. Dauert Sekunden, weil LaTeX nicht läuft. Mit `--watch --check` prüft es bei jedem Speichern.
+Geprüft werden Embeds, Bilder, Links (Notiz und Abschnitt bzw. `^block`, auch auf Notizen, die nicht im Buch stehen), Variablen, Stat-Block-Labels und Tippfehler in Blocknamen. Platzhalter zählen nicht als Fehler. Der Exit-Code ist 1, wenn etwas gefunden wurde; so taugt `--check` für die CI oder einen Git-Hook. Dauert Sekunden, weil LaTeX nicht läuft. Mit `--watch --check` prüft es bei jedem Speichern.
 
-Nicht geprüft werden Links innerhalb derselben Notiz (`[[#Abschnitt]]`). Die Meldung nennt das Link-Ziel, aber nicht die Notiz, in der der Link steht; die findest du mit der Obsidian-Suche.
+Nicht geprüft werden Links innerhalb derselben Notiz (`[[#Abschnitt]]`).
+
+Vorn stehen Datei und Zeile, sofern sich die Stelle im Text finden lässt. Kommt derselbe Fehler mehrmals vor, nennt jede Meldung die nächste Stelle. Bei einigen Fehlern im Aufbau eines Blocks (etwa einem Monster ohne Namen) fehlt die Angabe.
 
 ### Meldungen
 
@@ -222,6 +246,8 @@ Nicht geprüft werden Links innerhalb derselben Notiz (`[[#Abschnitt]]`). Die Me
 | `[obsidian] Name nicht eindeutig: …` | Zwei Dateien mit gleichem Namen im Vault |
 | `[obsidian] Zyklische Einbettung: …` | Notizen betten sich gegenseitig ein |
 | `[dnd-blocks] Monster '…': unbekannter Wert '…'` | Tippfehler in einem Stat-Block-Label vor den Aktionen (Liste der Labels in den Layout-Features) |
+| `[dnd-blocks] Unbekannter Block [!…], meintest du [!…]?` | Tippfehler im Blocknamen, der Block wird sonst zur Kommentarbox. Gemeldet werden nur Namen, die einem Block der Toolchain sehr ähnlich sind; eigene Callouts wie `[!wetter]` bleiben ohne Meldung Kommentarboxen |
+| `Datei nicht gefunden: …` | Der Pfad im Aufruf stimmt nicht; bei Leerzeichen im Namen in Anführungszeichen setzen |
 | `[dnd-blocks] Variable nicht im Frontmatter …` | `$[name]` ohne passenden Schlüssel in der Buch-Notiz |
 | `! LaTeX Error …` | Im `.tex` an der genannten Zeile nachsehen; oft rohes LaTeX in einer Notiz |
 

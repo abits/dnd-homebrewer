@@ -4,6 +4,7 @@
 #   dnd-build --watch <buch.md|glob>...  neu bauen, sobald sich im Vault eine Notiz oder ein Bild ändert
 #   dnd-build --check <buch.md|glob>...  nur prüfen (kaputte Links, Embeds, Bilder, Variablen), kein PDF
 #   dnd-build --print <buch.md|glob>...  Druckfassung <name>-print.pdf: bg=print, 3 mm Beschnitt (bleed:)
+#   dnd-build --buch <buch.md> <notiz.md>...  einzelne Notizen bauen, mit Sprache, Farben und Variablen des Buchs
 # Optionen lassen sich kombinieren, z. B. --watch --check.
 # DND_PRINT=1 entspricht --print, DND_CHECK=1 entspricht --check (für die GitHub Action).
 # DND_LANG=de|en überschreibt lang: aus dem Frontmatter (z. B. für eine zweite Sprachausgabe).
@@ -17,14 +18,15 @@ tc="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # _toolchain
 out="${DND_OUT:-_build}"
 export TEXINPUTS="$tc/vendor/dnd//:$tc/tex//:${TEXINPUTS:-}"
 
-usage() { echo "Aufruf: dnd-build [--watch] [--check] [--print] <buch.md|glob>..." >&2; exit 2; }
+usage() { echo "Aufruf: dnd-build [--buch <buch.md>] [--watch] [--check] [--print] <buch.md|glob>..." >&2; exit 2; }
 
-watch="" check=""
+watch="" check="" frame=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --watch) watch=1 ;;
     --check) check=1 ;;
     --print) export DND_PRINT=1 ;;
+    --buch) frame="${2:-}"; [ -f "$frame" ] || { echo "Buch-Notiz nicht gefunden: $frame" >&2; exit 1; }; shift ;;
     --*) usage ;;
     *) break ;;
   esac
@@ -45,11 +47,37 @@ vault_root() {
   echo "${GITHUB_WORKSPACE:-$start}"
 }
 
+# Setzt files: Muster wie books/*.md selbst auflösen (die GitHub Action übergibt sie in Anführungszeichen).
+# Erst als Ganzes, damit Leerzeichen im Namen gehen, sonst als Liste, getrennt durch Leerzeichen.
+expand() {
+  if [ -e "$1" ]; then files=("$1"); return; fi
+  local IFS=
+  files=($1)
+  [ -e "${files[0]:-}" ] || { IFS=$' \t\n'; files=($1); }
+  [ ${#files[@]} -gt 0 ] || { echo "Keine Datei passt zu: $1" >&2; exit 1; }
+  local f
+  for f in "${files[@]}"; do [ -e "$f" ] || { echo "Datei nicht gefunden: $f" >&2; exit 1; }; done
+}
+
+# Mit --buch: Vault des Buchs, und jede Notiz bekommt ein Behelfsbuch aus dessen Frontmatter und einem Embed
+if [ -n "$frame" ]; then
+  DND_VAULT="$(vault_root "$frame")"
+  export DND_VAULT
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+fi
+source_for() {
+  [ -n "$frame" ] || { echo "$1"; return; }
+  local name; name="$(basename "$1" .md)"
+  { awk 'NR==1 && !/^---[ \t\r]*$/ {exit} {print} NR>1 && /^(---|\.\.\.)[ \t\r]*$/ {exit}' "$frame"
+    printf '\n![[%s]]\n' "$name"; } > "$tmp/$name.md"
+  echo "$tmp/$name.md"
+}
+
 if [ -n "$watch" ]; then
   [ $# -gt 0 ] || usage
   roots=()
-  for pattern in "$@"; do for book in $pattern; do roots+=("$(vault_root "$book")"); done; done
-  [ ${#roots[@]} -gt 0 ] || { echo "Keine Datei passt zu: $*" >&2; exit 1; }
+  for pattern in "$@"; do expand "$pattern"; for book in "${files[@]}"; do roots+=("$(vault_root "$book")"); done; done
   mkdir -p "$out"
   outabs="$(cd "$out" && pwd)"
   stamp="$outabs/.watch-stamp"
@@ -63,7 +91,7 @@ if [ -n "$watch" ]; then
   echo "Beobachte ${roots[*]} (Strg+C beendet)"
   while true; do
     touch "$stamp"
-    "$0" ${check:+--check} "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
+    "$0" ${check:+--check} ${frame:+--buch "$frame"} "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
     until [ -n "$(changed)" ]; do sleep 1; done
   done
 fi
@@ -72,18 +100,17 @@ fi
 if [ -n "$check" ]; then
   problems=0
   for pattern in "$@"; do
-    files=($pattern)
-    [ ${#files[@]} -gt 0 ] || { echo "Keine Datei passt zu: $pattern" >&2; exit 1; }
+    expand "$pattern"
     for book in "${files[@]}"; do
       echo "==> $book"
       # Alle Meldungen der Filter sammeln statt beim ersten Fehler abzubrechen
-      if ! msgs="$(DND_STRICT=0 DND_VAULT="$(vault_root "$book")" pandoc "$book" -f "$tc/reader/obsidian-reader.lua" -t native \
+      if ! msgs="$(DND_STRICT=0 DND_VAULT="$(vault_root "$book")" pandoc "$(source_for "$book")" -f "$tc/reader/obsidian-reader.lua" -t native \
           -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" -o /dev/null 2>&1)"; then
         problems=$((problems + 1))
       fi
       # Platzhalter sind Absicht, keine Fehler
       msgs="$(printf '%s\n' "$msgs" | grep -v '^\[dnd-blocks\] Platzhalter: ' | grep -v '^$' || true)"
-      [ -z "$msgs" ] || { printf '%s\n' "$msgs"; problems=$((problems + $(printf '%s\n' "$msgs" | grep -c '^\['))); }
+      [ -z "$msgs" ] || { printf '%s\n' "$msgs"; problems=$((problems + $(printf '%s\n' "$msgs" | grep -cE '^([^[]+:[0-9]+: )?\['))); }
     done
   done
   [ "$problems" -eq 0 ] && { echo "Keine Probleme gefunden."; exit 0; }
@@ -94,15 +121,15 @@ fi
 mkdir -p "$out"
 built=0
 for pattern in "$@"; do
-  # Muster wie books/*.md selbst auflösen (die GitHub Action übergibt sie in Anführungszeichen)
-  files=($pattern)
-  [ ${#files[@]} -gt 0 ] || { echo "Keine Datei passt zu: $pattern" >&2; exit 1; }
+  expand "$pattern"
   for book in "${files[@]}"; do
     name="$(basename "$book" .md)${DND_PRINT:+-print}"
+    name="${name// /-}"   # LaTeX und latexmk vertragen keine Leerzeichen im Dateinamen
     echo "==> $book"
-    DND_VAULT="$(vault_root "$book")" pandoc "$book" \
+    DND_VAULT="$(vault_root "$book")" pandoc "$(source_for "$book")" \
       -f "$tc/reader/obsidian-reader.lua" -t latex \
       ${DND_PRINT:+-M print=true} \
+      ${frame:+-M notiz=true} \
       --top-level-division=chapter \
       --template "$tc/template/dnd.latex" \
       ${DND_LANG:+-M "lang=$DND_LANG"} \

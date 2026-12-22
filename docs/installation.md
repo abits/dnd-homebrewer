@@ -10,7 +10,22 @@ Es gibt drei Wege, die Toolchain zu nutzen. Für den Alltag reicht einer davon.
 
 In allen Fällen schreibst du in [Obsidian](https://obsidian.md) oder einem anderen Editor ([ohne Obsidian](ohne-obsidian.md), z. B. Neovim). Es braucht kein Plugin und keinen Webserver.
 
-## Obsidian einrichten
+## Startpaket für einen neuen Vault
+
+[`examples/start`](../examples/start) ist ein fertiger Vault zum Kopieren:
+
+```sh
+git clone https://github.com/abits/dnd-homebrewer
+cp -r dnd-homebrewer/examples/start mein-vault
+cd mein-vault
+just pdf books/mein-abenteuer.md     # → _build/mein-abenteuer.pdf
+```
+
+Drin sind eine Buch-Notiz mit einem Kapitel und einem Monster, [Vorlagen](verwendung.md#vorlagen) für die wichtigsten Blöcke, das CSS-Snippet, der Workflow für die GitHub Action und ein `justfile` mit `pdf`, `watch`, `check`, `print` und `notiz`. Die Befehle starten das fertige Image, du brauchst nur Docker und [`just`](https://github.com/casey/just). `just update` holt die neueste 1.x-Version. Die versteckten Ordner `.obsidian` und `.github` gehören dazu.
+
+Den Ordner öffnest du in Obsidian mit *Ordner als Vault öffnen*. Snippet und Vorlagenordner sind schon eingestellt.
+
+## Vorhandenen Vault einrichten
 
 1. Lege einen Vault an oder nimm einen bestehenden. Die Toolchain erkennt die Vault-Wurzel am Ordner `.obsidian`. Fehlt er (etwa weil `.obsidian/` in `.gitignore` steht), nimmt die GitHub Action das ganze Repo als Vault. Lokal legst du ihn dann leer an oder setzt `DND_VAULT`, siehe [Ohne Obsidian](ohne-obsidian.md#vault-wurzel-festlegen).
 2. Kopiere [`examples/vault/.obsidian/snippets/dnd-callouts.css`](../examples/vault/.obsidian/snippets/dnd-callouts.css) nach `<dein-vault>/.obsidian/snippets/`.

@@ -10,5 +10,9 @@
 .callout[data-callout="table"] { --callout-color: 90, 110, 80; --callout-icon: lucide-table; }
 .callout[data-callout="anhang"] { --callout-color: 122, 32, 13; --callout-icon: lucide-book-open; }
 .callout[data-callout="rechtliches"] { --callout-color: 120, 110, 90; --callout-icon: lucide-scale; }
+.callout:is([data-callout="regel"], [data-callout="rule"]) { --callout-color: 90, 100, 110; --callout-icon: lucide-book-marked; }
+.callout[data-callout="placeholder"] { --callout-color: 130, 130, 130; --callout-icon: lucide-image; }
+.callout[data-callout="charakterbogen"] { --callout-color: 122, 32, 13; --callout-icon: lucide-user; }
+.callout[data-callout="raster"] { --callout-color: 130, 130, 130; --callout-icon: lucide-grid-3x3; }
 /* Homebrewery-Zeilen "**Key** :: Wert" bleiben im Editor lesbar; im PDF macht der Reader daraus Listen. */
 .callout[data-callout="monster"] .callout-content { font-variant-numeric: tabular-nums; }
