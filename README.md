@@ -39,6 +39,8 @@ Als GitHub Action in deinem Vault-Repo:
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
+**Obsidian-Version:** Getestet mit Obsidian 1.15.1. Die farbigen Boxen im Editor (Snippet `dnd-callouts.css`) brauchen Obsidian 1.13 oder neuer. Wer das Snippet schon früher kopiert hat, kopiert es neu in den eigenen Vault, siehe [Installation](docs/installation.md#vorhandenen-vault-einrichten). Die PDFs hängen nicht von der Obsidian-Version ab.
+
 ## Dokumentation
 
 - [Installation](docs/installation.md): Obsidian, GitHub Action, Docker, lokal
@@ -98,7 +100,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 | `action.yml`, `Dockerfile` | GitHub Action und Image (`ghcr.io/abits/dnd-homebrewer`) |
 | `.github/workflows/` | CI, Release (Image + Tag `v1`), Action-Test |
 | `scripts/srd-import.py` | Macht aus dem deutschen SRD 5.2.1 Vault-Notizen, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren) |
-| `tests/` | Filter-Tests: `just test` |
+| `tests/` | Filter-Tests: `just test`, [Teststrecke mit echtem Obsidian](docs/verwendung.md#teststrecke-mit-obsidian): `just test-obsidian` |
 | `examples/start/` | Startpaket für einen neuen Vault, mit Vorlagen |
 | `examples/vault/` | Beispiel-Vault „Der Turm der Asche“ |
 

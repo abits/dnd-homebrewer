@@ -31,6 +31,10 @@ notiz buch +notizen:
 test:
     tests/run.sh
 
+# Teststrecke mit echtem Obsidian (Linux x86_64, braucht Node und xvfb)
+test-obsidian:
+    tests/obsidian.sh
+
 # rpgtex-Beispiel bauen (prüft die TeX-Installation)
 example:
     mkdir -p _build
