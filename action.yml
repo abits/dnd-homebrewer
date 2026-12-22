@@ -29,7 +29,8 @@ inputs:
 
 runs:
   using: docker
-  image: docker://ghcr.io/abits/dnd-homebrewer:v1
+  # Vor jedem Release auf die neue Version setzen, sonst hält @vX.Y.Z nichts fest (release.yml prüft das)
+  image: docker://ghcr.io/abits/dnd-homebrewer:v1.4.0
   env:
     DND_OUT: ${{ inputs.output }}
     DND_LANG: ${{ inputs.lang }}
