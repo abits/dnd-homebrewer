@@ -49,9 +49,13 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Version
 
-Aktuell: **v1.4.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.4.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.5.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.5.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.4.0:
+Neu in v1.5.0:
+
+- Bildunterschriften: `![[bild.png|Text]]`, `![[karte.png|wide|Text]]`, klein und kursiv unter dem Bild, siehe [Layout-Features](docs/layout-features.md#bilder-und-karten)
+
+v1.4.0:
 
 - Automatischer Anhang `> [!anhang|monster]` und `> [!anhang|item]`: sammelt alle im Buch verlinkten Monster bzw. Gegenstände, siehe [Verwendung](docs/verwendung.md#automatischer-anhang)
 - Rechtliches-Block `> [!rechtliches]`: SRD-Namensnennung (`5.1`, `5.2.1`) und Fan-Inhalt-Hinweis, mit `nur-srd` ohne den Hinweis, siehe [Layout-Features](docs/layout-features.md#rechtliches)

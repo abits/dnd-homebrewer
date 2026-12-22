@@ -23,6 +23,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Querverweis | `[[Notiz#Abschnitt\|Text]]` | `\hyperref` + Seitenzahl | ✓ |
 | Bild | `![[bild.png]]`, `![[bild.png\|300]]` | `\includegraphics` | ✓ |
 | Bild/Karte volle Breite | `![[karte.png\|wide]]` | `\DndWideBegin` (Float oder an Ort und Stelle) | ✓ |
+| Bildunterschrift | `![[bild.png\|Text]]`, `![[karte.png\|wide\|Text]]` | `\DndImageCaption` | ✓ |
 | Platzhalter für Bild/Karte | `> [!placeholder\|map wide 9cm] Titel` | `\DndPlaceholder` (TikZ), Liste „Offene Bilder“ | ✓ |
 | Nicht drucken | `%% … %%` | – | ✓ |
 | Druckversion | `bg: print` | Klassenoption `bg` | ✓ |
@@ -84,7 +85,11 @@ Mit `dropcap: true` in der Buch-Notiz beginnt der erste Absatz jedes Kapitels mi
 ![[turm-keller.png]]          ← so breit wie die Spalte (verkleinert, nie vergrößert)
 ![[goblin-hexer.jpg|200]]     ← 200 px breit (Obsidian-Schreibweise, ≈ 2 Zoll)
 ![[region-karte.png|wide]]    ← über beide Spalten, oben oder unten auf der Seite
+![[region-karte.png|wide|Der Norden]]   ← mit Bildunterschrift
+![[goblin-hexer.jpg|200|Schnik, *bester* Laune]]
 ```
+
+Alles hinter dem Dateinamen, das weder `wide` noch eine Breite ist, wird zur Bildunterschrift: klein, kursiv und zentriert unter dem Bild. Markdown ist erlaubt. Ein Bild mitten im Text oder neben anderen Bildern bekommt keine Unterschrift.
 
 Steht ein Bild allein in seinem Absatz, setzt die Toolchain es ohne Einzug zentriert in die Spalte, mit etwas Abstand zum Text darüber und darunter. Ein Bild mitten im Text bleibt, wo es ist.
 

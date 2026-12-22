@@ -1,6 +1,7 @@
 -- Obsidian-Features für das PDF auflösen:
 --   ![[Notiz]], ![[Notiz#Abschnitt]], ![[Notiz#^block]]  → Inhalt wird eingebettet (rekursiv)
 --   ![[bild.png]], ![[bild.png|300]], ![[bild.png|wide]]  → Grafik aus dem Vault
+--   ![[bild.png|wide|Text]]                              → dazu eine Bildunterschrift
 --   [[Notiz]], [[Notiz#Abschnitt|Text]]                  → Querverweis mit Seitenzahl, wenn im Buch, sonst Text
 --   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
 --   > [!anhang|monster], > [!anhang|item]                  → alle verlinkten, noch nicht eingebetteten Monster/Gegenstände
@@ -169,7 +170,21 @@ local function embed_note(target)
   return blocks
 end
 
--- Bild-Wikilink in eine normale Grafik umwandeln. Gibt bei |wide einen Block zurück.
+-- Teile hinter dem Dateinamen: "wide", eine Breite in px (300 oder 300x200), alles andere ist die Bildunterschrift.
+local function image_options(opt)
+  local wide, width, caption = false, nil, {}
+  for part in (opt .. "|"):gmatch("([^|]*)|") do
+    local w = part:match("^%s*(%d+)%s*$") or part:match("^%s*(%d+)x%d+%s*$")
+    if part:match("^%s*wide%s*$") then wide = true
+    elseif w then width = w
+    elseif part:match("%S") then table.insert(caption, part) end
+  end
+  if #caption == 0 then return wide, width, "" end
+  local latex = pandoc.write(pandoc.read(table.concat(caption, "|"), "markdown"), "latex")
+  return wide, width, "\\DndImageCaption{" .. latex:gsub("%s+$", "") .. "}"
+end
+
+-- Bild-Wikilink in eine normale Grafik umwandeln. Gibt bei |wide einen Block zurück, sonst Bild, nil, Unterschrift.
 local function image(img)
   local file = resolve(img.src)
   if not file then
@@ -177,15 +192,16 @@ local function image(img)
     return pandoc.Strong { pandoc.Str("[" .. T.missing .. ": " .. img.src .. "]") }
   end
   local opt = utils.stringify(img.caption)
+  if opt == img.src then opt = "" end -- ohne | setzt Pandoc den Dateinamen als Beschriftung ein
+  local wide, width, caption = image_options(opt)
   img.src, img.caption, img.classes = file, {}, {}
-  if opt == "wide" then
+  if wide then
     return nil, pandoc.RawBlock("latex",
       "\\DndWideBegin\\centering\\includegraphics[width=\\textwidth,height=0.45\\textheight,keepaspectratio]{"
-      .. file .. "}\\DndWideEnd")
+      .. file .. "}" .. caption .. "\\DndWideEnd")
   end
-  local w = opt:match("^(%d+)")
-  if w then img.attributes.width = w .. "px" end
-  return img
+  if width then img.attributes.width = width .. "px" end
+  return img, nil, caption
 end
 
 local function is_note_embed(il)
@@ -194,7 +210,7 @@ end
 
 -- Absatz mit Embeds in mehrere Blöcke aufteilen; Bild-Wikilinks auflösen.
 local function expand(par)
-  local out, cur, changed = pandoc.Blocks {}, pandoc.Inlines {}, false
+  local out, cur, changed, caption = pandoc.Blocks {}, pandoc.Inlines {}, false, ""
   local function flush()
     if has_content(cur) then out:insert(pandoc.Para(cur)) end
     cur = pandoc.Inlines {}
@@ -206,7 +222,8 @@ local function expand(par)
       out:extend(embed_note(il.src))
     elseif il.t == "Image" and il.classes:includes("wikilink") then
       changed = true
-      local inline, block = image(il)
+      local inline, block
+      inline, block, caption = image(il)
       if block then flush(); out:insert(block) else cur:insert(inline) end
     else
       cur:insert(il)
@@ -214,9 +231,9 @@ local function expand(par)
   end
   if not changed then return nil end
   flush()
-  -- Absatz nur aus einem Spaltenbild: ohne Einzug, zentriert, mit Abstand oben und unten
+  -- Absatz nur aus einem Spaltenbild: ohne Einzug, zentriert, mit Abstand oben und unten, ggf. mit Unterschrift
   if #out == 1 and out[1].t == "Para" and #out[1].content == 1 and out[1].content[1].t == "Image" then
-    return { pandoc.RawBlock("latex", "\\DndImageBegin"), pandoc.Plain(out[1].content), pandoc.RawBlock("latex", "\\DndImageEnd") }
+    return { pandoc.RawBlock("latex", "\\DndImageBegin"), pandoc.Plain(out[1].content), pandoc.RawBlock("latex", caption .. "\\DndImageEnd") }
   end
   return out
 end

@@ -49,6 +49,10 @@
 \newcommand{\DndImageBegin}{\par\addvspace{10pt plus 2pt}\begingroup\centering\setlength{\parindent}{0pt}}
 \newcommand{\DndImageEnd}{\par\endgroup\addvspace{10pt plus 2pt}}
 
+% Bildunterschrift: klein, kursiv, zentriert. \nobreak hält sie beim Bild,
+% \color erst nach \noindent: davor wäre es eine Umbruchstelle zwischen Bild und Unterschrift.
+\newcommand{\DndImageCaption}[1]{\par\nobreak\vskip 4pt\relax{\footnotesize\itshape\interlinepenalty=10000 \noindent\color{PalTinteWeich}#1\par}}
+
 % Homebrewery-Umbrüche. \page ist kein \clearpage, damit wartende Floats (wide)
 % oben auf der neuen Seite landen statt allein auf einer eigenen.
 \providecommand{\page}{\if@firstcolumn\newpage\mbox{}\newpage\else\newpage\fi}
