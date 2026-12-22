@@ -1,6 +1,6 @@
 # Beispiel-Vault: Der Turm der Asche
 
-Ein kleines, vollständiges D&D-5e-Abenteuer, das **jede Zeile der Syntax-Referenz** aus dem Plan mindestens einmal benutzt. Es ist Testfall und Vorlage zugleich: Öffne den Ordner als Vault in Obsidian, aktiviere das CSS-Snippet `dnd-callouts`, und lies `books/turm-der-asche.md`.
+Ein kleines, vollständiges D&D-5e-Abenteuer, das **jede Zeile der Syntax-Referenz** aus dem Plan mindestens einmal benutzt. Es ist Testfall und Vorlage zugleich: Öffne den Ordner als Vault in Obsidian (das CSS-Snippet `dnd-callouts` ist schon aktiv) und lies `books/turm-der-asche.md`.
 
 Es ist zugleich die Abnahme-Checkliste: Ein Feature gilt als fertig, wenn es hier im PDF richtig aussieht. Bauen mit `just pdf examples/vault/books/turm-der-asche.md`.
 

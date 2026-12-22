@@ -29,7 +29,7 @@ Den Ordner öffnest du in Obsidian mit *Ordner als Vault öffnen*. Snippet und V
 
 1. Lege einen Vault an oder nimm einen bestehenden. Die Toolchain erkennt die Vault-Wurzel am Ordner `.obsidian`. Fehlt er (etwa weil `.obsidian/` in `.gitignore` steht), nimmt die GitHub Action das ganze Repo als Vault. Lokal legst du ihn dann leer an oder setzt `DND_VAULT`, siehe [Ohne Obsidian](ohne-obsidian.md#vault-wurzel-festlegen).
 2. Kopiere [`examples/vault/.obsidian/snippets/dnd-callouts.css`](../examples/vault/.obsidian/snippets/dnd-callouts.css) nach `<dein-vault>/.obsidian/snippets/`.
-3. In Obsidian: *Einstellungen → Darstellung → CSS-Snippets* → `dnd-callouts` einschalten. Dann sehen Monster, Zauber und Boxen schon im Editor ähnlich aus wie im PDF.
+3. In Obsidian: *Einstellungen → Darstellung → CSS-Snippets* → `dnd-callouts` einschalten. Dann sehen Monster, Zauber und Boxen schon im Editor ähnlich aus wie im PDF. Die Farben brauchen Obsidian 1.13 oder neuer. Hast du das Snippet schon länger im Vault, kopiere es neu: Seit 1.13 zeigt Obsidian die Farben der alten Fassung nicht mehr an.
 4. Empfohlen: *Einstellungen → Dateien und Links → Neuer Link-Format: Kürzester Pfad*. Die Toolchain findet Dateien wie Obsidian über den Dateinamen.
 
 ## GitHub Action

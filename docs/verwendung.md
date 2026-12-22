@@ -254,3 +254,13 @@ Vorn stehen Datei und Zeile, sofern sich die Stelle im Text finden lässt. Kommt
 Mit `DND_STRICT=1` (z. B. `DND_STRICT=1 just pdf books/abenteuer.md`) bricht der Build bei jeder `[obsidian]`- und `[dnd-blocks]`-Warnung ab statt ein PDF mit Lücken zu bauen. Die CI nutzt das.
 
 Wie die einzelnen Layout-Elemente geschrieben werden, steht in [Layout-Features](layout-features.md).
+
+## Teststrecke mit Obsidian
+
+Für die Arbeit an der Toolchain selbst: `just test-obsidian` öffnet Kopien von `examples/start` und `examples/vault` in der echten Obsidian-App, ohne Bildschirm und mit eigenem Profil. Die CI führt das bei jedem Pull Request aus. Geprüft wird:
+
+- Obsidian löst alle Links und Embeds auf.
+- Jede Notiz erscheint in der Leseansicht richtig: Callouts mit den Farben aus dem Snippet, Bilder, Embeds, keine Markdown-Reste.
+- Jede Vorlage lässt sich über *Vorlage einfügen* einsetzen, `{{title}}` wird ersetzt.
+
+Aus den eingefügten Vorlagen baut die CI danach ein PDF. Die Screenshots liegen lokal in `_build/obsidian/screenshots/` und in der CI als Artefakt `obsidian-screenshots`. Lokal brauchst du Linux (x86_64), Node und `xvfb`. Die Obsidian-Version ist in `tests/obsidian.sh` festgelegt, samt Prüfsumme.

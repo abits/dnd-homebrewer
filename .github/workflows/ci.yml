@@ -33,6 +33,20 @@ jobs:
           docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --print examples/vault/books/turm-der-asche.md
           docker run --rm -v "$PWD":/data --entrypoint just dnd-homebrewer:ci example
 
+      # Echte Obsidian-App: Vaults öffnen, Leseansicht prüfen, Vorlagen einfügen; danach das PDF aus diesen Notizen
+      - name: Obsidian-Teststrecke
+        run: tests/obsidian.sh
+
+      - name: PDF aus den in Obsidian eingefügten Vorlagen
+        run: docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_OUT=_build/obsidian-pdf dnd-homebrewer:ci "_build/obsidian/start/books/Probe Buch.md"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: obsidian-screenshots
+          path: _build/obsidian/screenshots
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: pdfs
