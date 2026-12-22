@@ -44,7 +44,7 @@ jobs:
 
 Nach jedem Push liegen die PDFs am Workflow-Lauf unter *Artifacts*. Für Bildschirm- und Druckfassung zugleich rufst du die Action zweimal auf, einmal mit `print: true`. Ein erster Schritt mit `check: true` meldet alle kaputten Links auf einmal, bevor gebaut wird.
 
-> Voraussetzung: Im Toolchain-Repo ist ein Release `v1.x.y` getaggt. Erst dann gibt es das Image `ghcr.io/abits/dnd-homebrewer:v1`, auf das die Action zeigt. Siehe [Release](#release-des-toolchain-images).
+> Voraussetzung: Im Toolchain-Repo ist ein Release `v1.x.y` getaggt. Erst dann gibt es das Image `ghcr.io/abits/dnd-homebrewer:v1.x.y`, auf das die Action zeigt. Siehe [Release](#release-des-toolchain-images).
 
 ## Docker
 
@@ -91,16 +91,17 @@ Für Maintainer: Ein Tag `vX.Y.Z` auf `main` startet den Workflow *Release*. Er 
 **Regel: Kein Release ohne aktuelles README.** Vor jedem Tag, im selben PR wie die letzte Änderung oder in einem eigenen:
 
 1. `README.md`, Abschnitt *Version*: neue Versionsnummer (`vX.Y.Z`) eintragen, Liste „Neu in vX.Y.Z“ mit den Features seit dem letzten Tag, die alte Liste auf eine Zeile kürzen.
-2. Beispiele für die Action prüfen (`@v1`, feste Version `docker://…:vX.Y.Z`, neue Inputs).
+2. Beispiele für die Action prüfen (`@v1`, feste Version `@vX.Y.Z`, neue Inputs).
 3. Links nach `docs/` für neue Features ergänzen, *Stand* und *Bekannte Grenzen* nachziehen.
-4. Mergen, dann taggen:
+4. `action.yml`: `image:` auf `ghcr.io/abits/dnd-homebrewer:vX.Y.Z` setzen. Bis der Tag gesetzt ist, gibt es dieses Image noch nicht; wer `@main` nutzt, muss so lange warten.
+5. Mergen, dann taggen:
 
 ```sh
 git checkout main && git pull
 git tag v1.2.0 && git push origin v1.2.0
 ```
 
-Der Workflow *Release* prüft als ersten Schritt, ob die Tag-Version im README steht. Fehlt sie, bricht er ab, bevor ein Image gebaut wird. Dann README nachziehen, den Tag löschen (`git push origin :v1.2.0 && git tag -d v1.2.0`) und neu setzen.
+Der Workflow *Release* prüft als ersten Schritt, ob die Tag-Version im README und in `action.yml` steht. Fehlt sie, bricht er ab, bevor ein Image gebaut wird. Dann die Datei nachziehen, den Tag löschen (`git push origin :v1.2.0 && git tag -d v1.2.0`) und neu setzen.
 
 Nach dem Release testet der Workflow *Action-Test* die veröffentlichte Action (`@v1`) am Beispiel-Vault: prüfen, bauen, Druckfassung, Englisch. Du kannst ihn auch von Hand starten.
 

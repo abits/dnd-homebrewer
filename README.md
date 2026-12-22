@@ -35,15 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, nimmt direkt das Image, denn auch `abits/dnd-homebrewer@v1.4.0` startet intern das neueste 1.x-Image:
-
-```yaml
-- uses: docker://ghcr.io/abits/dnd-homebrewer:v1.4.0
-  with:
-    args: books/*.md
-```
-
-Weitere Inputs der Action (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.4.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 ## Dokumentation
 
@@ -64,6 +56,7 @@ Neu in v1.4.0:
 - Automatischer Anhang `> [!anhang|monster]` und `> [!anhang|item]`: sammelt alle im Buch verlinkten Monster bzw. Gegenstände, siehe [Verwendung](docs/verwendung.md#automatischer-anhang)
 - Rechtliches-Block `> [!rechtliches]`: SRD-Namensnennung (`5.1`, `5.2.1`) und Fan-Inhalt-Hinweis, mit `nur-srd` ohne den Hinweis, siehe [Layout-Features](docs/layout-features.md#rechtliches)
 - SRD-Import `scripts/srd-import.py`: 330 Monster und 339 Zauber aus dem deutschen SRD 5.2.1 als Vault-Notizen. Läuft lokal mit `uv`, nicht über die Action, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren)
+- Feste Version der Action: `abits/dnd-homebrewer@v1.4.0` startet jetzt genau das Image v1.4.0 statt des neuesten 1.x
 
 v1.3.0:
 
@@ -114,7 +107,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 
 ## Release
 
-Jedes Release zieht dieses README mit: Versionsnummer, neue Features, Beispiele für die Action. Der Release-Workflow bricht ab, wenn die Tag-Version hier nicht steht. Ablauf in der [Installation](docs/installation.md#release-des-toolchain-images).
+Jedes Release zieht dieses README mit: Versionsnummer, neue Features, Beispiele für die Action. Der Release-Workflow bricht ab, wenn die Tag-Version hier oder in `action.yml` nicht steht. Ablauf in der [Installation](docs/installation.md#release-des-toolchain-images).
 
 ## Lizenz und Rechtliches
 
