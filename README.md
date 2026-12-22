@@ -35,7 +35,15 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.2.0`. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, nimmt direkt das Image, denn auch `abits/dnd-homebrewer@v1.4.0` startet intern das neueste 1.x-Image:
+
+```yaml
+- uses: docker://ghcr.io/abits/dnd-homebrewer:v1.4.0
+  with:
+    args: books/*.md
+```
+
+Weitere Inputs der Action (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 ## Dokumentation
 
@@ -49,9 +57,15 @@ Als GitHub Action in deinem Vault-Repo:
 
 ## Version
 
-Aktuell: **v1.3.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.3.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.4.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.4.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.3.0:
+Neu in v1.4.0:
+
+- Automatischer Anhang `> [!anhang|monster]` und `> [!anhang|item]`: sammelt alle im Buch verlinkten Monster bzw. Gegenstände, siehe [Verwendung](docs/verwendung.md#automatischer-anhang)
+- Rechtliches-Block `> [!rechtliches]`: SRD-Namensnennung (`5.1`, `5.2.1`) und Fan-Inhalt-Hinweis, mit `nur-srd` ohne den Hinweis, siehe [Layout-Features](docs/layout-features.md#rechtliches)
+- SRD-Import `scripts/srd-import.py`: 330 Monster und 339 Zauber aus dem deutschen SRD 5.2.1 als Vault-Notizen. Läuft lokal mit `uv`, nicht über die Action, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren)
+
+v1.3.0:
 
 - Kopiervorlagen: leerer Charakterbogen `> [!charakterbogen|leer]` und Raster-Seiten `> [!raster]` (Quadrat oder `hex`), siehe [Layout-Features](docs/layout-features.md)
 
@@ -71,7 +85,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 
 ## Stand
 
-**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
+**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`), Rechtliches-Block (`[!rechtliches]`), Import von SRD-Monstern und -Zaubern (`scripts/srd-import.py`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
 
 ## Aufbau
 
@@ -96,6 +110,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 
 - Gesetzt wird mit **pdfLaTeX**, nicht LuaLaTeX: rpgtex nutzt T1-kodierte Fonts, und LuaLaTeX setzt `ß` damit als „SS“.
 - rpgtex kennt nur Stat Blocks im Layout von 2014. Das 2024er Layout (`[!monster|2024]`) kommt aus `dnd-extras.sty` und ist ein Nachbau.
+- Der Rechtliches-Block ist immer deutsch, auch mit `lang: en`. Der SRD-Import kennt nur das deutsche SRD 5.2.1.
 
 ## Release
 

@@ -91,7 +91,7 @@ Für Maintainer: Ein Tag `vX.Y.Z` auf `main` startet den Workflow *Release*. Er 
 **Regel: Kein Release ohne aktuelles README.** Vor jedem Tag, im selben PR wie die letzte Änderung oder in einem eigenen:
 
 1. `README.md`, Abschnitt *Version*: neue Versionsnummer (`vX.Y.Z`) eintragen, Liste „Neu in vX.Y.Z“ mit den Features seit dem letzten Tag, die alte Liste auf eine Zeile kürzen.
-2. Beispiele für die Action prüfen (`@v1`, feste Version `@vX.Y.Z`, neue Inputs).
+2. Beispiele für die Action prüfen (`@v1`, feste Version `docker://…:vX.Y.Z`, neue Inputs).
 3. Links nach `docs/` für neue Features ergänzen, *Stand* und *Bekannte Grenzen* nachziehen.
 4. Mergen, dann taggen:
 
