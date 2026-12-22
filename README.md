@@ -39,6 +39,8 @@ Als GitHub Action in deinem Vault-Repo:
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
+**Obsidian-Version:** Getestet mit Obsidian 1.15.1. Die farbigen Boxen im Editor (Snippet `dnd-callouts.css`) brauchen Obsidian 1.13 oder neuer. Wer das Snippet schon früher kopiert hat, kopiert es neu in den eigenen Vault, siehe [Installation](docs/installation.md#vorhandenen-vault-einrichten). Die PDFs hängen nicht von der Obsidian-Version ab.
+
 ## Dokumentation
 
 - [Installation](docs/installation.md): Obsidian, GitHub Action, Docker, lokal
