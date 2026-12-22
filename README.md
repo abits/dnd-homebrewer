@@ -62,6 +62,7 @@ Neu in v1.5.0:
 - Meldungen nennen Datei und Zeile, siehe [Verwendung](docs/verwendung.md#fehler-finden)
 - Tippfehler in Blocknamen wie `[!monstr]` werden gemeldet. `check: true` und `DND_STRICT=1` schlagen dann fehl, auch wenn der Vault bisher fehlerfrei durchlief
 - Leerzeichen in den Pfaden von Buch-Notizen sind erlaubt. Im Namen des PDFs werden sie zu Bindestrichen
+- Hinweis nach dem Bauen, wenn zwei Bilder links und rechts auf gleicher Höhe stehen, siehe [Layout-Features](docs/layout-features.md#bilder-und-karten)
 - Titel, Autor und Sprache stehen in den Dokumenteigenschaften des PDFs
 - Callout-Farben für Obsidian ab 1.13, dazu Farben für `regel`, `placeholder`, `charakterbogen` und `raster`. **Wer `dnd-callouts.css` schon im eigenen Vault hat, muss die Datei neu kopieren**, siehe [Installation](docs/installation.md#vorhandenen-vault-einrichten)
 - Vorlagen und Beispiel-Vault werden bei jedem Pull Request in der echten Obsidian-App getestet
