@@ -16,6 +16,11 @@ jobs:
       - name: Test SRD-Import
         run: python3 tests/srd_import_test.py
 
+      # Echte Obsidian-App: Vaults öffnen, Leseansicht prüfen, Vorlagen einfügen
+      # Vor den Docker-Schritten, weil _build danach root gehört
+      - name: Obsidian-Teststrecke
+        run: tests/obsidian.sh
+
       - name: Docker-Image bauen
         run: docker build -t dnd-homebrewer:ci .
 
@@ -32,10 +37,6 @@ jobs:
           docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_LANG=en -e DND_OUT=_build/en dnd-homebrewer:ci examples/vault/books/turm-der-asche.md
           docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --print examples/vault/books/turm-der-asche.md
           docker run --rm -v "$PWD":/data --entrypoint just dnd-homebrewer:ci example
-
-      # Echte Obsidian-App: Vaults öffnen, Leseansicht prüfen, Vorlagen einfügen; danach das PDF aus diesen Notizen
-      - name: Obsidian-Teststrecke
-        run: tests/obsidian.sh
 
       - name: PDF aus den in Obsidian eingefügten Vorlagen
         run: docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_OUT=_build/obsidian-pdf dnd-homebrewer:ci "_build/obsidian/start/books/Probe Buch.md"
