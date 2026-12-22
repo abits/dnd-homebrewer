@@ -88,6 +88,14 @@ Mit `dropcap: true` in der Buch-Notiz beginnt der erste Absatz jedes Kapitels mi
 
 Steht ein Bild allein in seinem Absatz, setzt die Toolchain es ohne Einzug zentriert in die Spalte, mit etwas Abstand zum Text darüber und darunter. Ein Bild mitten im Text bleibt, wo es ist.
 
+Stehen auf einer Seite zwei Spaltenbilder links und rechts auf gleicher Höhe, meldet `dnd-build` das nach dem Bauen:
+
+```
+[dnd-build] Seite 15: zwei Bilder nebeneinander auf gleicher Höhe, eins im Text verschieben
+```
+
+Schieb dann eins der Bilder vor oder hinter den passenden Absatz oder mach es schmaler (`|250`). Automatisch verschiebt die Toolchain nichts, der Build läuft trotzdem durch. Platzhalter zählen nicht mit.
+
 Erlaubte Formate: PNG, JPG, PDF. SVG und WebP kann pdfLaTeX nicht einbinden, exportiere sie vorher als PNG. Bilder werden über den Dateinamen gefunden, wie in Obsidian.
 
 ### Platzhalter für fehlende Bilder

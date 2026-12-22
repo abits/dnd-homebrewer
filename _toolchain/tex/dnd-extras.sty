@@ -46,8 +46,15 @@
 \RenewDocumentEnvironment{DndSidebar}{O{} m}{\begin{DndSidebarBase}[dnd box,#1]{#2}}{\end{DndSidebarBase}}
 \newenvironment{DndWide}{\DndWideBegin}{\DndWideEnd}
 % Bild als eigener Absatz: kein Einzug (ragte sonst rechts aus der Spalte), zentriert, Abstand oben und unten
-\newcommand{\DndImageBegin}{\par\addvspace{10pt plus 2pt}\begingroup\centering\setlength{\parindent}{0pt}}
-\newcommand{\DndImageEnd}{\par\endgroup\addvspace{10pt plus 2pt}}
+\newcommand{\DndImageBegin}{\par\addvspace{10pt plus 2pt}\begingroup\centering\setlength{\parindent}{0pt}\setbox\DndImageBox\hbox\bgroup}
+\newcommand{\DndImageEnd}{\unskip\egroup\DndImageLog\box\DndImageBox\par\endgroup\addvspace{10pt plus 2pt}}
+% Lage jedes Spaltenbilds ins Log (Seite, linke Kante, Unterkante, Breite, Höhe in sp), dnd-build sucht darin
+% Bilder, die nebeneinander auf gleicher Höhe stehen.
+\newsavebox{\DndImageBox}
+\newcommand{\DndImageLog}{\leavevmode\pdfsavepos
+  \edef\DndImageDims{\number\wd\DndImageBox\space\number\ht\DndImageBox}%
+  \expandafter\DndImageWrite\expandafter{\DndImageDims}}
+\newcommand{\DndImageWrite}[1]{\write-1{DndImage \thepage\space\the\pdflastxpos\space\the\pdflastypos\space#1}}
 
 % Homebrewery-Umbrüche. \page ist kein \clearpage, damit wartende Floats (wide)
 % oben auf der neuen Seite landen statt allein auf einer eigenen.
