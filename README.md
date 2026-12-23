@@ -35,7 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.4.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.5.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
@@ -53,9 +53,21 @@ Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#sta
 
 ## Version
 
-Aktuell: **v1.4.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.4.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.5.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.5.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.4.0:
+Neu in v1.5.0:
+
+- Startpaket `examples/start`: fertiger Vault zum Kopieren mit Vorlagen für Monster, Zauber, Gegenstand, Talent, NSC, Kapitel und Buch, `justfile` und Workflow, siehe [Installation](docs/installation.md#startpaket-für-einen-neuen-vault)
+- Einzelne Notiz bauen: `dnd-build --buch <buch> <notiz>` oder `just notiz` setzt ein Kapitel oder Monster allein, mit den Einstellungen des Buchs, siehe [Verwendung](docs/verwendung.md#einzelne-notiz-bauen)
+- Meldungen nennen Datei und Zeile, siehe [Verwendung](docs/verwendung.md#fehler-finden)
+- Tippfehler in Blocknamen wie `[!monstr]` werden gemeldet. `check: true` und `DND_STRICT=1` schlagen dann fehl, auch wenn der Vault bisher fehlerfrei durchlief
+- Leerzeichen in den Pfaden von Buch-Notizen sind erlaubt. Im Namen des PDFs werden sie zu Bindestrichen
+- Hinweis nach dem Bauen, wenn zwei Bilder links und rechts auf gleicher Höhe stehen, siehe [Layout-Features](docs/layout-features.md#bilder-und-karten)
+- Titel, Autor und Sprache stehen in den Dokumenteigenschaften des PDFs
+- Callout-Farben für Obsidian ab 1.13, dazu Farben für `regel`, `placeholder`, `charakterbogen` und `raster`. **Wer `dnd-callouts.css` schon im eigenen Vault hat, muss die Datei neu kopieren**, siehe [Installation](docs/installation.md#vorhandenen-vault-einrichten)
+- Vorlagen und Beispiel-Vault werden bei jedem Pull Request in der echten Obsidian-App getestet
+
+v1.4.0:
 
 - Automatischer Anhang `> [!anhang|monster]` und `> [!anhang|item]`: sammelt alle im Buch verlinkten Monster bzw. Gegenstände, siehe [Verwendung](docs/verwendung.md#automatischer-anhang)
 - Rechtliches-Block `> [!rechtliches]`: SRD-Namensnennung (`5.1`, `5.2.1`) und Fan-Inhalt-Hinweis, mit `nur-srd` ohne den Hinweis, siehe [Layout-Features](docs/layout-features.md#rechtliches)
@@ -82,7 +94,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 
 ## Stand
 
-**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`), Rechtliches-Block (`[!rechtliches]`), Import von SRD-Monstern und -Zaubern (`scripts/srd-import.py`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
+**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`), Rechtliches-Block (`[!rechtliches]`), Import von SRD-Monstern und -Zaubern (`scripts/srd-import.py`), einzelne Notiz bauen (`just notiz`), Startpaket mit Vorlagen (`examples/start`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
 
 ## Aufbau
 
