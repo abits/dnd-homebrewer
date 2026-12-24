@@ -283,8 +283,9 @@
       \setlength{\columnsep}{10pt}\begin{multicols}{2}\raggedcolumns\DndSheetGet{spells}\end{multicols}\end{DndSheetBox}}{}%
   \end{minipage}}
 % Open/Close stehen außerhalb der Gruppe mit den Werten: \DndColsEnd schließt multicols und damit jede offene Gruppe
-\newcommand{\DndSheetOpen}{%
-  \DndColsEnd\clearpage\global\DndSheetTwoColfalse\if@twocolumn\global\DndSheetTwoColtrue\fi
+% chapter-right: Bogen beginnt rechts, damit Vorder- und Rückseite beidseitig gedruckt auf einem Blatt liegen
+\newcommand{\DndSheetOpen}[1][\if@openright\cleardoublepage\else\clearpage\fi]{%
+  \DndColsEnd#1\global\DndSheetTwoColfalse\if@twocolumn\global\DndSheetTwoColtrue\fi
   \newgeometry{margin=.45in}\ifDndSheetTwoCol\onecolumn\fi}% \newgeometry stellt twocolumn wieder her
 \newcommand{\DndSheet}{\RaggedRight
   \thispagestyle{empty}\DndSheetPageOne\clearpage
@@ -296,7 +297,7 @@
 \colorlet{DndGridLine}{PalTinte!45}
 \newdimen\DndGridH \newdimen\DndGridW \newdimen\DndGridS
 \newcommand{\DndGrid}[4]{%
-  \DndSheetOpen\thispagestyle{empty}\noindent
+  \DndSheetOpen[\clearpage]\thispagestyle{empty}\noindent
   \begin{minipage}[b]{\textwidth}{\Large\DndFontChapter #3\strut}\hfill{\sffamily\small\color{DndSheetLabel}#4}\end{minipage}\par\vspace{8pt}%
   \DndGridH=\dimexpr\textheight-\pagetotal-14pt\relax \DndGridW=\textwidth \DndGridS=#2\relax
   \noindent\hfil\csname DndGrid@#1\endcsname\hfil\par
