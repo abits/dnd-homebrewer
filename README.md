@@ -35,7 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.5.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.6.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
@@ -53,9 +53,13 @@ Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#sta
 
 ## Version
 
-Aktuell: **v1.5.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.5.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.6.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.6.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.5.0:
+Neu in v1.6.0:
+
+- Copyright-Seite: `copyright: © 2026 Name` in der Buch-Notiz setzt nach der Titelseite eine leere Seite mit kleinem Hinweis, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+
+v1.5.0:
 
 - Startpaket `examples/start`: fertiger Vault zum Kopieren mit Vorlagen für Monster, Zauber, Gegenstand, Talent, NSC, Kapitel und Buch, `justfile` und Workflow, siehe [Installation](docs/installation.md#startpaket-für-einen-neuen-vault)
 - Einzelne Notiz bauen: `dnd-build --buch <buch> <notiz>` oder `just notiz` setzt ein Kapitel oder Monster allein, mit den Einstellungen des Buchs, siehe [Verwendung](docs/verwendung.md#einzelne-notiz-bauen)

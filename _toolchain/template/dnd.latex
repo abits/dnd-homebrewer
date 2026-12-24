@@ -69,6 +69,14 @@ $endif$
 $elseif(title)$
 \maketitle
 $endif$
+$if(copyright)$
+% Seite nach dem Titel: leer bis auf den kleinen Hinweis unten
+\clearpage
+\thispagestyle{empty}
+\null\vfill
+{\noindent\footnotesize $copyright$\par}
+\clearpage
+$endif$
 $if(toc)$
 \tableofcontents
 \clearpage

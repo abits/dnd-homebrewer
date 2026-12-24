@@ -46,12 +46,13 @@ bg: full
 | `bg` | `full`, `print`, `none` | Pergament-Hintergrund und Fußzeilen-Grafik; `print` ist die druckerfreundliche Variante | ✓ |
 | `print` | `true` | Druckfassung: `bg: print` plus Beschnitt, siehe [Druckfassung](#druckfassung) | ✓ |
 | `bleed` | Länge, z. B. `3mm`, `0.125in` | Beschnitt der Druckfassung (Standard `3mm`) | ✓ |
-| `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil, nach der Titelseite | ✓ |
+| `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil, nach der Titelseite und der Copyright-Seite | ✓ |
 | `dropcap` | `true`, `false` | Initiale und Kapitälchen-Zeile am ersten Absatz jedes Kapitels | ✓ |
 | `placeholder-list` | `true` | Liste „Offene Bilder“ am Buchende, siehe [Layout-Features](layout-features.md#platzhalter-für-fehlende-bilder) | ✓ |
 | `theme-color` | rpgtex-Farbname, z. B. `PhbLightGreen` | Grundfarbe aller Boxen und Tabellen | ✓ |
 | `wide` | `here` | Breite Blöcke an Ort und Stelle statt oben auf der nächsten Seite, siehe [Layout-Features](layout-features.md#wide-an-ort-und-stelle-wide-here) | ✓ |
 | `cover`, `subtitle` | Bilddatei, Text | Titelseite: Coverbild randlos, Titel und Untertitel oben, Autor unten. Das Bild wird wie ein Embed über den Dateinamen gefunden. Ohne `cover` gibt es eine schlichte Titelseite. | ✓ |
+| `copyright` | Text, z. B. `© 2026 Name` | Eigene Seite direkt nach der Titelseite, leer bis auf diesen kleinen Hinweis unten | ✓ |
 | beliebige weitere | Text | Variablen für `$[name]` im Text, auch in eingebetteten Notizen | ✓ |
 
 Frontmatter in eingebetteten Notizen (Kapitel, Monster …) wird ignoriert. Dort kannst du Tags und eigene Felder für Obsidian pflegen.
