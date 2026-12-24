@@ -58,7 +58,7 @@ Aktuell: **v1.6.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.6.0`, Action `abits/
 Neu in v1.6.0:
 
 - Copyright-Seite: `copyright: © 2026 Name` in der Buch-Notiz setzt nach der Titelseite eine leere Seite mit kleinem Hinweis, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
-- Kapitelanfang rechts: `chapter-right: true` in der Buch-Notiz lässt jedes Kapitel auf einer ungeraden Seite beginnen, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+- Kapitelanfang rechts: `chapter-right: true` in der Buch-Notiz lässt jedes Kapitel und jeden Charakterbogen auf einer ungeraden Seite beginnen, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
 
 v1.5.0:
 

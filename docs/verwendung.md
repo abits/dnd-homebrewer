@@ -48,7 +48,7 @@ bg: full
 | `bleed` | Länge, z. B. `3mm`, `0.125in` | Beschnitt der Druckfassung (Standard `3mm`) | ✓ |
 | `toc` | `true` | Inhaltsverzeichnis im rpgtex-Stil, nach der Titelseite und der Copyright-Seite | ✓ |
 | `dropcap` | `true`, `false` | Initiale und Kapitälchen-Zeile am ersten Absatz jedes Kapitels | ✓ |
-| `chapter-right` | `true` | Kapitel und Anhänge beginnen immer auf einer ungeraden (rechten) Seite, bei Bedarf mit einer Leerseite davor | ✓ |
+| `chapter-right` | `true` | Kapitel, Anhänge und Charakterbögen beginnen immer auf einer ungeraden (rechten) Seite, bei Bedarf mit einer Leerseite davor | ✓ |
 | `placeholder-list` | `true` | Liste „Offene Bilder“ am Buchende, siehe [Layout-Features](layout-features.md#platzhalter-für-fehlende-bilder) | ✓ |
 | `theme-color` | rpgtex-Farbname, z. B. `PhbLightGreen` | Grundfarbe aller Boxen und Tabellen | ✓ |
 | `wide` | `here` | Breite Blöcke an Ort und Stelle statt oben auf der nächsten Seite, siehe [Layout-Features](layout-features.md#wide-an-ort-und-stelle-wide-here) | ✓ |
