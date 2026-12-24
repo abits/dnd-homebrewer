@@ -56,6 +56,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Talent, Klassenmerkmal | `> [!feat]` | `\DndFeatHeader` | ✓ |
 | Titelseite mit Cover | `cover:`, `subtitle:` | eigenes Template-Stück | ✓ |
 | Copyright-Seite | `copyright:` | eigenes Template-Stück | ✓ |
+| Kapitelanfang rechts | `chapter-right: true` | Klassenoption `openright` | ✓ |
 | Variablen | `$[name]` | Wert aus dem Frontmatter | ✓ |
 | Icons | `:fas_dice_d20:`, `:far_…:`, `:fab_…:` | `\faIcon` (fontawesome5) | ✓ |
 | Index | `[Begriff]{.idx}` | `\index`, Register am Ende | ✓ |

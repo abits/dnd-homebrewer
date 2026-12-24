@@ -1,5 +1,5 @@
 % Pandoc-Template für rpgtex (dndbook). Variablen kommen aus dem Frontmatter der Buch-Notiz.
-\documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,openany,nodeprecatedcode$if(print)$,bg=print$elseif(bg)$,bg=$bg$$endif$]{dndbook}
+\documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,$if(chapter-right)$openright$else$openany$endif$,nodeprecatedcode$if(print)$,bg=print$elseif(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,booktabs,array,calc}
 \usepackage{multicol,fontawesome5}
@@ -15,6 +15,11 @@ $if(print)$
 $endif$
 $if(wide-here)$
 \DndWideHere
+$endif$
+
+$if(chapter-right)$
+% Kapitel beginnen rechts; die Leerseite davor bleibt ohne Fußzeile und Seitenzahl
+\renewcommand{\cleardoublepage}{\clearpage\ifodd\value{page}\else\thispagestyle{empty}\null\clearpage\fi}
 $endif$
 
 % Von Pandocs LaTeX-Writer erwartete Makros
