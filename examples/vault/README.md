@@ -46,6 +46,7 @@ assets/                          Karten, Illustrationen, Cover
 | Themenfarbe `theme-color:` | Buch | 2 |
 | Stat Block 2024 `[!monster\|2024 frame]` | Aschenwichtel | – |
 | `wide: here` (breite Blöcke an Ort und Stelle) | `books/turm-der-asche-here.md` | – |
+| Copyright-Hinweis `copyright:` am Fuß der letzten Seite | `books/turm-der-asche-here.md` | – |
 | Tabelle mit `Table:`-Titel, Ausrichtung pro Spalte | `01`, `02`, `03`, `Gerüchte` | 2 |
 | Tabelle im Rahmen `[!table\|frame]`, auch `wide` | `02` (Zufallsbegegnungen), `04` (Klassentabelle) | 2–3 |
 | Areas, Subareas | `02`, `03` | 2 |

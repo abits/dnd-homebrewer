@@ -2,6 +2,7 @@
 title: Der Turm der Asche
 subtitle: Ein Abenteuer für vier bis fünf Charaktere der Stufen 3 bis 5
 author: Christoph
+copyright: © 2026 Christoph
 lang: de
 wide: here
 cover: cover.jpg
