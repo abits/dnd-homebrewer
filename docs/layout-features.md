@@ -144,6 +144,9 @@ Ist das Bild fertig, ersetzt du das Callout durch `![[keller.png|wide]]`. Achtun
 > [!regel] Rettungswürfe
 > Regelhinweis für Einsteiger, als Kommentarbox in eigener Farbe.
 
+> [!sl] Was wirklich geschah
+> Nur für die Spielleitung, fehlt in der Spielerfassung.
+
 > [!quote]
 > „Wer das Feuer fesselt, muss es füttern.“
 >
@@ -161,6 +164,7 @@ Optionen nach dem `|`, durch Leerzeichen getrennt, an jedem Block:
 | --- | --- |
 | `wide` | über beide Spalten (als Float oben auf der nächsten Seite) |
 | Farbname, z. B. `PhbMauve` | Hintergrundfarbe nur dieses Blocks. Farben: `PhbLightGreen`, `PhbLightCyan`, `PhbMauve`, `PhbTan`, `DmgLavender`, `DmgCoral`, `DmgSlateGray`, `DmgLilac`, `BrGreen` |
+| `sl` | fehlt in der [Spielerfassung](verwendung.md#spielerfassung) |
 | `float` (nur Sidebar) | Sidebar wandert ans Spaltenende |
 
 Unbekannte Callout-Typen (`[!tip]`, `[!warning]` …) werden Kommentarboxen. In der Quote-Box wird eine Zeile, die mit `—` beginnt, rechtsbündig als Quelle gesetzt.

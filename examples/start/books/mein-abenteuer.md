@@ -10,6 +10,6 @@ toc: true
 
 \appendix
 
-# Bestiarium
+# Bestiarium {.sl}
 
 > [!anhang|monster]

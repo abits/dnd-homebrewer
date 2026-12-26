@@ -21,7 +21,7 @@ cd mein-vault
 just pdf books/mein-abenteuer.md     # → _build/mein-abenteuer.pdf
 ```
 
-Drin sind eine Buch-Notiz mit einem Kapitel und einem Monster, [Vorlagen](verwendung.md#vorlagen) für die wichtigsten Blöcke, das CSS-Snippet, der Workflow für die GitHub Action und ein `justfile` mit `pdf`, `watch`, `check`, `print` und `notiz`. Die Befehle starten das fertige Image, du brauchst nur Docker und [`just`](https://github.com/casey/just). `just update` holt die neueste 1.x-Version. Die versteckten Ordner `.obsidian` und `.github` gehören dazu.
+Drin sind eine Buch-Notiz mit einem Kapitel und einem Monster, [Vorlagen](verwendung.md#vorlagen) für die wichtigsten Blöcke, das CSS-Snippet, die Workflows für die GitHub Action und ein `justfile` mit `pdf`, `watch`, `check`, `print`, `spieler`, `alle`, `release` und `notiz`. Die Befehle starten das fertige Image, du brauchst nur Docker und [`just`](https://github.com/casey/just). `just update` holt die neueste 1.x-Version. Die versteckten Ordner `.obsidian` und `.github` gehören dazu.
 
 Den Ordner öffnest du in Obsidian mit *Ordner als Vault öffnen*. Snippet und Vorlagenordner sind schon eingestellt.
 
@@ -51,13 +51,16 @@ jobs:
           # lang: en             # optional: überschreibt lang im Frontmatter
           # check: true          # optional: nur prüfen, kein PDF (Job scheitert bei kaputten Links)
           # print: true          # optional: Druckfassung <buch>-print.pdf mit Beschnitt
+          # fassungen: bildschirm druck spieler   # optional: mehrere Fassungen in einem Lauf
+          # release: true        # optional: Prüfung vor der Veröffentlichung, kein PDF
+          # version: v1.0        # optional: Version auf der Titelseite
       - uses: actions/upload-artifact@v4
         with:
           name: pdfs
           path: _build/*.pdf
 ```
 
-Nach jedem Push liegen die PDFs am Workflow-Lauf unter *Artifacts*. Für Bildschirm- und Druckfassung zugleich rufst du die Action zweimal auf, einmal mit `print: true`. Ein erster Schritt mit `check: true` meldet alle kaputten Links auf einmal, bevor gebaut wird.
+Nach jedem Push liegen die PDFs am Workflow-Lauf unter *Artifacts*. Bildschirm-, Druck- und [Spielerfassung](verwendung.md#spielerfassung) zugleich baut `fassungen: bildschirm druck spieler`. Wie du per Tag einen Release-Entwurf mit den PDFs bekommst, steht unter [Abenteuer veröffentlichen](verwendung.md#abenteuer-veröffentlichen). Ein erster Schritt mit `check: true` meldet alle kaputten Links auf einmal, bevor gebaut wird.
 
 > Voraussetzung: Im Toolchain-Repo ist ein Release `v1.x.y` getaggt. Erst dann gibt es das Image `ghcr.io/abits/dnd-homebrewer:v1.x.y`, auf das die Action zeigt. Siehe [Release](#release-des-toolchain-images).
 

@@ -24,6 +24,18 @@ check +books:
 print +books:
     {{run}} --print "$@"
 
+# Spielerfassung → _build/<name>-spieler.pdf (ohne alles, was nur für die Spielleitung ist)
+spieler +books:
+    {{run}} --spieler "$@"
+
+# Bildschirm-, Druck- und Spielerfassung in einem Lauf
+alle +books:
+    {{run}} --fassungen "bildschirm druck spieler" "$@"
+
+# Vor der Veröffentlichung prüfen: wie check, dazu Platzhalter, Titel, Autor, SRD-Quellenangabe
+release +books:
+    {{run}} --release "$@"
+
 # Einzelne Notiz(en) mit den Einstellungen eines Buchs, z. B. just notiz books/mein-abenteuer.md "adventures/01 Einleitung.md"
 notiz buch +notizen:
     {{run}} --buch "$@"

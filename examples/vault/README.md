@@ -40,6 +40,7 @@ assets/                          Karten, Illustrationen, Cover
 | Drop Caps `dropcap: true` | jedes Kapitel | 2 |
 | Kommentarbox `[!note]`, mit Farbe `\|PhbMauve` | `01`, `02`, `03` | 2 |
 | Platzhalter `[!placeholder]` (Karte `wide`, Bild mit Höhe), Liste „Offene Bilder“ | `03` (Keller, Wachstube), Buch-Notizen | – |
+| Nur für die Spielleitung `[!sl]`, `{.sl}`, `\|wide sl` (Spielerfassung) | `01 Einleitung`, `03 Der Turm`, `05 Bestiarium` | – |
 | Vorlesetext `[!descriptive]`, auch `\|wide` | `01`, `02`, `03` | 2 |
 | Sidebar `[!sidebar\|float]` | `01 Einleitung` | 2 |
 | Zitat `[!quote]` mit Quelle | `01 Einleitung`, `Mira Kessel` | 2 |

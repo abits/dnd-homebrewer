@@ -50,6 +50,29 @@ expect "Liste in einem Argument" "$tmp/zwei.md" "$build" --check "$tmp/eins.md $
 expect "Fehlende Datei" "Datei nicht gefunden" "$build" --check "$tmp/fehlt.md"
 expect "Notiz ohne --buch" "Variable nicht im Frontmatter" "$build" --check "$tmp/Mein Ordner/Zwei Worte.md"
 expect "Notiz mit --buch" "Keine Probleme" "$build" --check --buch "$tmp/Mein Buch.md" "$tmp/Mein Ordner/Zwei Worte.md"
+# Spielerfassung: tests/spieler/ markiert alles Geheime mit SL- im Text oder geheim im Dateinamen
+got="$(DND_SPIELER=1 pandoc tests/spieler/Buch.md -f "$tc/reader/obsidian-reader.lua" -t latex --top-level-division=chapter \
+        -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" 2>/dev/null | sed "s|$PWD/||g")"
+if [ "${1:-}" = "--update" ]; then
+  printf '%s\n' "$got" > tests/expected/spieler.tex
+elif ! diff -u tests/expected/spieler.tex <(printf '%s\n' "$got"); then
+  echo "FEHLER: spieler"; fail=1
+elif grep -E 'SL-|geheim' <<< "$got"; then
+  echo "FEHLER: spieler enthält SL-Infos"; fail=1
+else
+  echo "ok: spieler"
+fi
+expect "Fassungen" "== Fassung: spieler" "$build" --check --fassungen "bildschirm spieler" tests/spieler/Buch.md
+if "$build" --check --fassungen "bildschirm spieler" tests/spieler/Buch.md >/dev/null 2>&1; then echo "ok: Fassungen ohne Fehler"; else echo "FEHLER: Fassungen ohne Fehler"; fail=1; fi
+expect "Unbekannte Fassung" "Unbekannte Fassung: gm" "$build" --fassungen gm tests/spieler/Buch.md
+expect "Platzhalter ohne --release" "Keine Probleme" "$build" --check tests/spieler/Buch.md
+expect "Platzhalter mit --release" "2 Problem(e)" "$build" --release tests/spieler/Buch.md
+expect "Titel fehlt mit --release" "title fehlt" "$build" --release "$tmp/eins.md"
+printf -- '---\ntitle: T\nauthor: A\n---\n\n![[Wolf]]\n' > "$tmp/srd.md"
+printf '%%%% Quelle: SRD 5.2.1, CC BY 4.0, siehe [[SRD-Lizenz]] %%%%\n\nText\n' > "$tmp/Wolf.md"
+expect "SRD ohne Namensnennung" "SRD 5.2.1 ohne Namensnennung" "$build" --release "$tmp/srd.md"
+printf '\n> [!rechtliches|5.2.1]\n' >> "$tmp/srd.md"
+expect "SRD mit Namensnennung" "Keine Probleme" "$build" --release "$tmp/srd.md"
 # Startpaket: Beispielbuch und alle Vorlagen (mit eingesetztem {{title}}) ohne Meldung
 expect "Startpaket" "Keine Probleme" "$build" --check "examples/start/books/*.md"
 mkdir -p "$tmp/vorlagen/.obsidian"

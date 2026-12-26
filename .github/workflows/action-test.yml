@@ -49,10 +49,23 @@ jobs:
           lang: en
           output: _build/en
 
+      - name: Mehrere Fassungen mit Version (action.yml dieses Stands)
+        uses: ./
+        with:
+          books: examples/start/books/mein-abenteuer.md
+          fassungen: bildschirm spieler
+          version: v1.0
+
+      - name: Prüfung vor der Veröffentlichung (action.yml dieses Stands)
+        uses: ./
+        with:
+          books: examples/start/books/mein-abenteuer.md
+          release: true
+
       - name: PDFs vorhanden?
         run: |
           ls -l _build _build/en
-          for f in turm-der-asche turm-der-asche-here turm-der-asche-print en/turm-der-asche; do
+          for f in turm-der-asche turm-der-asche-here turm-der-asche-print mein-abenteuer mein-abenteuer-spieler en/turm-der-asche; do
             test -s "_build/$f.pdf" || { echo "fehlt: _build/$f.pdf"; exit 1; }
           done
 

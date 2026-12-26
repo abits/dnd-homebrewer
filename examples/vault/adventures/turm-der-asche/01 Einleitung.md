@@ -11,11 +11,11 @@ Seit drei Wintern fällt in $[ort] graue Asche vom Himmel, obwohl im ganzen Tal 
 > [!descriptive]
 > Der Wind trägt feine Flocken über die Dächer. Sie sind warm, als ihr sie mit den Fingern zerreibt, und riechen nach Schwefel und verbranntem Harz. Über dem Kamm im Norden steht eine schmale, dunkle Silhouette gegen den bleigrauen Himmel: der Turm.
 
-## Hintergrund
+## Hintergrund {.sl}
 
 Vor hundert Jahren bannte der Orden der Glut einen jungen **Aschendrachen** unter dem Turm. Die Siegel sind geschwächt, und die Feuerpriesterin Vaelra will den Drachen befreien, um ihn an sich zu binden. Ihre Goblin-Hexer halten die Bauern mit Flüchen in Schach. ==Wenn die Charaktere zu lange zögern, erwacht der Drache in Kapitel 3.== #spoiler
 
-> [!note] Hinweis für die Spielleitung
+> [!sl] Hinweis für die Spielleitung
 > Die Asche ist harmlos, aber unheimlich. Lass die Spieler ruhig spekulieren. Jede Nacht, die vergeht, rückt eine Stufe auf der Tabelle *Ritualfortschritt* vor (siehe [[03 Der Turm#Ritualfortschritt]]).
 
 ## Abenteuer-Überblick

@@ -79,7 +79,7 @@ local function table_callout(bq)
   if kind ~= "table" then return nil end
   local opts = {}
   for w in args:gmatch("[^%s|]+") do
-    if w == "wide" or w == "frame" then opts[w] = true else opts.color = w end
+    if w == "wide" or w == "frame" then opts[w] = true elseif w ~= "sl" then opts.color = w end
   end
   local out = {}
   for i = 2, #bq.content do

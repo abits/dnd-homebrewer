@@ -1,0 +1,25 @@
+# Abenteuer veröffentlichen: Tag wie v1.0 setzen, dann liegt ein Release-Entwurf mit den PDFs bereit.
+name: Veröffentlichen
+on:
+  push:
+    tags: ["v[0-9]*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: abits/dnd-homebrewer@v1
+        with:
+          books: books/*.md
+          release: true
+          fassungen: bildschirm spieler
+      - uses: abits/dnd-homebrewer@v1
+        with:
+          books: books/*.md
+          fassungen: bildschirm druck spieler
+          version: ${{ github.ref_name }}
+      - run: gh release create "$GITHUB_REF_NAME" _build/*.pdf --draft --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
