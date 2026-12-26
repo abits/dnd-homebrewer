@@ -75,12 +75,21 @@ $elseif(title)$
 \maketitle
 $endif$
 $if(copyright)$
-% Seite nach dem Titel: leer bis auf den kleinen Hinweis unten
+$if(chapter-right)$
+% Auf die Leerseite nach dem Titel, unten
 \clearpage
 \thispagestyle{empty}
 \null\vfill
 {\noindent\footnotesize $copyright$\par}
-\clearpage
+$else$
+% Am Fuß der letzten Seite. Als Hook, weil Register und Bögen ihre letzte Seite selbst abschließen
+% Höhe: knapp über der Mitte des unteren Rands, frei von der Fußzeilen-Grafik, passt so auch unter Charakterbögen und Raster
+\AddToHook{shipout/foreground}{\ifnum\ReadonlyShipoutCounter=\PreviousTotalPages\relax
+  \put(0.5\paperwidth,\dimexpr5pt-0.5\dimexpr1in+\voffset+\topmargin+\headheight+\headsep+\textheight+\paperheight\relax\relax){\makebox(0,0)[b]{\normalfont\normalcolor\footnotesize $copyright$}}\fi}
+$endif$
+$endif$
+$if(chapter-right)$
+\cleardoublepage
 $endif$
 $if(toc)$
 \tableofcontents
