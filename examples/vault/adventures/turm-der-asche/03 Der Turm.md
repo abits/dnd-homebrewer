@@ -98,9 +98,9 @@ Hier wartet Vaelra mit zwei Goblin-Hexern. Sie kämpft bis zum Tod, denn sie fü
 
 Der **Aschendrache** schläft, solange mindestens ein Siegel intakt ist. Siehe [[Aschendrache]].
 
-![[aschendrache.jpg|wide]]
+![[aschendrache.jpg|wide sl]]
 
-## Abschluss
+## Abschluss {.sl}
 
 > [!note] Ausgänge
 > - **Siegel erneuert:** Der Ascheregen hört auf. Jeder Charakter erhält 500 EP und den Dank des Dorfs.

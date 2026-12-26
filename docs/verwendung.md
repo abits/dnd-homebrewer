@@ -130,6 +130,35 @@ Die Druckfassung ist für die Druckerei (Copyshop, Online-Druck, Print-on-Demand
 
 Das Endformat bleibt US Letter (216 × 279 mm), wie bei rpgtex. Viele Druckereien verlangen 3 mm Beschnitt, Print-on-Demand-Dienste für Rollenspiele oft 0,125 Zoll; das stellst du in der Buch-Notiz mit `bleed: 0.125in` ein. Wer immer nur die Druckfassung will, schreibt `print: true` ins Frontmatter. `DND_PRINT=1` wirkt wie `--print`, in der GitHub Action heißt es `print: true`.
 
+### Spielerfassung
+
+```sh
+just spieler books/turm-der-asche.md           # → _build/turm-der-asche-spieler.pdf
+dnd-build --spieler books/turm-der-asche.md    # ohne just
+```
+
+Dasselbe Buch, aber ohne alles, was nur die Spielleitung wissen soll. Das markierst du so:
+
+| Schreibweise | Fehlt in der Spielerfassung |
+| --- | --- |
+| `> [!sl] Falltür` | diese Box. In der normalen Fassung ist sie eine Kommentarbox in eigener Farbe |
+| `> [!table\|sl]`, `> [!placeholder\|map sl]` | dieser Block; `sl` geht als Option an jedem Callout |
+| `## Das Geheimnis {.sl}` | der ganze Abschnitt samt Unterabschnitten und Embeds, bis zur nächsten gleichrangigen Überschrift, höchstens bis zum Ende dieser Notiz |
+| `![[karte-sl.png\|sl]]`, `\|wide sl` | dieses Bild oder diese eingebettete Notiz. Für die Spieler bettest du daneben die Karte ohne Geheimtüren ein |
+
+**Ohne Markierung fehlen** alle `[!monster]`-Blöcke, eingebettete Monster-Notizen (samt Bild und Text) und der automatische Anhang. Links auf Weggelassenes werden zu normalem Text. Nummerierte Bereiche zählen weiter, die Nummern passen also zur Karte der Spielleitung. Einen Titel wie `# Bestiarium` markierst du mit `{.sl}`, sonst bleibt eine leere Überschrift.
+
+Alles andere steht drin, auch Kapiteltexte mit Auflösungen. Darum listet `dnd-build` nach jedem Bau die Überschriften und Bilder der Spielerfassung auf. **Lies die Liste und das PDF durch, bevor du es weitergibst.** Auch ein Linktext oder eine Überschrift kann etwas verraten. `just check` mit `DND_SPIELER=1` zeigt die Liste ohne PDF.
+
+### Mehrere Fassungen auf einmal
+
+```sh
+just alle books/turm-der-asche.md
+dnd-build --fassungen "bildschirm spieler" books/turm-der-asche.md
+```
+
+Mögliche Fassungen sind `bildschirm` (`<buch>.pdf`), `druck` (`<buch>-print.pdf`) und `spieler` (`<buch>-spieler.pdf`). In der GitHub Action heißt es `fassungen: bildschirm druck spieler`.
+
 ### Live-Vorschau
 
 ```sh
@@ -232,6 +261,35 @@ bestiary/Goblin-Hexer.md:7: [dnd-blocks] Unbekannter Block [!monstr], meintest d
 ```
 
 Geprüft werden Embeds, Bilder, Links (Notiz und Abschnitt bzw. `^block`, auch auf Notizen, die nicht im Buch stehen), Variablen, Stat-Block-Labels und Tippfehler in Blocknamen. Platzhalter zählen nicht als Fehler. Der Exit-Code ist 1, wenn etwas gefunden wurde; so taugt `--check` für die CI oder einen Git-Hook. Dauert Sekunden, weil LaTeX nicht läuft. Mit `--watch --check` prüft es bei jedem Speichern.
+
+### Prüfung vor der Veröffentlichung
+
+```sh
+just release books/turm-der-asche.md
+dnd-build --release books/turm-der-asche.md
+```
+
+Prüft alles wie `--check` und meldet zusätzlich:
+
+- offene Platzhalter
+- fehlenden `title` oder `author` in der Buch-Notiz
+- Texte aus dem SRD 5.2.1 ohne Quellenangabe, also ohne `> [!rechtliches|5.2.1]` und ohne `![[SRD-Lizenz]]`. Erkannt werden nur Notizen aus dem [SRD-Import](#srd-monster-und-zauber-importieren), selbst abgetippte Texte nicht.
+
+In der GitHub Action heißt es `release: true`.
+
+## Abenteuer veröffentlichen
+
+Mit dem Workflow [`veroeffentlichen.yml`](../examples/start/.github/workflows/veroeffentlichen.yml) aus dem Startpaket genügt ein Tag im Vault-Repo:
+
+```sh
+git tag v1.0 && git push origin v1.0
+```
+
+GitHub prüft das Buch, baut Bildschirm-, Druck- und Spielerfassung mit „Version 1.0“ auf der Titelseite und legt einen Release-**Entwurf** mit den PDFs an. Findet die Prüfung etwas, entsteht kein Entwurf. Du liest die PDFs durch und klickst unter *Releases* auf *Publish release*. In einem privaten Repo sehen das Release nur Leute mit Zugriff auf das Repo.
+
+Soll die Fassung für die Spielleitung nicht öffentlich werden, nimm im Workflow `bildschirm druck` aus der letzten `fassungen`-Zeile. Bei einem öffentlichen Repo sind die Notizen selbst aber ohnehin lesbar.
+
+Die Version setzt du sonst mit `DND_VERSION=v1.0` oder in der Action mit `version: v1.0`. Im Text steht sie als `$[version]`, dann überschreibt sie ein `version:` im Frontmatter.
 
 Nicht geprüft werden Links innerhalb derselben Notiz (`[[#Abschnitt]]`).
 

@@ -4,6 +4,7 @@
 --   [[Notiz]], [[Notiz#Abschnitt|Text]]                  → Querverweis mit Seitenzahl, wenn im Buch, sonst Text
 --   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
 --   > [!anhang|monster], > [!anhang|item]                  → alle verlinkten, noch nicht eingebetteten Monster/Gegenstände
+--   > [!sl], |sl an Blöcken, Bildern und Embeds, {.sl} an Überschriften → fehlt mit DND_SPIELER=1 (Spielerfassung)
 --   cover: bild.jpg im Frontmatter                         → Pfad im Vault
 -- Dateien werden wie in Obsidian über den Dateinamen gefunden, egal in welchem Ordner.
 
@@ -94,6 +95,55 @@ local function has_content(inlines)
   return false
 end
 
+-- Spielerfassung: SL-Infos schon beim Einlesen jeder Notiz entfernen, damit weder Embeds, Links,
+-- Index noch Anhang darauf zugreifen. Ein Abschnitt mit {.sl} endet darum spätestens mit seiner Notiz.
+local player = os.getenv("DND_SPIELER") == "1"
+local SL_KINDS = { sl = true, monster = true, anhang = true }
+local shown = {} -- Bilder im Buch, für die Übersicht der Spielerfassung
+
+local function has_sl(s) return (" " .. pandoc.text.lower(s):gsub("|", " ") .. " "):find(" sl ", 1, true) ~= nil end
+
+local function sl_callout(b)
+  local first = b.t == "BlockQuote" and b.content[1]
+  if not first or (first.t ~= "Para" and first.t ~= "Plain") then return false end
+  local kind, opts = pandoc.text.lower(utils.stringify(first)):match("^%[!([%w%-]+)|?(.-)%]")
+  return kind ~= nil and (SL_KINDS[kind] or has_sl(opts))
+end
+
+local function strip_sl(blocks)
+  if not player then return blocks end
+  return blocks:walk {
+    Inlines = function(ils)
+      return ils:filter(function(il)
+        if il.t ~= "Image" or not il.classes:includes("wikilink") then return true end
+        local alias = utils.stringify(il.caption)
+        return alias == il.src or not has_sl(alias)
+      end)
+    end,
+    Blocks = function(bs)
+      local out, level = pandoc.Blocks {}, nil
+      for _, b in ipairs(bs) do
+        if b.t == "Header" then
+          if level and b.level <= level then level = nil end
+          if not level and (b.classes:includes("sl") or b.classes:includes("SL")) then level = b.level end
+          -- Bereiche weiterzählen, sonst passen die Nummern nicht mehr zur Karte
+          -- shortcut: Bereiche in Notizen, die ein SL-Abschnitt einbettet, zählen nicht mit
+          if level and b.classes:includes("area") then
+            out:insert(pandoc.RawBlock("latex", "\\stepcounter{DndAreaCounter}"))
+          elseif level and b.classes:includes("subarea") then
+            out:insert(pandoc.RawBlock("latex", "\\stepcounter{DndSubAreaCounter}"))
+          end
+        end
+        local empty = (b.t == "Para" or b.t == "Plain") and #b.content == 0
+        if not level and not empty and not sl_callout(b) then out:insert(b) end
+      end
+      return out
+    end,
+  }
+end
+
+local note_kind -- vorwärts deklariert
+
 local process -- vorwärts deklariert (Rekursion)
 
 -- Blöcke unter einer Überschrift bis zur nächsten gleich- oder höherrangigen.
@@ -141,19 +191,24 @@ local function embed_note(target)
   fh:close()
 
   local nslug = slug(path.filename(file):gsub("%.md$", ""))
-  local blocks = doc.blocks:walk {
+  if player and note_kind(file) == "monster" then return pandoc.Blocks {} end -- auch Bild und Text dazu
+  local all = doc.blocks
+  local blocks = strip_sl(all):walk {
     Header = function(h)
       h.identifier = "n-" .. nslug .. "--" .. slug(utils.stringify(h))
       return h
     end,
   }
 
-  if frag:match("^%^") then
-    blocks = block_ref(blocks, frag:sub(2))
-  elseif frag ~= "" then
-    blocks = section(blocks, frag)
+  local function pick(bs)
+    if frag:match("^%^") then return block_ref(bs, frag:sub(2)) end
+    return section(bs, frag)
   end
-  if not blocks then return missing(target) end
+  if frag ~= "" then blocks = pick(blocks) end
+  if not blocks then
+    if player and pick(all) then return pandoc.Blocks {} end -- gibt es, ist aber nur für die SL
+    return missing(target)
+  end
 
   -- Sprungziele nur für tatsächlich eingebettete Überschriften, und nur beim ersten Mal
   blocks = blocks:walk {
@@ -183,7 +238,8 @@ local function image(img)
     warn("Bild nicht gefunden: " .. img.src, wikilink(img.src), { stack[#stack] })
     return pandoc.Strong { pandoc.Str("[" .. T.missing .. ": " .. img.src .. "]") }
   end
-  local opt = utils.stringify(img.caption)
+  shown[#shown + 1] = path.filename(file)
+  local opt = utils.stringify(img.caption):gsub("%f[%w]sl%f[%W]", ""):gsub("^%s+", ""):gsub("%s+$", "")
   img.src, img.caption, img.classes = file, {}, {}
   if opt == "wide" then
     return nil, pandoc.RawBlock("latex",
@@ -257,7 +313,7 @@ end
 
 -- "monster" bzw. "item", wenn die Notiz so ein Callout vor der ersten Überschrift hat.
 -- Kapitel mit Stat Block mittendrin zählen nicht, sonst käme das ganze Kapitel in den Anhang.
-local function note_kind(file)
+note_kind = function(file)
   if ext_of(file) ~= "md" then return nil end
   for _, b in ipairs(note_blocks(file)) do
     if b.t == "Header" then return nil end
@@ -352,6 +408,22 @@ local function strip_markers(el)
   end
 end
 
+-- Was in der Spielerfassung steht, zum Gegenlesen: vergessene Markierungen fallen hier auf.
+-- Ziel ist die Datei $DND_INHALT, sonst stderr.
+local function list_contents(blocks)
+  local out = { "Spielerfassung enthält diese Überschriften:" }
+  blocks:walk {
+    Header = function(h) out[#out + 1] = ("  "):rep(h.level) .. utils.stringify(h) end,
+  }
+  out[#out + 1] = "und diese Bilder: " .. (#shown > 0 and table.concat(shown, ", ") or "keine")
+  local text = table.concat(out, "\n") .. "\n"
+  local file = os.getenv("DND_INHALT")
+  if not file or file == "" then io.stderr:write(text) return end
+  local fh = assert(io.open(file, "w"))
+  fh:write(text)
+  fh:close()
+end
+
 function Pandoc(doc)
   T = utils.stringify(doc.meta.lang or ""):match("^de") and TEXT.de or TEXT.en
   index = scan(find_vault_root(), {})
@@ -371,7 +443,7 @@ function Pandoc(doc)
       doc.meta.cover = nil
     end
   end
-  doc.blocks = fill_appendix(process(doc.blocks))
+  doc.blocks = fill_appendix(process(strip_sl(doc.blocks)))
   doc.blocks = doc.blocks:walk {
     Link = link,
     Str = function(s) if s.text:match("^#[%a_][%w_/%-]*$") then return {} end end,
@@ -379,6 +451,7 @@ function Pandoc(doc)
     Para = strip_markers,
     Plain = strip_markers,
   }
+  if player then list_contents(doc.blocks) end
   doc.meta["dnd-sources"] = pandoc.MetaList(sources) -- für die Meldungen in dnd-blocks.lua
   return doc
 end

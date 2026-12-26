@@ -39,6 +39,7 @@ $endif$
 
 $if(title)$\title{$title$$if(subtitle)$\\[0.5em]\large $subtitle$$endif$}$endif$
 $if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
+$if(ausgabe)$\date{Version $ausgabe$}$endif$
 
 \begin{document}
 $if(theme-color)$
@@ -68,6 +69,10 @@ $endif$
 $if(author)$
   \node[anchor=south,text=white] at ([yshift=2cm]current page.south)
     {\DndFontChapter\Large\color{white}\DndContour[black]{$for(author)$$author$$sep$, $endfor$}};
+$endif$
+$if(ausgabe)$
+  \node[anchor=south,text=white] at ([yshift=0.9cm]current page.south)
+    {\DndFontChapter\color{white}\DndContour[black]{Version $ausgabe$}};
 $endif$
 \end{tikzpicture}
 \end{titlepage}

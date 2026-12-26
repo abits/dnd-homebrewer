@@ -4,9 +4,14 @@
 #   dnd-build --watch <buch.md|glob>...  neu bauen, sobald sich im Vault eine Notiz oder ein Bild ändert
 #   dnd-build --check <buch.md|glob>...  nur prüfen (kaputte Links, Embeds, Bilder, Variablen), kein PDF
 #   dnd-build --print <buch.md|glob>...  Druckfassung <name>-print.pdf: bg=print, 3 mm Beschnitt (bleed:)
+#   dnd-build --spieler <buch.md|glob>...  Spielerfassung <name>-spieler.pdf ohne SL-Infos ([!sl], |sl, {.sl}, Monster)
+#   dnd-build --fassungen "bildschirm druck spieler" <buch.md|glob>...  mehrere Fassungen nacheinander
+#   dnd-build --release <buch.md|glob>...  wie --check, dazu offene Platzhalter, Titel, Autor, SRD-Namensnennung
 #   dnd-build --buch <buch.md> <notiz.md>...  einzelne Notizen bauen, mit Sprache, Farben und Variablen des Buchs
 # Optionen lassen sich kombinieren, z. B. --watch --check.
 # DND_PRINT=1 entspricht --print, DND_CHECK=1 entspricht --check (für die GitHub Action).
+# Ebenso DND_SPIELER=1, DND_RELEASE=1 und DND_FASSUNGEN="…".
+# DND_VERSION=v1.0 setzt „Version 1.0“ auf die Titelseite und die Variable $[version].
 # DND_LANG=de|en überschreibt lang: aus dem Frontmatter (z. B. für eine zweite Sprachausgabe).
 # Die Vault-Wurzel ist $DND_VAULT oder der erste Ordner über der Buch-Notiz, der .obsidian enthält.
 set -euo pipefail
@@ -18,14 +23,18 @@ tc="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"   # _toolchain
 out="${DND_OUT:-_build}"
 export TEXINPUTS="$tc/vendor/dnd//:$tc/tex//:${TEXINPUTS:-}"
 
-usage() { echo "Aufruf: dnd-build [--buch <buch.md>] [--watch] [--check] [--print] <buch.md|glob>..." >&2; exit 2; }
+usage() { echo "Aufruf: dnd-build [--buch <buch.md>] [--watch] [--check] [--release] [--print] [--spieler] [--fassungen "<name> ..."] <buch.md|glob>..." >&2; exit 2; }
 
-watch="" check="" frame=""
+watch="" check="" frame="" editions="${DND_FASSUNGEN:-}"
+unset DND_FASSUNGEN
 while [ $# -gt 0 ]; do
   case "$1" in
     --watch) watch=1 ;;
     --check) check=1 ;;
     --print) export DND_PRINT=1 ;;
+    --spieler) export DND_SPIELER=1 ;;
+    --release) export DND_RELEASE=1 ;;
+    --fassungen) editions="${2:-}"; [ -n "$editions" ] || usage; shift ;;
     --buch) frame="${2:-}"; [ -f "$frame" ] || { echo "Buch-Notiz nicht gefunden: $frame" >&2; exit 1; }; shift ;;
     --*) usage ;;
     *) break ;;
@@ -33,7 +42,17 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ "${DND_CHECK:-}" != 1 ] || check=1
+[ "${DND_RELEASE:-}" != 1 ] || check=1
 [ "${DND_PRINT:-}" = 1 ] || unset DND_PRINT
+[ "${DND_SPIELER:-}" = 1 ] || unset DND_SPIELER
+version="${DND_VERSION:-}"
+case "$version" in v[0-9]*) version="${version#v}" ;; esac
+for e in $editions; do
+  case "$e" in
+    bildschirm|druck|spieler) ;;
+    *) echo "Unbekannte Fassung: $e (möglich: bildschirm, druck, spieler)" >&2; exit 2 ;;
+  esac
+done
 
 vault_root() {
   local d start
@@ -91,12 +110,22 @@ if [ -n "$watch" ]; then
   echo "Beobachte ${roots[*]} (Strg+C beendet)"
   while true; do
     touch "$stamp"
-    "$0" ${check:+--check} ${frame:+--buch "$frame"} "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
+    "$0" ${check:+--check} ${frame:+--buch "$frame"} ${editions:+--fassungen "$editions"} "$@" || echo "!! Build fehlgeschlagen, warte auf die nächste Änderung" >&2
     until [ -n "$(changed)" ]; do sleep 1; done
   done
 fi
 
 [ $# -gt 0 ] || usage
+if [ -n "$editions" ]; then
+  failed=0
+  for e in $editions; do
+    echo "== Fassung: $e"
+    unset DND_PRINT DND_SPIELER
+    case "$e" in druck) export DND_PRINT=1 ;; spieler) export DND_SPIELER=1 ;; esac
+    "$0" ${check:+--check} ${frame:+--buch "$frame"} "$@" || failed=1
+  done
+  exit $failed
+fi
 if [ -n "$check" ]; then
   problems=0
   for pattern in "$@"; do
@@ -108,9 +137,10 @@ if [ -n "$check" ]; then
           -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" -o /dev/null 2>&1)"; then
         problems=$((problems + 1))
       fi
-      # Platzhalter sind Absicht, keine Fehler
-      msgs="$(printf '%s\n' "$msgs" | grep -v '^\[dnd-blocks\] Platzhalter: ' | grep -v '^$' || true)"
-      [ -z "$msgs" ] || { printf '%s\n' "$msgs"; problems=$((problems + $(printf '%s\n' "$msgs" | grep -cE '^([^[]+:[0-9]+: )?\['))); }
+      # Platzhalter sind Absicht, keine Fehler, außer vor der Veröffentlichung
+      [ "${DND_RELEASE:-}" = 1 ] || msgs="$(printf '%s\n' "$msgs" | grep -vE '^([^[]+:[0-9]+: )?\[dnd-blocks\] Platzhalter: ' || true)"
+      msgs="$(printf '%s\n' "$msgs" | grep -v '^$' || true)"
+      [ -z "$msgs" ] || { printf '%s\n' "$msgs"; problems=$((problems + $(printf '%s\n' "$msgs" | grep -cE '^([^[]+:[0-9]+: )?\[' || true))); }
     done
   done
   [ "$problems" -eq 0 ] && { echo "Keine Probleme gefunden."; exit 0; }
@@ -123,15 +153,17 @@ built=0
 for pattern in "$@"; do
   expand "$pattern"
   for book in "${files[@]}"; do
-    name="$(basename "$book" .md)${DND_PRINT:+-print}"
+    name="$(basename "$book" .md)${DND_SPIELER:+-spieler}${DND_PRINT:+-print}"
     name="${name// /-}"   # LaTeX und latexmk vertragen keine Leerzeichen im Dateinamen
     echo "==> $book"
-    DND_VAULT="$(vault_root "$book")" pandoc "$(source_for "$book")" \
+    contents="$out/$name.inhalt.txt"
+    DND_INHALT="$contents" DND_VAULT="$(vault_root "$book")" pandoc "$(source_for "$book")" \
       -f "$tc/reader/obsidian-reader.lua" -t latex \
       ${DND_PRINT:+-M print=true} \
       ${frame:+-M notiz=true} \
       --top-level-division=chapter \
       --template "$tc/template/dnd.latex" \
+      ${version:+-M "version=$version" -M "ausgabe=$version"} \
       ${DND_LANG:+-M "lang=$DND_LANG"} \
       -L "$tc/filters/obsidian.lua" \
       -L "$tc/filters/dnd-blocks.lua" \
@@ -150,6 +182,7 @@ for pattern in "$@"; do
             print "[dnd-build] Seite " $2 ": zwei Bilder nebeneinander auf gleicher Höhe, eins im Text verschieben"
         n++; pg[n] = $2; x[n] = $3; y[n] = $4; w[n] = $5; h[n] = $6
       }' "$out/$name.log" >&2
+    [ -z "${DND_SPIELER:-}" ] || cat "$contents"
     built=$((built + 1))
   done
 done

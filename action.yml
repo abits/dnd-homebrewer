@@ -22,6 +22,18 @@ inputs:
     description: "true = Druckfassung <name>-print.pdf (ohne Hintergrund, mit Beschnitt) statt Bildschirm-PDF"
     required: false
     default: "false"
+  fassungen:
+    description: Mehrere Fassungen in einem Lauf, Leerzeichen-getrennt (bildschirm, druck, spieler). Überschreibt print.
+    required: false
+    default: ""
+  release:
+    description: "true = Prüfung vor der Veröffentlichung: wie check, dazu offene Platzhalter, Titel, Autor und SRD-Namensnennung"
+    required: false
+    default: "false"
+  version:
+    description: Version für die Titelseite und die Variable $[version], z. B. der Git-Tag (ein v am Anfang entfällt)
+    required: false
+    default: ""
   output:
     description: Ausgabeordner für .tex und .pdf
     required: false
@@ -36,5 +48,8 @@ runs:
     DND_LANG: ${{ inputs.lang }}
     DND_CHECK: ${{ inputs.check == 'true' && '1' || '' }}
     DND_PRINT: ${{ inputs.print == 'true' && '1' || '' }}
+    DND_FASSUNGEN: ${{ inputs.fassungen }}
+    DND_RELEASE: ${{ inputs.release == 'true' && '1' || '' }}
+    DND_VERSION: ${{ inputs.version }}
   args:
     - ${{ inputs.books }}

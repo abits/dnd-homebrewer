@@ -61,7 +61,8 @@ local function process_lines(text)
       body, own = line_syntax(inline_syntax(body))
       if q then
         if prev and body ~= "" and prev ~= "" and not (body:match("^|") and prev:match("^|")) then
-          out[#out + 1] = ">"
+          -- Callout im Callout: im inneren bleiben, sonst zerfällt es nach der Kopfzeile
+          out[#out + 1] = body:match("^>") and prev:match("^>") and "> >" or ">"
         end
         out[#out + 1] = "> " .. body
         prev = body

@@ -3,6 +3,7 @@
 --   > [!descriptive]                 DndReadAloud
 --   > [!sidebar|float] Titel         DndSidebar
 --   > [!regel] Titel                 DndComment in DmgSlateGray (Regelhinweis, auch [!rule])
+--   > [!sl] Titel                    DndComment in PalFackellicht, nur für die Spielleitung (fehlt mit DND_SPIELER=1)
 --   > [!quote]                       Zitat, Zeile mit „—“ wird Quelle
 --   > [!monster|frame wide]          DndMonster mit allen Unterbefehlen
 --   > [!monster|2024 frame]          Stat Block im Layout von 2024 (dnd-extras.sty)
@@ -129,7 +130,7 @@ local BOXES = {
 }
 
 -- Boxtypen mit eigener Standardfarbe (eine Farboption am Block geht vor)
-local BOX_COLORS = { regel = "DmgSlateGray", rule = "DmgSlateGray" }
+local BOX_COLORS = { sl = "PalFackellicht", regel = "DmgSlateGray", rule = "DmgSlateGray" }
 
 local function quote_box(body)
   local out = pandoc.Blocks {}
@@ -480,7 +481,8 @@ local function placeholder(opts, title, body)
   local label = opts.map and (de and "Karte" or "Map") or (de and "Bild" or "Art")
   local desc = pandoc.write(pandoc.Pandoc(body), "latex"):gsub("^%s+", ""):gsub("%s+$", "")
   placeholders = placeholders + 1
-  io.stderr:write("[dnd-blocks] Platzhalter: " .. label .. (#title > 0 and (" „" .. stringify(title) .. "“") or "") .. "\n")
+  io.stderr:write(message("Platzhalter: " .. label .. (#title > 0 and (" „" .. stringify(title) .. "“") or ""),
+    #title > 0 and stringify(title) or nil) .. "\n")
   return pandoc.Blocks { raw("\\DndPlaceholder{" .. (de and "comma" or "period") .. "}{" .. label .. "}{" .. width
     .. "}{" .. height .. "}{" .. tex(title) .. "}{" .. desc .. "}") }
 end
@@ -681,6 +683,8 @@ local SRD_NOTICE = {
     .. "(verfügbar unter \\url{https://creativecommons.org/licenses/by/4.0/legalcode.de}).",
 }
 
+local srd_named = {} -- im Buch genannte SRD-Versionen, für die Prüfung vor der Veröffentlichung
+
 local function legal(opts, title, body)
   local versions = {}
   for o in pairs(opts) do
@@ -694,7 +698,7 @@ local function legal(opts, title, body)
   local fan = not opts["nur-srd"]
   if fan and not meta.title then warn("Rechtliches: title fehlt im Frontmatter der Buch-Notiz") end
   local out = pandoc.Blocks { raw("\\footnotesize\\urlstyle{same}") }
-  for _, v in ipairs(versions) do out:insert(raw(SRD_NOTICE[v] .. "\\par")) end
+  for _, v in ipairs(versions) do srd_named[v] = true; out:insert(raw(SRD_NOTICE[v] .. "\\par")) end
   if fan then out:insert(raw((meta.title and tex(pandoc.Inlines(meta.title)) or "Dieses Werk")
     .. " ist ein inoffizieller Fan-Inhalt im Rahmen der Richtlinie für Fan-Inhalte. "
     .. "Nicht von Wizards gefördert/gesponsert. Bestandteile des enthaltenen Materials sind Eigentum von "
@@ -708,7 +712,7 @@ end
 -- Blöcke der Toolchain, für den Vorschlag bei Tippfehlern
 local KNOWN = { "monster", "spell", "item", "feat", "spelllist", "placeholder", "charakterbogen", "character",
   "raster", "grid", "rechtliches", "legal", "anhang", "table",
-  "descriptive", "readaloud", "read-aloud", "sidebar", "quote", "regel", "rule" }
+  "descriptive", "readaloud", "read-aloud", "sidebar", "quote", "regel", "rule", "sl" }
 -- Callouts, die Obsidian selbst kennt: nie ein Tippfehler
 local OBSIDIAN = {}
 for w in ([[note abstract summary tldr info todo tip hint important success check done question help faq
@@ -782,6 +786,28 @@ local inline_pass = {
   end,
 }
 
+-- Prüfung vor der Veröffentlichung (dnd-build --release)
+local function check_release()
+  for _, key in ipairs { "title", "author" } do
+    if not meta[key] or stringify(meta[key]) == "" then warn("Veröffentlichung: " .. key .. " fehlt im Frontmatter der Buch-Notiz") end
+  end
+  if srd_named["5.2.1"] or stringify(meta.copyright or ""):find("SRD 5.2.1", 1, true) then return end
+  local imported
+  for _, file in ipairs(sources) do
+    if pandoc.path.filename(file) == "SRD-Lizenz.md" then return end
+    local fh = not imported and io.open(file, "r")
+    if fh then
+      -- diese Zeile schreibt scripts/srd-import.py in jede Notiz
+      if fh:read("a"):find("Quelle: SRD 5.2.1", 1, true) then imported = file end
+      fh:close()
+    end
+  end
+  if imported then
+    warn("Veröffentlichung: Texte aus dem SRD 5.2.1 ohne Namensnennung (z. B. " .. pandoc.path.filename(imported)
+      .. "), es fehlt > [!rechtliches|5.2.1] oder ![[SRD-Lizenz]]")
+  end
+end
+
 function Pandoc(doc)
   meta = doc.meta
   for _, f in ipairs(meta["dnd-sources"] or {}) do sources[#sources + 1] = stringify(f) end
@@ -789,6 +815,7 @@ function Pandoc(doc)
   doc = doc:walk(inline_pass)
   -- Innerste Callouts zuerst (walk arbeitet von innen nach außen)
   doc = doc:walk { BlockQuote = callout }
+  if os.getenv("DND_RELEASE") == "1" then check_release() end
   if used_index then doc.meta["index"] = true end
   if meta.wide and stringify(meta.wide) == "here" then doc.meta["wide-here"] = true end
   -- Liste offener Bilder am Buchende, nur wenn es Platzhalter gibt

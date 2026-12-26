@@ -23,6 +23,18 @@ check +books:
 print +books:
     _toolchain/bin/dnd-build --print "$@"
 
+# Spielerfassung → _build/<name>-spieler.pdf (ohne alles, was nur für die Spielleitung ist)
+spieler +books:
+    _toolchain/bin/dnd-build --spieler "$@"
+
+# Bildschirm-, Druck- und Spielerfassung in einem Lauf
+alle +books:
+    _toolchain/bin/dnd-build --fassungen "bildschirm druck spieler" "$@"
+
+# Vor der Veröffentlichung prüfen: wie check, dazu Platzhalter, Titel, Autor, SRD-Quellenangabe
+release +books:
+    _toolchain/bin/dnd-build --release "$@"
+
 # Einzelne Notiz(en) mit den Einstellungen eines Buchs, z. B. just notiz books/abenteuer.md "bestiary/Alter Drache.md"
 notiz buch +notizen:
     _toolchain/bin/dnd-build --buch "$@"
