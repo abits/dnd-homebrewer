@@ -54,8 +54,9 @@ bg: full
 | `wide` | `here` | Breite Blöcke an Ort und Stelle statt oben auf der nächsten Seite, siehe [Layout-Features](layout-features.md#wide-an-ort-und-stelle-wide-here) | ✓ |
 | `cover`, `subtitle` | Bilddatei, Text | Titelseite: Coverbild randlos, Titel und Untertitel oben, Autor unten. Das Bild wird wie ein Embed über den Dateinamen gefunden. Ohne `cover` gibt es eine schlichte Titelseite. | ✓ |
 | `copyright` | Text, z. B. `© 2026 Name` | Kleiner Copyright-Hinweis: mit `chapter-right` unten auf der Leerseite nach der Titelseite, zentriert, sonst am Fuß der letzten Seite | ✓ |
+| `cover-logo` | Bilddatei | Schriftzug oder Logo auf der Titelseite über dem Titel, halb so breit wie die Seite. Der Titel rückt dafür etwas nach unten. Braucht `cover`. Am besten ein helles PNG mit durchsichtigem Hintergrund | ✓ |
 | `logo` | Bilddatei | Schriftzug oder Logo auf der Leerseite nach der Titelseite, mittig, auf dem oberen goldenen Schnitt, halb so breit wie die Seite. Braucht `chapter-right: true`. Am besten ein PNG mit durchsichtigem Hintergrund | ✓ |
-| `logo-text` | Text oder Liste, z. B. `[Neue Reihe, Modul 1]` | Text zentriert unter dem `logo`, jeder Listeneintrag in einer eigenen Zeile. Logo und Text sitzen dann zusammen auf dem goldenen Schnitt | ✓ |
+| `logo-text` | Text oder Liste, z. B. `[Neue Reihe, Modul 1]` | Text zentriert unter dem `logo`, jeder Listeneintrag in einer eigenen Zeile. Logo und Text sitzen dann zusammen auf dem goldenen Schnitt. Geht auch ohne `logo`, braucht aber `chapter-right: true` | ✓ |
 | beliebige weitere | Text | Variablen für `$[name]` im Text, auch in eingebetteten Notizen | ✓ |
 
 Frontmatter in eingebetteten Notizen (Kapitel, Monster …) wird ignoriert. Dort kannst du Tags und eigene Felder für Obsidian pflegen.

@@ -54,7 +54,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Zauberliste | `> [!spelllist] Titel` | zweispaltige Liste | ✓ |
 | Magischer Gegenstand | `> [!item]` | `\DndItemHeader` | ✓ |
 | Talent, Klassenmerkmal | `> [!feat]` | `\DndFeatHeader` | ✓ |
-| Titelseite mit Cover | `cover:`, `subtitle:` | eigenes Template-Stück | ✓ |
+| Titelseite mit Cover | `cover:`, `cover-logo:`, `subtitle:` | eigenes Template-Stück | ✓ |
 | Copyright-Hinweis | `copyright:` | eigenes Template-Stück | ✓ |
 | Logo auf der Leerseite nach dem Titel | `logo:`, `logo-text:` | eigenes Template-Stück | ✓ |
 | Kapitelanfang rechts | `chapter-right: true` | Klassenoption `openright` | ✓ |

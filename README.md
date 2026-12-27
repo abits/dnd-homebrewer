@@ -35,7 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.9.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.10.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
@@ -53,9 +53,14 @@ Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#sta
 
 ## Version
 
-Aktuell: **v1.9.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.9.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.10.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.10.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.9.0:
+Neu in v1.10.0:
+
+- `cover-logo: bild.png` setzt einen Schriftzug auf der Titelseite über den Titel, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+- `logo-text` geht auch ohne `logo`
+
+v1.9.0:
 
 - Logo: `logo: bild.png` setzt mit `chapter-right: true` einen Schriftzug oder ein Logo auf die Leerseite nach der Titelseite, `logo-text: [Zeile 1, Zeile 2]` den Text darunter, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
 - Der `copyright`-Hinweis auf dieser Leerseite steht jetzt zentriert
