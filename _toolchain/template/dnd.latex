@@ -79,11 +79,20 @@ $endif$
 $elseif(title)$
 \maketitle
 $endif$
-$if(copyright)$
 $if(chapter-right)$
-% Auf die Leerseite nach dem Titel, unten
+% Leerseite nach dem Titel
 \clearpage
 \thispagestyle{empty}
+$if(logo)$
+% Bildmitte auf dem oberen goldenen Schnitt: 38,2 % der Seitenhöhe (ohne Beschnitt) von oben
+\noindent\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0pt] at ([yshift=\dimexpr0.118\paperheight-0.236\DndBleedSize\relax]current page.center)
+    {\includegraphics[width=0.5\paperwidth]{$logo$}};
+\end{tikzpicture}
+$endif$
+$endif$
+$if(copyright)$
+$if(chapter-right)$
 \null\vfill
 {\noindent\footnotesize $copyright$\par}
 $else$
