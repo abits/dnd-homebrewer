@@ -12,7 +12,7 @@
 --   > [!placeholder|map wide 8cm] Titel   schraffierter Rahmen für ein fehlendes Bild, Text = Beschreibung
 --   > [!charakterbogen]              zweiseitiger Charakterbogen wie im Spielerhandbuch (dnd-extras.sty)
 --   > [!charakterbogen|leer]         derselbe Bogen ohne Einträge, als Kopiervorlage
---   > [!raster|hex 1,5cm] Titel      leere Seite mit Quadrat- oder Hexraster
+--   > [!raster|hex 1,5cm] Titel      leere Seite mit Quadrat- oder Hexraster, [!raster|14x18] mit fester Anzahl Felder
 --   > [!rechtliches|5.2.1]           SRD-Namensnennung und Fan-Inhalt-Hinweis mit dem Buchtitel (Standard: SRD 5.1)
 --   > [!rechtliches|nur-srd]         nur die Namensnennung, ohne Fan-Inhalt-Hinweis
 -- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
@@ -655,15 +655,17 @@ end
 -- Die Zeilen im Callout stehen klein oben rechts (z. B. der Maßstab).
 
 local function grid(opts, title, body)
-  local size = "1in"
+  local size, count
   for o in pairs(opts) do
     if type(o) == "string" then
-      local o2 = o:gsub(",", ".")
+      local o2 = o:gsub(",", "."):gsub("×", "x")
+      if o2:match("^[1-9]%d*x[1-9]%d*$") then count = o2 end
       if o2:match("^%d+%.?%d*[cm]m$") or o2:match("^%d+%.?%d*in$") then size = o2 end
     end
   end
   local caption = pandoc.write(pandoc.Pandoc(body), "latex"):gsub("^%s+", ""):gsub("%s+$", "")
-  return pandoc.Blocks { raw("\\DndGrid{" .. (opts.hex and "hex" or "square") .. "}{" .. size .. "}{"
+  size = size or (count and "\\maxdimen" or "1in") -- nur Anzahl: Felder so groß, wie auf die Seite passt
+  return pandoc.Blocks { raw("\\DndGrid" .. (count and "[" .. count .. "]" or "") .. "{" .. (opts.hex and "hex" or "square") .. "}{" .. size .. "}{"
     .. tex(title) .. "}{" .. caption .. "}") }
 end
 
