@@ -1,6 +1,6 @@
 # dnd-homebrewer
 
-D&D-5e-Homebrew in [Obsidian](https://obsidian.md) schreiben und mit [Pandoc](https://pandoc.org) und dem [rpgtex-Template](https://github.com/rpgtex/DND-5e-LaTeX-Template) als PDF im Stil der offiziellen Bücher setzen. Lokal, per Docker oder als GitHub Action.
+Write D&D 5e homebrew in [Obsidian](https://obsidian.md) and typeset it with [Pandoc](https://pandoc.org) and the [rpgtex template](https://github.com/rpgtex/DND-5e-LaTeX-Template) as a PDF in the style of the official books. Locally, with Docker or as a GitHub Action.
 
 ```markdown
 > [!monster|frame]
@@ -10,9 +10,11 @@ D&D-5e-Homebrew in [Obsidian](https://obsidian.md) schreiben und mit [Pandoc](ht
 > **Armor Class** :: 13 (leather armor)
 ```
 
-Die Schreibweise lehnt sich an [Homebrewery](https://homebrewery.naturalcrit.com) an, nur als Obsidian-Callouts: Alles sieht schon im Editor ordentlich aus, ohne Plugin und ohne Webserver.
+The syntax follows [Homebrewery](https://homebrewery.naturalcrit.com), but uses Obsidian callouts: everything already looks tidy in the editor, without a plugin and without a web server.
 
-## Schnellstart
+The toolchain was built for German books first. It typesets books in German and English, but some block names, options and commands are German, and so are the messages it prints. The docs explain each of them in English.
+
+## Quick start
 
 ```sh
 git clone --recurse-submodules https://github.com/abits/dnd-homebrewer
@@ -21,144 +23,145 @@ just docker-build
 just docker examples/vault/books/turm-der-asche.md   # → _build/turm-der-asche.pdf
 ```
 
-Als GitHub Action in deinem Vault-Repo:
+As a GitHub Action in your vault repo:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: abits/dnd-homebrewer@v1        # immer das neueste 1.x
+- uses: abits/dnd-homebrewer@v1        # always the latest 1.x
   with:
     books: books/*.md
-    lang: de                           # optional, überschreibt lang im Frontmatter
+    lang: en                           # optional, overrides lang in the frontmatter
 - uses: actions/upload-artifact@v7
   with:
     name: pdf
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.10.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.10.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
 
-Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
+For a new vault of your own there is a [starter kit](docs/installation.md#starter-kit-for-a-new-vault) with templates, shortcuts and a workflow.
 
-**Obsidian-Version:** Getestet mit Obsidian 1.15.1. Die farbigen Boxen im Editor (Snippet `dnd-callouts.css`) brauchen Obsidian 1.13 oder neuer. Wer das Snippet schon früher kopiert hat, kopiert es neu in den eigenen Vault, siehe [Installation](docs/installation.md#vorhandenen-vault-einrichten). Die PDFs hängen nicht von der Obsidian-Version ab.
+**Obsidian version:** Tested with Obsidian 1.15.1. The colored boxes in the editor (snippet `dnd-callouts.css`) need Obsidian 1.13 or newer. If you copied the snippet earlier, copy it into your vault again, see [Installation](docs/installation.md#setting-up-an-existing-vault). The PDFs do not depend on the Obsidian version.
 
-## Dokumentation
+## Documentation
 
-- [Installation](docs/installation.md): Obsidian, GitHub Action, Docker, lokal
-- [Verwendung](docs/verwendung.md): Vault, Buch-Notiz, Embeds, Links, Bauen, Fehlersuche
-- [Ohne Obsidian](docs/ohne-obsidian.md): Workflow mit Neovim oder einem anderen Editor
-- [Layout-Features](docs/layout-features.md): alle Boxen, Stat Blocks, Tabellen, Karten mit Status
-- [Farbpalette und Schriften](docs/farbpalette.md): Farben und Schriften aus den 5e-Quellbüchern
-- [Lizenzen](docs/lizenzen.md): was im Image und Repo steckt und unter welcher Lizenz
-- [Beispiel-Vault](examples/vault): ein komplettes Abenteuer, das jedes Feature nutzt
+- [Installation](docs/installation.md): Obsidian, GitHub Action, Docker, local
+- [Usage](docs/usage.md): vault, book note, embeds, links, building, troubleshooting
+- [Without Obsidian](docs/without-obsidian.md): workflow with Neovim or another editor
+- [Layout features](docs/layout-features.md): all boxes, stat blocks, tables and maps with their status
+- [Color palette and fonts](docs/color-palette.md): colors and fonts from the 5e source books
+- [Licenses](docs/licenses.md): what is in the image and the repo, and under which license
+- [Example vault](examples/vault): a complete adventure in German that uses every feature
 
 ## Version
 
-Aktuell: **v1.10.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.10.0`, Action `abits/dnd-homebrewer@v1`).
+Current: **v1.10.0** (image `ghcr.io/abits/dnd-homebrewer:v1.10.0`, action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.10.0:
+New in v1.10.0:
 
-- `cover-logo: bild.png` setzt einen Schriftzug auf der Titelseite über den Titel, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
-- `logo-text` geht auch ohne `logo`
+- `cover-logo: image.png` places a wordmark above the title on the title page, see [Usage](docs/usage.md#frontmatter-options)
+- `logo-text` also works without `logo`
 
 v1.9.0:
 
-- Logo: `logo: bild.png` setzt mit `chapter-right: true` einen Schriftzug oder ein Logo auf die Leerseite nach der Titelseite, `logo-text: [Zeile 1, Zeile 2]` den Text darunter, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
-- Der `copyright`-Hinweis auf dieser Leerseite steht jetzt zentriert
-- Raster mit fester Anzahl Felder: `> [!raster|14x18]`, auch mit `hex` oder Feldgröße, siehe [Layout-Features](docs/layout-features.md#raster)
+- Logo: with `chapter-right: true`, `logo: image.png` places a wordmark or logo on the blank page after the title page, and `logo-text: [Line 1, Line 2]` sets the text below it, see [Usage](docs/usage.md#frontmatter-options)
+- The `copyright` notice on this blank page is now centered
+- Grids with a fixed number of cells: `> [!raster|14x18]`, also with `hex` or a cell size, see [Layout features](docs/layout-features.md#grids)
 
 v1.8.0:
 
-- Spielerfassung: `dnd-build --spieler` oder `just spieler` baut `<buch>-spieler.pdf` ohne Monster, `> [!sl]`-Boxen, Abschnitte mit `{.sl}` und alles mit der Option `sl`, siehe [Verwendung](docs/verwendung.md#spielerfassung)
-- Mehrere Fassungen in einem Lauf: `fassungen: bildschirm druck spieler` in der Action oder `just alle`, siehe [Verwendung](docs/verwendung.md#mehrere-fassungen-auf-einmal)
-- Prüfung vor der Veröffentlichung: `release: true` oder `just release` meldet zusätzlich offene Platzhalter, fehlenden Titel oder Autor und SRD-Texte ohne Quellenangabe, siehe [Verwendung](docs/verwendung.md#prüfung-vor-der-veröffentlichung)
-- Abenteuer per Tag veröffentlichen: Der Workflow `veroeffentlichen.yml` im Startpaket legt einen Release-Entwurf mit den PDFs an, mit Version auf der Titelseite (`version:`), siehe [Verwendung](docs/verwendung.md#abenteuer-veröffentlichen)
-- Ein Callout im Callout bleibt eine Box. `dnd-callouts.css` hat eine Farbe für `sl`; für einen vorhandenen Vault die Datei neu kopieren
+- Player edition: `dnd-build --spieler` or `just spieler` builds `<book>-spieler.pdf` without monsters, `> [!sl]` boxes, sections marked `{.sl}` and everything with the option `sl`, see [Usage](docs/usage.md#player-edition)
+- Several editions in one run: `fassungen: bildschirm druck spieler` in the action or `just alle`, see [Usage](docs/usage.md#several-editions-at-once)
+- Pre-release check: `release: true` or `just release` also reports open placeholders, a missing title or author, and SRD text without attribution, see [Usage](docs/usage.md#pre-release-check)
+- Publish an adventure with a tag: the workflow `veroeffentlichen.yml` in the starter kit creates a draft release with the PDFs, with the version on the title page (`version:`), see [Usage](docs/usage.md#publishing-an-adventure)
+- A callout inside a callout stays a box. `dnd-callouts.css` has a color for `sl`; for an existing vault, copy the file again
 
 v1.7.0:
 
-- `chapter-right: true` setzt jetzt auch die Leerseite nach der Titelseite, mit oder ohne `copyright`
-- `copyright` setzt nur noch den Hinweis: mit `chapter-right` auf diese Leerseite, sonst an den Fuß der letzten Seite. **Bücher mit `copyright` ohne `chapter-right` verlieren damit die eigene Copyright-Seite**, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+- `chapter-right: true` now also adds the blank page after the title page, with or without `copyright`
+- `copyright` now only sets the notice: on this blank page with `chapter-right`, otherwise at the foot of the last page. **Books with `copyright` but without `chapter-right` therefore lose their separate copyright page**, see [Usage](docs/usage.md#frontmatter-options)
 
 v1.6.0:
 
-- Copyright-Seite: `copyright: © 2026 Name` in der Buch-Notiz setzt nach der Titelseite eine leere Seite mit kleinem Hinweis, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
-- Kapitelanfang rechts: `chapter-right: true` in der Buch-Notiz lässt jedes Kapitel und jeden Charakterbogen auf einer ungeraden Seite beginnen, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+- Copyright page: `copyright: © 2026 Name` in the book note adds a blank page with a small notice after the title page, see [Usage](docs/usage.md#frontmatter-options)
+- Chapters start on the right: `chapter-right: true` in the book note starts every chapter and every character sheet on an odd page, see [Usage](docs/usage.md#frontmatter-options)
 
 v1.5.0:
 
-- Startpaket `examples/start`: fertiger Vault zum Kopieren mit Vorlagen für Monster, Zauber, Gegenstand, Talent, NSC, Kapitel und Buch, `justfile` und Workflow, siehe [Installation](docs/installation.md#startpaket-für-einen-neuen-vault)
-- Einzelne Notiz bauen: `dnd-build --buch <buch> <notiz>` oder `just notiz` setzt ein Kapitel oder Monster allein, mit den Einstellungen des Buchs, siehe [Verwendung](docs/verwendung.md#einzelne-notiz-bauen)
-- Meldungen nennen Datei und Zeile, siehe [Verwendung](docs/verwendung.md#fehler-finden)
-- Tippfehler in Blocknamen wie `[!monstr]` werden gemeldet. `check: true` und `DND_STRICT=1` schlagen dann fehl, auch wenn der Vault bisher fehlerfrei durchlief
-- Leerzeichen in den Pfaden von Buch-Notizen sind erlaubt. Im Namen des PDFs werden sie zu Bindestrichen
-- Hinweis nach dem Bauen, wenn zwei Bilder links und rechts auf gleicher Höhe stehen, siehe [Layout-Features](docs/layout-features.md#bilder-und-karten)
-- Titel, Autor und Sprache stehen in den Dokumenteigenschaften des PDFs
-- Callout-Farben für Obsidian ab 1.13, dazu Farben für `regel`, `placeholder`, `charakterbogen` und `raster`. **Wer `dnd-callouts.css` schon im eigenen Vault hat, muss die Datei neu kopieren**, siehe [Installation](docs/installation.md#vorhandenen-vault-einrichten)
-- Vorlagen und Beispiel-Vault werden bei jedem Pull Request in der echten Obsidian-App getestet
+- Starter kit `examples/start`: a ready-made vault to copy, with templates for monster, spell, item, feat, NPC, chapter and book, a `justfile` and a workflow, see [Installation](docs/installation.md#starter-kit-for-a-new-vault)
+- Build a single note: `dnd-build --buch <book> <note>` or `just notiz` typesets one chapter or monster on its own, with the settings of the book, see [Usage](docs/usage.md#building-a-single-note)
+- Messages name the file and line, see [Usage](docs/usage.md#troubleshooting)
+- Typos in block names such as `[!monstr]` are reported. `check: true` and `DND_STRICT=1` then fail, even if the vault passed without errors before
+- Paths of book notes may contain spaces. In the name of the PDF they become hyphens
+- A hint after the build when two images sit side by side at the same height, see [Layout features](docs/layout-features.md#images-and-maps)
+- Title, author and language are stored in the document properties of the PDF
+- Callout colors for Obsidian 1.13 and newer, plus colors for `regel`, `placeholder`, `charakterbogen` and `raster`. **If you already have `dnd-callouts.css` in your vault, you have to copy the file again**, see [Installation](docs/installation.md#setting-up-an-existing-vault)
+- Templates and example vault are tested in the real Obsidian app on every pull request
 
 v1.4.0:
 
-- Automatischer Anhang `> [!anhang|monster]` und `> [!anhang|item]`: sammelt alle im Buch verlinkten Monster bzw. Gegenstände, siehe [Verwendung](docs/verwendung.md#automatischer-anhang)
-- Rechtliches-Block `> [!rechtliches]`: SRD-Namensnennung (`5.1`, `5.2.1`) und Fan-Inhalt-Hinweis, mit `nur-srd` ohne den Hinweis, siehe [Layout-Features](docs/layout-features.md#rechtliches)
-- SRD-Import `scripts/srd-import.py`: 330 Monster und 339 Zauber aus dem deutschen SRD 5.2.1 als Vault-Notizen. Läuft lokal mit `uv`, nicht über die Action, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren)
-- Feste Version der Action: `abits/dnd-homebrewer@v1.4.0` startet jetzt genau das Image v1.4.0 statt des neuesten 1.x
+- Automatic appendix `> [!anhang|monster]` and `> [!anhang|item]`: collects all monsters or items linked in the book, see [Usage](docs/usage.md#automatic-appendix)
+- Legal block `> [!rechtliches]`: SRD attribution (`5.1`, `5.2.1`) and fan content notice, with `nur-srd` without the notice, see [Layout features](docs/layout-features.md#legal-notice)
+- SRD import `scripts/srd-import.py`: 330 monsters and 339 spells from the German SRD 5.2.1 as vault notes. Runs locally with `uv`, not through the action, see [Usage](docs/usage.md#importing-srd-monsters-and-spells)
+- Fixed version of the action: `abits/dnd-homebrewer@v1.4.0` now starts exactly the image v1.4.0 instead of the latest 1.x
 
 v1.3.0:
 
-- Kopiervorlagen: leerer Charakterbogen `> [!charakterbogen|leer]` und Raster-Seiten `> [!raster]` (Quadrat oder `hex`), siehe [Layout-Features](docs/layout-features.md)
+- Printable blanks: empty character sheet `> [!charakterbogen|leer]` and grid pages `> [!raster]` (square or `hex`), see [Layout features](docs/layout-features.md)
 
 v1.2.0:
 
-- Charakterbogen-Box `> [!charakterbogen]`: vorgefertigte Charaktere auf zwei Seiten wie der Bogen im Spielerhandbuch, siehe [Layout-Features](docs/layout-features.md)
+- Character sheet box `> [!charakterbogen]`: pregenerated characters on two pages like the sheet in the Player's Handbook, see [Layout features](docs/layout-features.md)
 
 v1.1.0:
 
-- Regelhinweis-Box `> [!regel] Titel` (auch `rule`) für Regelanhänge, siehe [Layout-Features](docs/layout-features.md)
-- Farbpalette aus den 5e-Quellbüchern als `Pal*`-Farben, siehe [Farbpalette und Schriften](docs/farbpalette.md)
-- Arbeiten ohne Obsidian, z. B. mit Neovim: Vault-Wurzel wird auch ohne `.obsidian`-Ordner erkannt (Build, Filter und Action), siehe [Ohne Obsidian](docs/ohne-obsidian.md)
-- Workflow *Action-Test* prüft nach jedem Release die veröffentlichte Action am Beispiel-Vault
-- Lizenzen: Code und Doku MIT, Beispiel-Vault CC BY 4.0, `NOTICE` mit Drittlizenzen und SRD-Attribution (auch im Image unter `/opt/dnd-homebrewer/NOTICE`), siehe [Lizenzen](docs/lizenzen.md)
+- Rules note box `> [!regel] Title` (also `rule`) for rules appendices, see [Layout features](docs/layout-features.md)
+- Color palette from the 5e source books as `Pal*` colors, see [Color palette and fonts](docs/color-palette.md)
+- Working without Obsidian, e.g. with Neovim: the vault root is also found without an `.obsidian` folder (build, filters and action), see [Without Obsidian](docs/without-obsidian.md)
+- The workflow *Action-Test* checks the published action against the example vault after every release
+- Licenses: code and docs MIT, example vault CC BY 4.0, `NOTICE` with third-party licenses and SRD attribution (also in the image at `/opt/dnd-homebrewer/NOTICE`), see [Licenses](docs/licenses.md)
 
-v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
+v1.0.0: first release with phases 1 to 4 (see below).
 
-## Stand
+## Status
 
-**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`), Rechtliches-Block (`[!rechtliches]`), Import von SRD-Monstern und -Zaubern (`scripts/srd-import.py`), einzelne Notiz bauen (`just notiz`), Startpaket mit Vorlagen (`examples/start`), Spielerfassung (`just spieler`), Prüfung vor der Veröffentlichung (`just release`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
+**Phases 1 to 4 are done**: embeds, links, images, Docker, GitHub Action (1), boxes, parts, table of contents, drop caps, areas, layout lines (2), stat blocks, dice, spells, items, feats (3), title page with cover, variables, icons, index (4). On top of that: stat blocks in the 2024 layout (`[!monster|2024]`), full width in place (`wide: here`), German and English (`lang`), placeholders for images, live preview (`just watch`), checking without building (`just check`), print edition with bleed (`just print`), automatic appendix with all linked monsters and items (`[!anhang|monster]`), legal block (`[!rechtliches]`), import of SRD monsters and spells (`scripts/srd-import.py`), building a single note (`just notiz`), starter kit with templates (`examples/start`), player edition (`just spieler`), pre-release check (`just release`). [Layout features](docs/layout-features.md) lists exactly what works and where the limits are.
 
-## Aufbau
+## Structure
 
-| Pfad | Inhalt |
+| Path | Content |
 | --- | --- |
-| `_toolchain/bin/dnd-build` | Build-Skript: Buch-Notiz → `.tex` → `.pdf` |
-| `_toolchain/reader/obsidian-reader.lua` | Pandoc-Reader: bereitet Callouts und Kommentare zeilenweise auf |
-| `_toolchain/filters/obsidian.lua` | Embeds, Wikilinks, Bilder, Tags |
-| `_toolchain/filters/dnd-blocks.lua` | Callouts → rpgtex-Boxen, Stat Blocks, Zauber; Würfel, Variablen, Index |
-| `_toolchain/filters/dnd-layout.lua` | Tabellen, Teile, Areas, Definitionen, Ausrichtung, Initialen |
-| `_toolchain/template/dnd.latex` | Pandoc-Template, lädt die Klasse `dndbook` |
-| `_toolchain/tex/dnd-extras.sty` | Ergänzungen zu rpgtex: Rahmen (`frame`), volle Breite (`wide`), `\page` |
-| `_toolchain/tex/dnd-fixes.sty` | Workaround für rpgtex-Bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) mit TeX Live 2026 |
-| `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |
-| `action.yml`, `Dockerfile` | GitHub Action und Image (`ghcr.io/abits/dnd-homebrewer`) |
-| `.github/workflows/` | CI, Release (Image + Tag `v1`), Action-Test |
-| `scripts/srd-import.py` | Macht aus dem deutschen SRD 5.2.1 Vault-Notizen, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren) |
-| `tests/` | Filter-Tests: `just test`, [Teststrecke mit echtem Obsidian](docs/verwendung.md#teststrecke-mit-obsidian): `just test-obsidian` |
-| `examples/start/` | Startpaket für einen neuen Vault, mit Vorlagen |
-| `examples/vault/` | Beispiel-Vault „Der Turm der Asche“ |
+| `_toolchain/bin/dnd-build` | Build script: book note → `.tex` → `.pdf` |
+| `_toolchain/reader/obsidian-reader.lua` | Pandoc reader: prepares callouts and comments line by line |
+| `_toolchain/filters/obsidian.lua` | Embeds, wikilinks, images, tags |
+| `_toolchain/filters/dnd-blocks.lua` | Callouts → rpgtex boxes, stat blocks, spells; dice, variables, index |
+| `_toolchain/filters/dnd-layout.lua` | Tables, parts, areas, definitions, alignment, drop caps |
+| `_toolchain/template/dnd.latex` | Pandoc template, loads the class `dndbook` |
+| `_toolchain/tex/dnd-extras.sty` | Additions to rpgtex: frame (`frame`), full width (`wide`), `\page` |
+| `_toolchain/tex/dnd-fixes.sty` | Workaround for rpgtex bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) with TeX Live 2026 |
+| `_toolchain/vendor/dnd` | rpgtex as a Git submodule, pinned commit |
+| `action.yml`, `Dockerfile` | GitHub Action and image (`ghcr.io/abits/dnd-homebrewer`) |
+| `.github/workflows/` | CI, release (image + tag `v1`), action test |
+| `scripts/srd-import.py` | Turns the German SRD 5.2.1 into vault notes, see [Usage](docs/usage.md#importing-srd-monsters-and-spells) |
+| `tests/` | Filter tests: `just test`, [tests with the real Obsidian app](docs/usage.md#tests-with-obsidian): `just test-obsidian` |
+| `examples/start/` | Starter kit for a new vault, with templates |
+| `examples/vault/` | Example vault "Der Turm der Asche" (The Tower of Ash) |
 
-## Bekannte Grenzen
+## Known limits
 
-- Gesetzt wird mit **pdfLaTeX**, nicht LuaLaTeX: rpgtex nutzt T1-kodierte Fonts, und LuaLaTeX setzt `ß` damit als „SS“.
-- rpgtex kennt nur Stat Blocks im Layout von 2014. Das 2024er Layout (`[!monster|2024]`) kommt aus `dnd-extras.sty` und ist ein Nachbau.
-- Der Rechtliches-Block ist immer deutsch, auch mit `lang: en`. Der SRD-Import kennt nur das deutsche SRD 5.2.1.
+- Typesetting uses **pdfLaTeX**, not LuaLaTeX: rpgtex uses T1-encoded fonts, and with those LuaLaTeX sets `ß` as "SS".
+- rpgtex only has stat blocks in the 2014 layout. The 2024 layout (`[!monster|2024]`) comes from `dnd-extras.sty` and is a recreation.
+- The legal block is always in German, even with `lang: en`. The character sheet only knows German keys and labels. The SRD import only handles the German SRD 5.2.1.
+- The messages of `dnd-build`, the starter kit and the example vault are in German.
 
 ## Release
 
-Jedes Release zieht dieses README mit: Versionsnummer, neue Features, Beispiele für die Action. Der Release-Workflow bricht ab, wenn die Tag-Version hier oder in `action.yml` nicht steht. Ablauf in der [Installation](docs/installation.md#release-des-toolchain-images).
+Every release updates this README: version number, new features, examples for the action. The release workflow stops if the tag version is missing here or in `action.yml`. The steps are described under [Installation](docs/installation.md#releasing-the-toolchain-image).
 
-## Lizenz und Rechtliches
+## License and legal
 
-Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE), der Beispiel-Vault unter [CC BY 4.0](examples/vault/LICENSE). Drittkomponenten (rpgtex, Pandoc, TeX Live, Fonts) behalten ihre eigenen Lizenzen; die Liste steht in [NOTICE](NOTICE), Details in [docs/lizenzen.md](docs/lizenzen.md).
+Code and documentation are under the [MIT License](LICENSE), the example vault under [CC BY 4.0](examples/vault/LICENSE). Third-party components (rpgtex, Pandoc, TeX Live, fonts) keep their own licenses; they are listed in [NOTICE](NOTICE), with details in [docs/licenses.md](docs/licenses.md).
 
-Teile des Beispiel-Vaults stammen aus dem System Reference Document 5.1 von Wizards of the Coast LLC, lizenziert unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
+Parts of the example vault come from the System Reference Document 5.1 by Wizards of the Coast LLC, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode).
 
-Inoffizielles Fanprojekt, nicht von Wizards of the Coast genehmigt oder mit ihnen verbunden. Dungeons & Dragons und D&D sind Marken von Wizards of the Coast LLC. Für eigene Bücher, die du mit der Toolchain setzt, bist du selbst verantwortlich: Fremdinhalte (Monster, Zauber, Bilder) brauchen ihre eigene Erlaubnis.
+Unofficial fan project, not approved by or affiliated with Wizards of the Coast. Dungeons & Dragons and D&D are trademarks of Wizards of the Coast LLC. You are responsible for the books you typeset with the toolchain: third-party content (monsters, spells, images) needs its own permission.
