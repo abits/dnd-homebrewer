@@ -5,7 +5,7 @@
 --   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
 --   > [!anhang|monster], > [!anhang|item]                  → alle verlinkten, noch nicht eingebetteten Monster/Gegenstände
 --   > [!sl], |sl an Blöcken, Bildern und Embeds, {.sl} an Überschriften → fehlt mit DND_SPIELER=1 (Spielerfassung)
---   cover: bild.jpg, logo: bild.png im Frontmatter         → Pfad im Vault
+--   cover, cover-logo, logo: bild.png im Frontmatter         → Pfad im Vault
 -- Dateien werden wie in Obsidian über den Dateinamen gefunden, egal in welchem Ordner.
 
 local path, system, utils = pandoc.path, pandoc.system, pandoc.utils
@@ -433,7 +433,7 @@ function Pandoc(doc)
     table.insert(sources, abs(book))
   end
   -- Coverbild und Logo wie ein Embed über den Dateinamen suchen; roh, damit LaTeX den Pfad nicht maskiert
-  for key, label in pairs { cover = "Coverbild", logo = "Logo" } do
+  for key, label in pairs { cover = "Coverbild", logo = "Logo", ["cover-logo"] = "Cover-Logo" } do
     if doc.meta[key] then
       local name = utils.stringify(doc.meta[key])
       local file = resolve(name)
@@ -445,8 +445,10 @@ function Pandoc(doc)
       end
     end
   end
-  if doc.meta.logo and not doc.meta["chapter-right"] then
-    warn("logo braucht chapter-right: true, sonst fehlt die Leerseite dafür", { "logo:" })
+  for _, key in ipairs { "logo", "logo-text" } do
+    if doc.meta[key] and not doc.meta["chapter-right"] then
+      warn(key .. " braucht chapter-right: true, sonst fehlt die Leerseite dafür", { key .. ":" })
+    end
   end
   doc.blocks = fill_appendix(process(strip_sl(doc.blocks)))
   doc.blocks = doc.blocks:walk {
