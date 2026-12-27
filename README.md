@@ -57,7 +57,8 @@ Aktuell: **v1.9.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.9.0`, Action `abits/
 
 Neu in v1.9.0:
 
-- Logo: `logo: bild.png` setzt mit `chapter-right: true` einen Schriftzug oder ein Logo auf die Leerseite nach der Titelseite, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+- Logo: `logo: bild.png` setzt mit `chapter-right: true` einen Schriftzug oder ein Logo auf die Leerseite nach der Titelseite, `logo-text: [Zeile 1, Zeile 2]` den Text darunter, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
+- Der `copyright`-Hinweis auf dieser Leerseite steht jetzt zentriert
 
 v1.8.0:
 
