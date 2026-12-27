@@ -35,7 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.7.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.8.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
@@ -53,9 +53,17 @@ Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#sta
 
 ## Version
 
-Aktuell: **v1.7.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.7.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v1.8.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.8.0`, Action `abits/dnd-homebrewer@v1`).
 
-Neu in v1.7.0:
+Neu in v1.8.0:
+
+- Spielerfassung: `dnd-build --spieler` oder `just spieler` baut `<buch>-spieler.pdf` ohne Monster, `> [!sl]`-Boxen, Abschnitte mit `{.sl}` und alles mit der Option `sl`, siehe [Verwendung](docs/verwendung.md#spielerfassung)
+- Mehrere Fassungen in einem Lauf: `fassungen: bildschirm druck spieler` in der Action oder `just alle`, siehe [Verwendung](docs/verwendung.md#mehrere-fassungen-auf-einmal)
+- Prüfung vor der Veröffentlichung: `release: true` oder `just release` meldet zusätzlich offene Platzhalter, fehlenden Titel oder Autor und SRD-Texte ohne Quellenangabe, siehe [Verwendung](docs/verwendung.md#prüfung-vor-der-veröffentlichung)
+- Abenteuer per Tag veröffentlichen: Der Workflow `veroeffentlichen.yml` im Startpaket legt einen Release-Entwurf mit den PDFs an, mit Version auf der Titelseite (`version:`), siehe [Verwendung](docs/verwendung.md#abenteuer-veröffentlichen)
+- Ein Callout im Callout bleibt eine Box. `dnd-callouts.css` hat eine Farbe für `sl`; für einen vorhandenen Vault die Datei neu kopieren
+
+v1.7.0:
 
 - `chapter-right: true` setzt jetzt auch die Leerseite nach der Titelseite, mit oder ohne `copyright`
 - `copyright` setzt nur noch den Hinweis: mit `chapter-right` auf diese Leerseite, sonst an den Fuß der letzten Seite. **Bücher mit `copyright` ohne `chapter-right` verlieren damit die eigene Copyright-Seite**, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
@@ -104,7 +112,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 
 ## Stand
 
-**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`), Rechtliches-Block (`[!rechtliches]`), Import von SRD-Monstern und -Zaubern (`scripts/srd-import.py`), einzelne Notiz bauen (`just notiz`), Startpaket mit Vorlagen (`examples/start`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
+**Phase 1 bis 4 umgesetzt**: Embeds, Links, Bilder, Docker, GitHub Action (1), Boxen, Teile, Inhaltsverzeichnis, Initialen, Areas, Layout-Zeilen (2), Stat Blocks, Würfel, Zauber, Gegenstände, Talente (3), Titelseite mit Cover, Variablen, Icons, Index (4). Dazu: Stat Blocks im Layout von 2024 (`[!monster|2024]`), volle Breite an Ort und Stelle (`wide: here`), Sprache Deutsch/Englisch (`lang`), Platzhalter für Bilder, Live-Vorschau (`just watch`), Prüfen ohne Bauen (`just check`), Druckfassung mit Beschnitt (`just print`), automatischer Anhang mit allen verlinkten Monstern und Gegenständen (`[!anhang|monster]`), Rechtliches-Block (`[!rechtliches]`), Import von SRD-Monstern und -Zaubern (`scripts/srd-import.py`), einzelne Notiz bauen (`just notiz`), Startpaket mit Vorlagen (`examples/start`), Spielerfassung (`just spieler`), Prüfung vor der Veröffentlichung (`just release`). Was genau geht und wo die Grenzen liegen, steht in den [Layout-Features](docs/layout-features.md).
 
 ## Aufbau
 
