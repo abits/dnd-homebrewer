@@ -293,24 +293,36 @@
 \newcommand{\DndSheetClose}{\restoregeometry\ifDndSheetTwoCol\twocolumn\fi\DndColsBegin}
 
 % Raster als Kopiervorlage (> [!raster]): eigene Seite wie der Charakterbogen, Quadrat- oder Hexraster füllt die Seite.
-% #1 square|hex, #2 Feldgröße (Quadrat: Kante, Hex: Abstand zweier gegenüberliegender Seiten), #3 Titel, #4 Beschriftung
+% #1 Anzahl der Felder BxH (leer: so viele, wie passen), #2 square|hex
+% #3 Feldgröße (Quadrat: Kante, Hex: Abstand zweier gegenüberliegender Seiten), mit #1 höchstens so groß, wie auf die Seite passt
+% #4 Titel, #5 Beschriftung
 \colorlet{DndGridLine}{PalTinte!45}
 \newdimen\DndGridH \newdimen\DndGridW \newdimen\DndGridS
-\newcommand{\DndGrid}[4]{%
+\def\DndGridCount#1x#2\relax{\def\DndGx{#1}\def\DndGy{#2}}
+\newcommand{\DndGrid}[5][]{%
   \DndSheetOpen[\clearpage]\thispagestyle{empty}\noindent
-  \begin{minipage}[b]{\textwidth}{\Large\DndFontChapter #3\strut}\hfill{\sffamily\small\color{DndSheetLabel}#4}\end{minipage}\par\vspace{8pt}%
-  \DndGridH=\dimexpr\textheight-\pagetotal-14pt\relax \DndGridW=\textwidth \DndGridS=#2\relax
-  \noindent\hfil\csname DndGrid@#1\endcsname\hfil\par
+  \begin{minipage}[b]{\textwidth}{\Large\DndFontChapter #4\strut}\hfill{\sffamily\small\color{DndSheetLabel}#5}\end{minipage}\par\vspace{8pt}\nobreak % \nobreak: \pagetotal zählt Titel und Abstand erst danach mit
+  \DndGridH=\dimexpr\textheight-\pagetotal-3pt\relax \DndGridW=\textwidth \DndGridS=#3\relax
+  \def\DndGridN{#1}\ifx\DndGridN\@empty\else\DndGridCount#1\relax\fi
+  \noindent\hfil\csname DndGrid@#2\endcsname\hfil\par
   \clearpage\DndSheetClose}
 \newcommand{\DndGrid@square}{\begin{tikzpicture}[x=1pt, y=1pt]
-  \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathtruncatemacro\DndGx{floor(\DndGridW/\DndGs)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs)}
+  \ifx\DndGridN\@empty
+    \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathtruncatemacro\DndGx{floor(\DndGridW/\DndGs)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs)}
+  \else % 1pt Luft für die Randlinie
+    \pgfmathsetmacro\DndGs{min(\DndGridS,(\DndGridW-1)/\DndGx,\DndGridH/\DndGy)}
+  \fi
   \draw[DndGridLine, line width=.4pt, step=\DndGs] (0,0) grid (\DndGx*\DndGs, \DndGy*\DndGs);
   \draw[DndSheetLine, line width=.8pt] (0,0) rectangle (\DndGx*\DndGs, \DndGy*\DndGs);\end{tikzpicture}}
 % flache Oberkante: Spalten im Abstand 1,5 r, jede zweite um s/2 versetzt
 \newcommand{\DndGrid@hex}{\begin{tikzpicture}[x=1pt, y=1pt]
-  \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathsetmacro\DndGr{\DndGs/sqrt(3)}
-  \pgfmathtruncatemacro\DndGx{floor((\DndGridW/\DndGr-2)/1.5)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs-1.5)}
-  \foreach \i in {0,...,\DndGx} \foreach \j in {0,...,\DndGy} {
-    \pgfmathsetmacro\DndGcx{\DndGr+1.5*\DndGr*\i}\pgfmathsetmacro\DndGcy{\DndGs/2+\DndGs*\j+mod(\i,2)*\DndGs/2}
+  \ifx\DndGridN\@empty
+    \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathsetmacro\DndGr{\DndGs/sqrt(3)}
+    \pgfmathtruncatemacro\DndGx{floor((\DndGridW/\DndGr-.5)/1.5)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs-.5)}
+  \else
+    \pgfmathsetmacro\DndGs{min(\DndGridS,(\DndGridW-1)*sqrt(3)/(1.5*\DndGx+.5),\DndGridH/(\DndGy+.5))}\pgfmathsetmacro\DndGr{\DndGs/sqrt(3)}
+  \fi
+  \foreach \i in {1,...,\DndGx} \foreach \j in {1,...,\DndGy} {
+    \pgfmathsetmacro\DndGcx{1.5*\DndGr*\i-\DndGr/2}\pgfmathsetmacro\DndGcy{\DndGs*\j-mod(\i,2)*\DndGs/2}
     \draw[DndGridLine, line width=.4pt] (\DndGcx,\DndGcy) +(0:\DndGr) -- +(60:\DndGr) -- +(120:\DndGr) -- +(180:\DndGr) -- +(240:\DndGr) -- +(300:\DndGr) -- cycle;}
   \end{tikzpicture}}

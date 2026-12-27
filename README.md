@@ -59,6 +59,7 @@ Neu in v1.9.0:
 
 - Logo: `logo: bild.png` setzt mit `chapter-right: true` einen Schriftzug oder ein Logo auf die Leerseite nach der Titelseite, `logo-text: [Zeile 1, Zeile 2]` den Text darunter, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
 - Der `copyright`-Hinweis auf dieser Leerseite steht jetzt zentriert
+- Raster mit fester Anzahl Felder: `> [!raster|14x18]`, auch mit `hex` oder Feldgröße, siehe [Layout-Features](docs/layout-features.md#raster)
 
 v1.8.0:
 

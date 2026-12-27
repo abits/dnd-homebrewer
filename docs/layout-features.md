@@ -64,7 +64,7 @@ Jedes Feature kommt im Beispiel-Vault vor; die Zuordnung steht in [`examples/vau
 | Stat Block 2024 | `> [!monster\|2024 frame]` | eigenes Layout in `dnd-extras.sty` | ✓ |
 | Charakterbogen | `> [!charakterbogen]` | zwei Seiten wie der Bogen im Spielerhandbuch, `dnd-extras.sty` | ✓ |
 | Leerer Charakterbogen | `> [!charakterbogen\|leer]` | dieselben zwei Seiten ohne Einträge, als Kopiervorlage | ✓ |
-| Raster als Kopiervorlage | `> [!raster] Titel`, `> [!raster\|hex 1,5cm] Titel` | `\DndGrid` (TikZ), eigene Seite | ✓ |
+| Raster als Kopiervorlage | `> [!raster] Titel`, `> [!raster\|14x18] Titel`, `> [!raster\|hex 1,5cm] Titel` | `\DndGrid` (TikZ), eigene Seite | ✓ |
 | Rechtliches | `> [!rechtliches]`, `> [!rechtliches\|5.2.1]` | `DndComment` mit SRD-Namensnennung und Fan-Inhalt-Hinweis | ✓ |
 
 ## Text und Struktur
@@ -379,11 +379,13 @@ Grenzen: nur deutsche Schlüssel und Beschriftungen. Die Kästen wachsen mit dem
 
 ## Raster
 
-`[!raster]` setzt eine leere Seite mit Raster, etwa als Kopiervorlage für Kampfkarten oder Landkarten. Wie beim Charakterbogen hat die Seite keine Fußzeile. Das Raster füllt die Seite mit ganzen Feldern. Der Titel steht oben links, die Zeilen im Callout klein oben rechts.
+`[!raster]` setzt eine leere Seite mit Raster, etwa als Kopiervorlage für Kampfkarten oder Landkarten. Wie beim Charakterbogen hat die Seite keine Fußzeile. Ohne feste Anzahl füllt das Raster die Seite mit ganzen Feldern. Der Titel steht oben links, die Zeilen im Callout klein oben rechts.
 
 ```markdown
 > [!raster] Kampfraster
 > 1 Feld = 1,5 m (5 Fuß)
+
+> [!raster|14x18] Feines Kampfraster
 
 > [!raster|hex 1,5cm] Hexkarte
 > Maßstab: 1 Feld = ______
@@ -393,6 +395,7 @@ Grenzen: nur deutsche Schlüssel und Beschriftungen. Die Kästen wachsen mit dem
 | --- | --- |
 | `hex` | Hexraster mit flacher Oberkante statt Quadraten |
 | `1in`, `2,5cm`, `15mm` | Feldgröße: Kante des Quadrats, beim Hex der Abstand zweier gegenüberliegender Seiten (Standard 1 Zoll, passend für Miniaturen) |
+| `14x18` | Anzahl der Felder, Breite mal Höhe. Die Felder werden so groß, wie es auf die Seite passt. Zusammen mit einer Feldgröße (`14x18 1cm`) gilt diese, zu große Felder werden verkleinert |
 
 ## Rechtliches
 
