@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: abits/dnd-homebrewer@v1
+      - uses: abits/dnd-homebrewer@v2
         with:
           books: books/*.md      # eine oder mehrere Buch-Notizen, Globs erlaubt
           output: _build         # Standard
@@ -62,7 +62,7 @@ jobs:
 
 Nach jedem Push liegen die PDFs am Workflow-Lauf unter *Artifacts*. Bildschirm-, Druck- und [Spielerfassung](verwendung.md#spielerfassung) zugleich baut `fassungen: bildschirm druck spieler`. Wie du per Tag einen Release-Entwurf mit den PDFs bekommst, steht unter [Abenteuer veröffentlichen](verwendung.md#abenteuer-veröffentlichen). Ein erster Schritt mit `check: true` meldet alle kaputten Links auf einmal, bevor gebaut wird.
 
-> Voraussetzung: Im Toolchain-Repo ist ein Release `v1.x.y` getaggt. Erst dann gibt es das Image `ghcr.io/abits/dnd-homebrewer:v1.x.y`, auf das die Action zeigt. Siehe [Release](#release-des-toolchain-images).
+> Voraussetzung: Im Toolchain-Repo ist ein Release `v2.x.y` getaggt. Erst dann gibt es das Image `ghcr.io/abits/dnd-homebrewer:v2.x.y`, auf das die Action zeigt. Siehe [Release](#release-des-toolchain-images).
 
 ## Docker
 
@@ -80,7 +80,7 @@ docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp dnd-homebrew
 
 Mit `just` im Toolchain-Repo geht dasselbe kürzer: `just docker-build`, dann `just docker examples/vault/books/turm-der-asche.md`. Live-Vorschau im Container: `just docker-watch examples/vault/books/turm-der-asche.md`.
 
-Statt selbst zu bauen, kannst du auch das veröffentlichte Image nehmen: `ghcr.io/abits/dnd-homebrewer:v1`.
+Statt selbst zu bauen, kannst du auch das veröffentlichte Image nehmen: `ghcr.io/abits/dnd-homebrewer:v2`.
 
 ## Lokal ohne Docker
 
@@ -109,18 +109,18 @@ Für Maintainer: Ein Tag `vX.Y.Z` auf `main` startet den Workflow *Release*. Er 
 **Regel: Kein Release ohne aktuelles README.** Vor jedem Tag, im selben PR wie die letzte Änderung oder in einem eigenen:
 
 1. `README.md`, Abschnitt *Version*: neue Versionsnummer (`vX.Y.Z`) eintragen, Liste „Neu in vX.Y.Z“ mit den Features seit dem letzten Tag, die alte Liste auf eine Zeile kürzen.
-2. Beispiele für die Action prüfen (`@v1`, feste Version `@vX.Y.Z`, neue Inputs).
+2. Beispiele für die Action prüfen (`@v2`, feste Version `@vX.Y.Z`, neue Inputs).
 3. Links nach `docs/` für neue Features ergänzen, *Stand* und *Bekannte Grenzen* nachziehen.
 4. `action.yml`: `image:` auf `ghcr.io/abits/dnd-homebrewer:vX.Y.Z` setzen. Bis der Tag gesetzt ist, gibt es dieses Image noch nicht; wer `@main` nutzt, muss so lange warten.
 5. Mergen, dann taggen:
 
 ```sh
 git checkout main && git pull
-git tag v1.2.0 && git push origin v1.2.0
+git tag v2.0.1 && git push origin v2.0.1
 ```
 
 Der Workflow *Release* prüft als ersten Schritt, ob die Tag-Version im README und in `action.yml` steht. Fehlt sie, bricht er ab, bevor ein Image gebaut wird. Dann die Datei nachziehen, den Tag löschen (`git push origin :v1.2.0 && git tag -d v1.2.0`) und neu setzen.
 
-Nach dem Release testet der Workflow *Action-Test* die veröffentlichte Action (`@v1`) am Beispiel-Vault: prüfen, bauen, Druckfassung, Englisch. Du kannst ihn auch von Hand starten.
+Nach dem Release testet der Workflow *Action-Test* die veröffentlichte Action (`@v2`) am Beispiel-Vault: prüfen, bauen, Druckfassung, Englisch. Du kannst ihn auch von Hand starten.
 
 Beim ersten Release: Unter *Packages → dnd-homebrewer → Package settings* die Sichtbarkeit auf *Public* stellen, damit fremde Repos die Action ohne Login nutzen können.

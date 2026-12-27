@@ -10,12 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: abits/dnd-homebrewer@v1
+      - uses: abits/dnd-homebrewer@v2
         with:
           books: books/*.md
           release: true
           fassungen: bildschirm spieler
-      - uses: abits/dnd-homebrewer@v1
+      - uses: abits/dnd-homebrewer@v2
         with:
           books: books/*.md
           fassungen: bildschirm druck spieler

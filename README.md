@@ -25,7 +25,7 @@ Als GitHub Action in deinem Vault-Repo:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: abits/dnd-homebrewer@v1        # immer das neueste 1.x
+- uses: abits/dnd-homebrewer@v2        # immer das neueste 2.x
   with:
     books: books/*.md
     lang: de                           # optional, überschreibt lang im Frontmatter
@@ -35,7 +35,7 @@ Als GitHub Action in deinem Vault-Repo:
     path: _build/*.pdf
 ```
 
-`@v1` zieht automatisch jedes neue 1.x-Release nach. Wer eine feste Version will, schreibt `@v1.10.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) stehen in der [Installation](docs/installation.md#github-action).
+`@v2` zieht automatisch jedes neue 2.x-Release nach. Wer eine feste Version will, schreibt `@v2.0.0`. Das geht ab v1.4.0; ältere Tags wie `@v1.3.0` starten immer das neueste 1.x-Image. Weitere Inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) stehen in der [Installation](docs/installation.md#github-action).
 
 Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#startpaket-für-einen-neuen-vault) mit Vorlagen, Kurzbefehlen und Workflow.
 
@@ -53,12 +53,13 @@ Für einen neuen eigenen Vault gibt es ein [Startpaket](docs/installation.md#sta
 
 ## Version
 
-Aktuell: **v1.10.0** (Image `ghcr.io/abits/dnd-homebrewer:v1.10.0`, Action `abits/dnd-homebrewer@v1`).
+Aktuell: **v2.0.0** (Image `ghcr.io/abits/dnd-homebrewer:v2.0.0`, Action `abits/dnd-homebrewer@v2`).
 
-Neu in v1.10.0:
+Neu in v2.0.0:
 
 - `cover-logo: bild.png` setzt einen Schriftzug auf der Titelseite über den Titel, siehe [Verwendung](docs/verwendung.md#frontmatter-optionen)
 - `logo-text` geht auch ohne `logo`
+- Umstieg von 1.x: `@v1` durch `@v2` ersetzen, sonst ändert sich nichts. `@v1` bleibt auf v1.9.0 stehen
 
 v1.9.0:
 
@@ -139,7 +140,7 @@ v1.0.0: erstes Release mit Phase 1 bis 4 (siehe unten).
 | `_toolchain/tex/dnd-fixes.sty` | Workaround für rpgtex-Bug [#391](https://github.com/rpgtex/DND-5e-LaTeX-Template/issues/391) mit TeX Live 2026 |
 | `_toolchain/vendor/dnd` | rpgtex als Git-Submodule, fester Commit |
 | `action.yml`, `Dockerfile` | GitHub Action und Image (`ghcr.io/abits/dnd-homebrewer`) |
-| `.github/workflows/` | CI, Release (Image + Tag `v1`), Action-Test |
+| `.github/workflows/` | CI, Release (Image + Tag `v2`), Action-Test |
 | `scripts/srd-import.py` | Macht aus dem deutschen SRD 5.2.1 Vault-Notizen, siehe [Verwendung](docs/verwendung.md#srd-monster-und-zauber-importieren) |
 | `tests/` | Filter-Tests: `just test`, [Teststrecke mit echtem Obsidian](docs/verwendung.md#teststrecke-mit-obsidian): `just test-obsidian` |
 | `examples/start/` | Startpaket für einen neuen Vault, mit Vorlagen |

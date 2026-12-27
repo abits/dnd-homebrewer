@@ -5,11 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: abits/dnd-homebrewer@v1
+      - uses: abits/dnd-homebrewer@v2
         with:
           books: books/*.md
           check: true
-      - uses: abits/dnd-homebrewer@v1
+      - uses: abits/dnd-homebrewer@v2
         with:
           books: books/*.md
       - uses: actions/upload-artifact@v7
