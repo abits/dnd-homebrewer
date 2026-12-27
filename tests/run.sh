@@ -50,6 +50,10 @@ expect "Liste in einem Argument" "$tmp/zwei.md" "$build" --check "$tmp/eins.md $
 expect "Fehlende Datei" "Datei nicht gefunden" "$build" --check "$tmp/fehlt.md"
 expect "Notiz ohne --buch" "Variable nicht im Frontmatter" "$build" --check "$tmp/Mein Ordner/Zwei Worte.md"
 expect "Notiz mit --buch" "Keine Probleme" "$build" --check --buch "$tmp/Mein Buch.md" "$tmp/Mein Ordner/Zwei Worte.md"
+printf -- '---\nlogo: fehlt.png\nchapter-right: true\n---\n\nText\n' > "$tmp/logo.md"
+expect "Logo fehlt" "Logo nicht gefunden: fehlt.png" "$build" --check "$tmp/logo.md"
+printf 'x' > "$tmp/da.png"; printf -- '---\nlogo: da.png\n---\n\nText\n' > "$tmp/logo.md"
+expect "Logo ohne chapter-right" "logo braucht chapter-right" "$build" --check "$tmp/logo.md"
 # Spielerfassung: tests/spieler/ markiert alles Geheime mit SL- im Text oder geheim im Dateinamen
 got="$(DND_SPIELER=1 pandoc tests/spieler/Buch.md -f "$tc/reader/obsidian-reader.lua" -t latex --top-level-division=chapter \
         -L "$tc/filters/obsidian.lua" -L "$tc/filters/dnd-blocks.lua" -L "$tc/filters/dnd-layout.lua" 2>/dev/null | sed "s|$PWD/||g")"

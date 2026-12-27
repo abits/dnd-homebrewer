@@ -79,13 +79,28 @@ $endif$
 $elseif(title)$
 \maketitle
 $endif$
-$if(copyright)$
 $if(chapter-right)$
-% Auf die Leerseite nach dem Titel, unten
+% Leerseite nach dem Titel
 \clearpage
 \thispagestyle{empty}
-\null\vfill
-{\noindent\footnotesize $copyright$\par}
+$if(logo)$
+% Mitte des Blocks (Logo samt logo-text) auf dem oberen goldenen Schnitt: 38,2 % der Seitenhöhe (ohne Beschnitt) von oben
+\noindent\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0pt,align=center,font=\DndFontChapter\Large\color{black}] at ([yshift=\dimexpr0.118\paperheight-0.236\DndBleedSize\relax]current page.center)
+    {\includegraphics[width=0.5\paperwidth]{$logo$}%
+$if(logo-text)$
+     \\[1.2em]
+     $for(logo-text)$$logo-text$$sep$\\[0.3em]$endfor$%
+$endif$
+    };
+\end{tikzpicture}
+$endif$
+$endif$
+$if(copyright)$
+$if(chapter-right)$
+\null\begin{tikzpicture}[remember picture,overlay]
+  \node[inner sep=0pt,anchor=base,font=\footnotesize] at ([yshift=\dimexpr0.87in+\DndBleedSize\relax]current page.south) {$copyright$};
+\end{tikzpicture}
 $else$
 % Am Fuß der letzten Seite. Als Hook, weil Register und Bögen ihre letzte Seite selbst abschließen
 % Höhe: knapp über der Mitte des unteren Rands, frei von der Fußzeilen-Grafik, passt so auch unter Charakterbögen und Raster

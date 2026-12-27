@@ -5,7 +5,7 @@
 --   #tags, ^block-ids, ==markiert==                        → entfernt bzw. fett
 --   > [!anhang|monster], > [!anhang|item]                  → alle verlinkten, noch nicht eingebetteten Monster/Gegenstände
 --   > [!sl], |sl an Blöcken, Bildern und Embeds, {.sl} an Überschriften → fehlt mit DND_SPIELER=1 (Spielerfassung)
---   cover: bild.jpg im Frontmatter                         → Pfad im Vault
+--   cover: bild.jpg, logo: bild.png im Frontmatter         → Pfad im Vault
 -- Dateien werden wie in Obsidian über den Dateinamen gefunden, egal in welchem Ordner.
 
 local path, system, utils = pandoc.path, pandoc.system, pandoc.utils
@@ -432,16 +432,21 @@ function Pandoc(doc)
     table.insert(stack, abs(book))
     table.insert(sources, abs(book))
   end
-  -- Coverbild wie ein Embed über den Dateinamen suchen; roh, damit LaTeX den Pfad nicht maskiert
-  if doc.meta.cover then
-    local name = utils.stringify(doc.meta.cover)
-    local file = resolve(name)
-    if file then
-      doc.meta.cover = pandoc.MetaInlines { pandoc.RawInline("latex", file) }
-    else
-      warn("Coverbild nicht gefunden: " .. name, { "cover:" })
-      doc.meta.cover = nil
+  -- Coverbild und Logo wie ein Embed über den Dateinamen suchen; roh, damit LaTeX den Pfad nicht maskiert
+  for key, label in pairs { cover = "Coverbild", logo = "Logo" } do
+    if doc.meta[key] then
+      local name = utils.stringify(doc.meta[key])
+      local file = resolve(name)
+      if file then
+        doc.meta[key] = pandoc.MetaInlines { pandoc.RawInline("latex", file) }
+      else
+        warn(label .. " nicht gefunden: " .. name, { key .. ":" })
+        doc.meta[key] = nil
+      end
     end
+  end
+  if doc.meta.logo and not doc.meta["chapter-right"] then
+    warn("logo braucht chapter-right: true, sonst fehlt die Leerseite dafür", { "logo:" })
   end
   doc.blocks = fill_appendix(process(strip_sl(doc.blocks)))
   doc.blocks = doc.blocks:walk {
