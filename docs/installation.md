@@ -43,7 +43,7 @@ jobs:
   pdf:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: abits/dnd-homebrewer@v1
         with:
           books: books/*.md      # eine oder mehrere Buch-Notizen, Globs erlaubt
@@ -54,7 +54,7 @@ jobs:
           # fassungen: bildschirm druck spieler   # optional: mehrere Fassungen in einem Lauf
           # release: true        # optional: Prüfung vor der Veröffentlichung, kein PDF
           # version: v1.0        # optional: Version auf der Titelseite
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pdfs
           path: _build/*.pdf

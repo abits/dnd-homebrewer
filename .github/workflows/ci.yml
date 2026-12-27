@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
@@ -41,14 +41,14 @@ jobs:
       - name: PDF aus den in Obsidian eingefügten Vorlagen
         run: docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_OUT=_build/obsidian-pdf dnd-homebrewer:ci "_build/obsidian/start/books/Probe Buch.md"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: obsidian-screenshots
           path: _build/obsidian/screenshots
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pdfs
           path: _build/**/*.pdf

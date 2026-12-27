@@ -24,12 +24,12 @@ just docker examples/vault/books/turm-der-asche.md   # → _build/turm-der-asche
 Als GitHub Action in deinem Vault-Repo:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: abits/dnd-homebrewer@v1        # immer das neueste 1.x
   with:
     books: books/*.md
     lang: de                           # optional, überschreibt lang im Frontmatter
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   with:
     name: pdf
     path: _build/*.pdf
