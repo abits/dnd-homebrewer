@@ -1,5 +1,5 @@
 % Pandoc template for rpgtex (dndbook). The variables come from the frontmatter of the book note.
-\documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,$if(chapter-right)$openright$else$openany$endif$,nodeprecatedcode$if(print)$,bg=print$elseif(bg)$,bg=$bg$$endif$]{dndbook}
+\documentclass[10pt,$if(papersize)$$papersize$$else$a4$endif$paper,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,$if(chapter-right)$openright$else$openany$endif$,nodeprecatedcode$if(print)$,bg=print$elseif(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,booktabs,array,calc}
 \usepackage{multicol,fontawesome5}

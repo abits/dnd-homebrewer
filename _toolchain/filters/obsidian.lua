@@ -1,6 +1,6 @@
 -- Resolve Obsidian features for the PDF:
 --   ![[Note]], ![[Note#Section]], ![[Note#^block]]       → content is embedded (recursively)
---   ![[image.png]], ![[image.png|300]], ![[image.png|wide]] → image from the vault
+--   ![[image.png]], ![[image.png|300]], ![[image.png|wide]], ![[image.png|landscape]] → image from the vault
 --   [[Note]], [[Note#Section|text]]                      → cross-reference with page number if in the book, else text
 --   #tags, ^block-ids, ==highlight==                     → removed, or bold
 --   > [!appendix|monster], > [!appendix|item]            → all linked monsters/items that are not embedded yet
@@ -17,7 +17,7 @@ local index      -- lower-case file name -> list of paths
 -- Texts the toolchain itself writes into the PDF, depending on lang: of the book note (default: English)
 local TEXT = { de = { page = "S.", missing = "Fehlt" }, en = { page = "p.", missing = "Missing" } }
 local T = TEXT.en
-local ids = {}   -- link targets that exist in the book
+local ids = {}   -- link targets that exist in the book -> label to link to (or true: the ID itself)
 local stack = {} -- current chain of embeds, to detect cycles
 local sources = {} -- all notes read, in book order, for messages with file and line
 
@@ -229,7 +229,9 @@ local function embed_note(target)
 
   local nid = "n-" .. nslug
   if frag == "" and not ids[nid] then
-    ids[nid] = true
+    -- The label of the Div comes before the page break of a chapter, so links go to the heading
+    local h = blocks[1]
+    ids[nid] = h and h.t == "Header" and h.identifier ~= "" and h.identifier or true
     return pandoc.Blocks { pandoc.Div(blocks, pandoc.Attr(nid)) }
   end
   return blocks
@@ -250,6 +252,7 @@ local function image(img)
       "\\DndWideBegin\\centering\\includegraphics[width=\\textwidth,height=0.45\\textheight,keepaspectratio]{"
       .. file .. "}\\DndWideEnd")
   end
+  if opt == "landscape" then return nil, pandoc.RawBlock("latex", "\\DndLandscape{" .. file .. "}") end
   local w = opt:match("^(%d+)")
   if w then img.attributes.width = w .. "px" end
   return img
@@ -400,6 +403,7 @@ local function link(l)
     text = pandoc.Inlines { pandoc.Str(frag ~= "" and frag:gsub("^%^", "") or path.filename(note)) }
   end
   if not ids[id] then return text end -- not in the book: text only
+  if ids[id] ~= true then id = ids[id] end
   return pandoc.Inlines {
     pandoc.Link(text, "#" .. id),
     pandoc.RawInline("latex", "~(" .. T.page .. "~\\pageref{" .. id .. "})"),

@@ -25,6 +25,7 @@ Every feature appears in the example vault; [`examples/vault/README.md`](../exam
 | Cross-reference | `[[Note#Section\|text]]` | `\hyperref` + page number | ✓ |
 | Image | `![[image.png]]`, `![[image.png\|300]]` | `\includegraphics` | ✓ |
 | Full-width image/map | `![[map.png\|wide]]` | `\DndWideBegin` (float or in place) | ✓ |
+| Landscape image/map on its own page | `![[map.png\|landscape]]` | `\DndLandscape` | ✓ |
 | Placeholder for image/map | `> [!placeholder\|map wide 9cm] Title` | `\DndPlaceholder` (TikZ), list "Missing Art" | ✓ |
 | Do not print | `%% … %%` | – | ✓ |
 | Printer-friendly version | `bg: print` | class option `bg` | ✓ |
@@ -89,7 +90,10 @@ With `dropcap: true` in the book note, the first paragraph of every chapter star
 ![[tower-cellar.png]]          ← as wide as the column (scaled down, never up)
 ![[goblin-hexer.jpg|200]]     ← 200 px wide (Obsidian syntax, ≈ 2 inches)
 ![[region-map.png|wide]]    ← across both columns, at the top or bottom of the page
+![[region-map.png|landscape]] ← rotated, on a page of its own
 ```
+
+With `landscape`, the image fills a page of its own without a footer. Its bottom edge points to the right page edge, so readers turn the book. In the book note, put it between two chapters to place it before a chapter.
 
 If an image stands alone in its paragraph, the toolchain centers it in the column without an indent, with a little space to the text above and below. An image in the middle of the text stays where it is.
 
