@@ -37,7 +37,7 @@ As a GitHub Action in your vault repo:
     path: _build/*.pdf
 ```
 
-`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.10.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `editions`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
+`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.11.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `editions`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
 
 For a new vault of your own there is a [starter kit](docs/installation.md#starter-kit-for-a-new-vault) with templates, shortcuts and a workflow.
 
@@ -55,17 +55,17 @@ For a new vault of your own there is a [starter kit](docs/installation.md#starte
 
 ## Version
 
-Current: **v1.10.0** (image `ghcr.io/abits/dnd-homebrewer:v1.10.0`, action `abits/dnd-homebrewer@v1`).
+Current: **v1.11.0** (image `ghcr.io/abits/dnd-homebrewer:v1.11.0`, action `abits/dnd-homebrewer@v1`).
 
-Coming with the next release (already in `main`, not in `@v1` yet):
+New in v1.11.0:
 
 - Everything is in English now: messages, inputs of the action, starter kit, templates and example adventure
 - English names for blocks, options and commands: `[!gm]`, `[!appendix|monster]`, `[!legal|srd-only]`, `--player`, `--editions "screen print player"`, `--book`, `just player`, `just all`, `just note`, `PalMeadow` … The German names still work, see [Usage](docs/usage.md#older-german-names)
 - The character sheet has English keys and labels
 - **Legal notice and character sheet follow `lang`.** A German book without `lang: de` in the book note gets them in English now
-- `just note` and the new `publish.yml` in the starter kit need the next release; until then, copy the starter kit from the tag `v1.10.0`
+- `dnd-callouts.css` has colors for the new block names. If you use them in an existing vault, copy the file again
 
-New in v1.10.0:
+v1.10.0:
 
 - `cover-logo: image.png` places a wordmark above the title on the title page, see [Usage](docs/usage.md#frontmatter-options)
 - `logo-text` also works without `logo`
