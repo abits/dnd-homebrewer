@@ -105,6 +105,7 @@ Builds only this note (`note`) as a PDF, with the language, colors and variables
 | Spells | Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer | Casting Time, Range, Components, Duration |
 | Cross-references | "(S. 12)" | "(p. 12)" |
 | Missing embeds | [Fehlt: …] | [Missing: …] |
+| Sorting of the index | German (ä like a, ß like ss) | English |
 | Hyphenation (babel patterns), quotation marks | German ("Kon-sti-tu-ti-ons-ret-tungs-wurf") | English |
 
 If the hyphenation patterns of a language are missing (local TeX installation without `hyphen-german`), LaTeX typesets without hyphenation. `dnd-build` then prints a warning; with `DND_STRICT=1` it stops. The Docker image includes German and English.

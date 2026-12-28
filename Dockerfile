@@ -7,7 +7,7 @@ FROM pandoc/latex:3.14-ubuntu
 RUN pkgs="bookman courier gillius kpfonts initials cfr-initials \
       babel-german contour enumitem environ fontaxes gensymb hang lettrine lipsum \
       multitoc numprint pdfcol ragged2e sttools tcolorbox tikzfill titlesec tocloft \
-      trimspaces xkeyval fontawesome5 makeindex hyphen-german hyphen-english augie" \
+      trimspaces xkeyval fontawesome5 hyphen-german hyphen-english augie" \
  && for repo in https://mirror.ctan.org/systems/texlive/tlnet \
                 https://ftp.fau.de/ctan/systems/texlive/tlnet \
                 https://mirrors.mit.edu/CTAN/systems/texlive/tlnet; do \
@@ -16,8 +16,9 @@ RUN pkgs="bookman courier gillius kpfonts initials cfr-initials \
     done \
  && [ -n "$ok" ]
 
+# xindy sorts the index (makeindex cannot handle umlauts)
 RUN apt-get update \
- && apt-get install -y --no-install-recommends just \
+ && apt-get install -y --no-install-recommends just xindy \
  && rm -rf /var/lib/apt/lists/*
 
 LABEL org.opencontainers.image.source="https://github.com/abits/dnd-homebrewer" \

@@ -4,7 +4,7 @@ As of December 17, 2026, image `ghcr.io/abits/dnd-homebrewer:v1.1.0`, rpgtex com
 
 ## What is where?
 
-- **Image**: base image `pandoc/latex:3.14-ubuntu`, additional TeX Live packages, `just`, and `_toolchain/` (own code + rpgtex). `examples/`, `tests/` and `docs/` are **not** in the image.
+- **Image**: base image `pandoc/latex:3.14-ubuntu`, additional TeX Live packages, `just`, `xindy`, and `_toolchain/` (own code + rpgtex). `examples/`, `tests/` and `docs/` are **not** in the image.
 - **Repo**: also contains the example vault, tests and docs.
 
 ## Overview
@@ -21,6 +21,7 @@ As of December 17, 2026, image `ghcr.io/abits/dnd-homebrewer:v1.1.0`, rpgtex com
 | Pandoc | Image (base) | GPL-2.0-or-later | ✓ with a note | Distributing GPL binaries requires access to the source: links to [jgm/pandoc](https://github.com/jgm/pandoc) and [pandoc/dockerfiles](https://github.com/pandoc/dockerfiles) in NOTICE. Common and sufficient for an unmodified upstream image, but strictly speaking a gray area |
 | Ubuntu base | Image (base) | various free licenses | ✓ | `/usr/share/doc/*/copyright` stays in the image |
 | `just` | Image | CC0-1.0 | ✓ | none |
+| `xindy` with GNU CLISP | Image | GPL-2.0-or-later | ✓ | unmodified Ubuntu packages, named in NOTICE |
 | Example vault: texts, adventure, NPCs, spells, items, images | Repo | own → CC BY 4.0 | ✓ | `examples/vault/LICENSE` added (fits the SRD, which is CC BY 4.0 itself) |
 | Example vault: `Cellar Rat Swarm` | Repo | is the *Swarm of Rats* from the [SRD 5.1](https://dnd.wizards.com/resources/systems-reference-document), CC BY 4.0 | ✓ with attribution | SRD attribution in NOTICE, README and `examples/vault/LICENSE`. The vault README used to say "no official monsters"; that was wrong and has been corrected |
 | SRD elements: *Nimble Escape*, *Keen Smell*, standard text for legendary actions, spell names (*minor illusion*, *thaumaturgy*, *fire bolt* …), German rules terms in the filters and tests (RK, TP, HG) | Repo | SRD 5.1 or [German SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1_DE.pdf), CC BY 4.0 | ✓ with attribution | as above. *hex* is a spell name from the PHB; a mere name is not a problem |

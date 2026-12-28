@@ -456,7 +456,7 @@ Ash has been falling in $[place] for three winters.     ← "Ashford", also in e
 a broken [ember seal]{.idx}                             ← entry in the index at the end of the book
 ```
 
-Icon names as on [fontawesome.com](https://fontawesome.com/v5/search), with `_` instead of `-`. An index is only created if at least one `{.idx}` occurs. Obsidian shows `$[place]` and `[ember seal]{.idx}` as raw text; that is the price of variables without a plugin.
+Icon names as on [fontawesome.com](https://fontawesome.com/v5/search), with `_` instead of `-`. An index is only created if at least one `{.idx}` occurs. [xindy](https://ctan.org/pkg/xindy) sorts it by the rules of the book language (`lang`), so with `lang: de` "Mühlhof" comes before "Mutter", and puts a letter above each group. Obsidian shows `$[place]` and `[ember seal]{.idx}` as raw text; that is the price of variables without a plugin.
 
 ## Limits
 
