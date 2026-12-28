@@ -46,6 +46,7 @@ bg: full
 | `bg` | `full`, `print`, `none` | Parchment background and footer graphic; `print` is the printer-friendly variant | ✓ |
 | `print` | `true` | Print edition: `bg: print` plus bleed, see [Print edition](#print-edition) | ✓ |
 | `bleed` | length, e.g. `3mm`, `0.125in` | Bleed of the print edition (default `3mm`) | ✓ |
+| `papersize` | `a4`, `letter` | Paper size (default `a4`), as in Pandoc | ✓ |
 | `toc` | `true` | Table of contents in rpgtex style, after the title page | ✓ |
 | `dropcap` | `true`, `false` | Drop cap and small caps at the start of the first paragraph of every chapter | ✓ |
 | `chapter-right` | `true` | Table of contents, chapters, appendices and character sheets always start on an odd (right-hand) page, with a blank page before them if needed. After the title page there is always one | ✓ |
@@ -131,7 +132,7 @@ The print edition is for the print shop (copy shop, online printing, print on de
 - **Bleed**: the paper is 3 mm larger on all sides, with the page in the middle. Everything that reaches the page edge (cover image, footer graphic, with `bg: full` also the background) runs into the bleed, so that no white slivers remain after cutting.
 - The PDF contains a **TrimBox** (final size) and a **BleedBox** (with bleed). They tell the print shop where to cut. There are no crop marks; most print shops do not want them.
 
-The final size remains US Letter (216 × 279 mm), as in rpgtex. Many print shops ask for 3 mm of bleed, print-on-demand services for roleplaying games often for 0.125 inches; set this in the book note with `bleed: 0.125in`. If you only ever want the print edition, write `print: true` in the frontmatter. `DND_PRINT=1` works like `--print`; in the GitHub Action it is `print: true`.
+The final size is A4 (210 × 297 mm), or US Letter (216 × 279 mm) with `papersize: letter`. Many print shops ask for 3 mm of bleed, print-on-demand services for roleplaying games often for 0.125 inches; set this in the book note with `bleed: 0.125in`. If you only ever want the print edition, write `print: true` in the frontmatter. `DND_PRINT=1` works like `--print`; in the GitHub Action it is `print: true`.
 
 ### Player edition
 

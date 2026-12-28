@@ -233,6 +233,8 @@
     \DndSheetHeadTwo\end{tcolorbox}\end{minipage}\par\vspace{2pt}}
 \newcommand{\DndSheetColW}{.325\textwidth}\newcommand{\DndSheetColA}{.345\textwidth}\newcommand{\DndSheetColB}{.315\textwidth}
 \newcommand{\DndSheetListFont}{\fontsize{7.6}{11.1}\selectfont\setlength{\parskip}{0pt}}
+% The box heights add up to a US Letter page; the last box of every column takes up the difference to other paper sizes
+\newcommand{\DndSheetX}{\dimexpr\textheight-10.1in\relax}
 % shrink names that are too long to the box width instead of wrapping them
 \newcommand{\DndSheetFit}[1]{\sbox0{#1}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi}
 \newcommand{\DndSheetPageOne}{%
@@ -247,7 +249,7 @@
       \DndSheetText[height=8.3cm]{\DndSheetT{Fertigkeiten}{Skills}}{\DndSheetListFont\DndSheetGet{skills}}%
     \end{minipage}\par
     \DndSheetPill{\DndSheetGet{passive}}{\DndSheetT{Passive Weisheit (Wahrnehmung)}{Passive Wisdom (Perception)}}%
-    \DndSheetText[height from=8.4cm to 20cm]{\DndSheetT{Andere Übungen und Sprachen}{Other Proficiencies \& Languages}}{\DndSheetGet{otherprof}}%
+    \DndSheetText[height from={8.4cm+\DndSheetX} to 20cm]{\DndSheetT{Andere Übungen und Sprachen}{Other Proficiencies \& Languages}}{\DndSheetGet{otherprof}}%
   \end{minipage}\hfill
   \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
     \begin{tcolorbox}[dnd sheet, colback=PalDarkParchment, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
@@ -262,7 +264,7 @@
       \begin{tabularx}{\linewidth}{@{}>{\DndSheetHand\raggedright\arraybackslash}X >{\DndSheetHand}c >{\DndSheetHand\raggedright\arraybackslash}p{.4\linewidth}@{}}
       {\DndSheetLabelFont NAME} & {\DndSheetLabelFont BONUS} & {\DndSheetLabelFont \DndSheetT{SCHADEN/ART}{DAMAGE/TYPE}}\\\hline
       \DndSheetGet{attacks}\end{tabularx}}%
-    \DndSheetText[height from=8.1cm to 20cm]{\DndSheetT{Ausrüstung}{Equipment}}{\begin{minipage}[t]{.9cm}\vspace{0pt}\DndSheetCoin{\DndSheetT{KM}{CP}}{km}\DndSheetCoin{\DndSheetT{SM}{SP}}{sm}\DndSheetCoin{\DndSheetT{EM}{EP}}{em}\DndSheetCoin{\DndSheetT{GM}{GP}}{gm}\DndSheetCoin{\DndSheetT{PM}{PP}}{pm}\end{minipage}\hfill
+    \DndSheetText[height from={8.1cm+\DndSheetX} to 20cm]{\DndSheetT{Ausrüstung}{Equipment}}{\begin{minipage}[t]{.9cm}\vspace{0pt}\DndSheetCoin{\DndSheetT{KM}{CP}}{km}\DndSheetCoin{\DndSheetT{SM}{SP}}{sm}\DndSheetCoin{\DndSheetT{EM}{EP}}{em}\DndSheetCoin{\DndSheetT{GM}{GP}}{gm}\DndSheetCoin{\DndSheetT{PM}{PP}}{pm}\end{minipage}\hfill
       \begin{minipage}[t]{\dimexpr\linewidth-1.1cm}\vspace{0pt}\DndSheetVal{equipment}\end{minipage}}%
   \end{minipage}\hfill
   \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
@@ -272,7 +274,7 @@
       \DndSheetText[height=2.1cm]{\DndSheetT{Bindungen}{Bonds}}{\DndSheetVal{bonds}}%
       \DndSheetText[height=2.1cm]{\DndSheetT{Makel}{Flaws}}{\DndSheetVal{flaws}}%
     \end{tcolorbox}%
-    \DndSheetText[height from=11.8cm to 20cm]{\DndSheetT{Merkmale und Fähigkeiten}{Features \& Traits}}{\DndSheetGet{features}}%
+    \DndSheetText[height from={11.8cm+\DndSheetX} to 20cm]{\DndSheetT{Merkmale und Fähigkeiten}{Features \& Traits}}{\DndSheetGet{features}}%
   \end{minipage}}
 \newcommand{\DndSheetBoxes}{\foreach\i in {1,2,3}{\,\tikz[baseline=-.6ex]\draw[DndSheetLine, fill=white] (0,0) circle (3pt);}}
 \newcommand{\DndSheetCoin}[2]{\tikz\node[draw=DndSheetLine, rounded corners=3pt, minimum width=.8cm, minimum height=.55cm, inner sep=1pt, align=center, fill=white, fill opacity=.55, text opacity=1]
@@ -281,14 +283,14 @@
   \def\DndSheetHeadTwo{\DndSheetField{\DndSheetT{Augen}{Eyes}}{\DndSheetGet{eyes}}\hfill\DndSheetField{\DndSheetT{Haut}{Skin}}{\DndSheetGet{skin}}\hfill
     \DndSheetField{\DndSheetT{Haare}{Hair}}{\DndSheetGet{hair}}}%
   % the last box on the right reaches the bottom of the page
-  \DndSheetIf{spells}{\tcbset{dnd sheet mf/.style={}}}{\tcbset{dnd sheet mf/.style={height from=15.15cm to 20cm}}}%
-  \DndSheetIf{morefeatures}{\tcbset{dnd sheet sp/.style={}}}{\tcbset{dnd sheet sp/.style={height from=15.15cm to 30cm}}}%
+  \DndSheetIf{spells}{\tcbset{dnd sheet mf/.style={}}}{\tcbset{dnd sheet mf/.style={height from={15.15cm+\DndSheetX} to 20cm}}}%
+  \DndSheetIf{morefeatures}{\tcbset{dnd sheet sp/.style={}}}{\tcbset{dnd sheet sp/.style={height from={15.15cm+\DndSheetX} to 30cm}}}%
   \DndSheetIf{spells}{\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\DndSheetIf{morefeatures}
-    {\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\tcbset{dnd sheet bs/.style={height from=22.9cm to 30cm}}}}%
+    {\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\tcbset{dnd sheet bs/.style={height from={22.9cm+\DndSheetX} to 30cm}}}}%
   \DndSheetHead{\DndSheetT{Alter}{Age}}{age}{\DndSheetT{Größe}{Height}}{height}{\DndSheetT{Gewicht}{Weight}}{weight}%
   \noindent\begin{minipage}[t]{\DndSheetColW}\vspace{0pt}
     \DndSheetText[height from=10.5cm to 20cm]{\DndSheetT{Aussehen}{Character Appearance}}{\DndSheetGet{appearance}}%
-    \DndSheetText[height from=12.15cm to 20cm]{\DndSheetT{Verbündete und Organisationen}{Allies \& Organizations}}{\DndSheetGet{allies}}%
+    \DndSheetText[height from={12.15cm+\DndSheetX} to 20cm]{\DndSheetT{Verbündete und Organisationen}{Allies \& Organizations}}{\DndSheetGet{allies}}%
     \DndSheetIf{treasure}{\DndSheetText{\DndSheetT{Schätze}{Treasure}}{\DndSheetGet{treasure}}}{}%
   \end{minipage}\hfill
   \begin{minipage}[t]{\dimexpr\textwidth-\DndSheetColW-.25cm}\vspace{0pt}

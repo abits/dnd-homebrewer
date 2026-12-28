@@ -37,7 +37,7 @@ As a GitHub Action in your vault repo:
     path: _build/*.pdf
 ```
 
-`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.11.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `editions`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
+`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.12.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `editions`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
 
 For a new vault of your own there is a [starter kit](docs/installation.md#starter-kit-for-a-new-vault) with templates, shortcuts and a workflow.
 
@@ -55,9 +55,14 @@ For a new vault of your own there is a [starter kit](docs/installation.md#starte
 
 ## Version
 
-Current: **v1.11.0** (image `ghcr.io/abits/dnd-homebrewer:v1.11.0`, action `abits/dnd-homebrewer@v1`).
+Current: **v1.12.0** (image `ghcr.io/abits/dnd-homebrewer:v1.12.0`, action `abits/dnd-homebrewer@v1`).
 
-New in v1.11.0:
+New in v1.12.0:
+
+- **A4 is the default paper size now.** Page breaks shift, so look through your book once. For US Letter as before, write `papersize: letter` in the book note, see [Usage](docs/usage.md#frontmatter-options)
+- The character sheet fills the page on either paper size
+
+v1.11.0:
 
 - Everything is in English now: messages, inputs of the action, starter kit, templates and example adventure
 - English names for blocks, options and commands: `[!gm]`, `[!appendix|monster]`, `[!legal|srd-only]`, `--player`, `--editions "screen print player"`, `--book`, `just player`, `just all`, `just note`, `PalMeadow` … The German names still work, see [Usage](docs/usage.md#older-german-names)
