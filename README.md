@@ -61,6 +61,8 @@ New in v1.12.0:
 
 - **A4 is the default paper size now.** Page breaks shift, so look through your book once. For US Letter as before, write `papersize: letter` in the book note, see [Usage](docs/usage.md#frontmatter-options)
 - The character sheet fills the page on either paper size
+- `![[map.png|landscape]]` sets an image or map rotated on a page of its own, see [Layout features](docs/layout-features.md#images-and-maps)
+- A link to a whole note shows the page of its chapter heading, no longer the page before it
 
 v1.11.0:
 

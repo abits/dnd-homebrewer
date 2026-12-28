@@ -326,6 +326,11 @@
   \def\DndGridN{#1}\ifx\DndGridN\@empty\else\DndGridCount#1\relax\fi
   \noindent\hfil\csname DndGrid@#2\endcsname\hfil\par
   \clearpage\DndSheetClose}
+% Landscape image or map (![[map.png|landscape]]) on a page of its own, bottom edge towards the right page edge
+\newcommand{\DndLandscape}[1]{%
+  \DndSheetOpen[\clearpage]\thispagestyle{empty}\noindent
+  \vbox to \textheight{\vfil\hbox to \textwidth{\hfil\includegraphics[angle=90,width=\textwidth,totalheight=\textheight,keepaspectratio]{#1}\hfil}\vfil}\par
+  \clearpage\DndSheetClose}
 \newcommand{\DndGrid@square}{\begin{tikzpicture}[x=1pt, y=1pt]
   \ifx\DndGridN\@empty
     \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathtruncatemacro\DndGx{floor(\DndGridW/\DndGs)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs)}

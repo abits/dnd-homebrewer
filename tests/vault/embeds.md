@@ -8,6 +8,8 @@ Vorher ![[Kapitel#^block-b]] nachher.
 
 ![[bild.png|wide]]
 
+![[bild.png|landscape]]
+
 ![[Gibtsnicht]]
 
 %% Kommentar, %% sichtbar.
