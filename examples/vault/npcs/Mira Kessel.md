@@ -1,12 +1,12 @@
 ---
-tags: [nsc, aschenfurt]
+tags: [npc, ashford]
 ---
 
-**Mira Kessel** (neutral gut, zwergische Gemeine) ist die Schmiedin von Aschenfurt. Sie ist misstrauisch gegenüber Fremden, aber pragmatisch. Ihr Bruder ging vor einem Monat zum Turm und kehrte nicht zurück.
+**Mira Kessel** (neutral good, dwarf commoner) is the blacksmith of Ashford. She is wary of strangers, but pragmatic. Her brother went to the tower a month ago and never came back.
 
-- **Ziel:** Ihren Bruder finden, lebendig oder tot.
-- **Wissen:** Sie hat gesehen, dass die Goblins nachts Kohle zum Turm schleppen.
-- **Angebot:** Sie schärft Waffen kostenlos und verkauft Schilde zum halben Preis.
+- **Goal:** Find her brother, dead or alive.
+- **Knowledge:** She has seen the goblins haul coal to the tower at night.
+- **Offer:** She sharpens weapons for free and sells shields at half price.
 
 > [!quote]
-> „Bringt mir meinen Bruder zurück. Den Rest von dem Turm könnt ihr meinetwegen einreißen.“
+> “Bring me back my brother. As for the rest of that tower, tear it down for all I care.”

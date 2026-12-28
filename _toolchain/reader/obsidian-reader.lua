@@ -1,20 +1,20 @@
--- Pandoc Custom Reader für Obsidian-Notizen mit Homebrewery-artigen Callouts.
--- Bereitet den Rohtext zeilenweise auf und übergibt ihn dann an Pandocs Markdown-Reader.
--- Grund: Homebrewery wertet Zeile für Zeile aus, Pandoc absatzweise. Ohne Aufbereitung
--- würde ein Monster-Callout zu einem einzigen Absatz, und Tabellen darin gingen verloren.
+-- Pandoc custom reader for Obsidian notes with Homebrewery-style callouts.
+-- Prepares the raw text line by line and then passes it to Pandoc's Markdown reader.
+-- Reason: Homebrewery works line by line, Pandoc paragraph by paragraph. Without this step
+-- a monster callout would become a single paragraph, and tables inside it would be lost.
 --
--- Zeilen-Syntax (auch im Callout), wird zu Markdown, das die Filter erkennen:
---   :  ::  :::          Abstand            → \vspace
---   :-: Text / -: Text  Ausrichtung        → [Text]{.center} / [Text]{.right}
---   Begriff :: Text     Definition         → [Begriff]{.dt} Text
---   $[name]             Variable           → [name]{.var}
---   :fas_dice_d20:      Icon               → \faIcon{dice-d20}
+-- Line syntax (also inside callouts), turned into Markdown that the filters recognize:
+--   :  ::  :::          spacing            → \vspace
+--   :-: Text / -: Text  alignment          → [Text]{.center} / [Text]{.right}
+--   Term :: text        definition         → [Term]{.dt} text
+--   $[name]             variable           → [name]{.var}
+--   :fas_dice_d20:      icon               → \faIcon{dice-d20}
 
 local M = {}
 
 M.extensions = "markdown+wikilinks_title_after_pipe+mark-implicit_figures"
 
--- Obsidian-Kommentare %% … %% (auch mehrzeilig) entfernen.
+-- Remove Obsidian comments %% … %% (also across several lines).
 local function strip_comments(text)
   return (text:gsub("%%%%.-%%%%", ""))
 end
@@ -29,7 +29,7 @@ local function inline_syntax(s)
   return s
 end
 
--- Gibt die umgeschriebene Zeile zurück und ob sie ein eigener Absatz sein muss.
+-- Returns the rewritten line and whether it must be a paragraph of its own.
 local function line_syntax(s)
   local colons = s:match("^%s*(:+)%s*$")
   if colons then return "`\\vspace{" .. #colons .. "\\baselineskip}`{=latex}", true end
@@ -44,8 +44,8 @@ local function line_syntax(s)
   return s, false
 end
 
--- Jede Zeile einzeln umschreiben; im Callout Leerzeilen zwischen Inhaltszeilen einfügen,
--- damit jede Homebrewery-Zeile ein eigener Absatz wird. Tabellenzeilen bleiben zusammen.
+-- Rewrite each line; inside a callout, insert blank lines between content lines
+-- so that every Homebrewery line becomes its own paragraph. Table rows stay together.
 local function process_lines(text)
   local out, prev = {}, nil
   local in_fence = false
@@ -61,7 +61,7 @@ local function process_lines(text)
       body, own = line_syntax(inline_syntax(body))
       if q then
         if prev and body ~= "" and prev ~= "" and not (body:match("^|") and prev:match("^|")) then
-          -- Callout im Callout: im inneren bleiben, sonst zerfällt es nach der Kopfzeile
+          -- Callout inside a callout: stay in the inner one, otherwise it falls apart after its head line
           out[#out + 1] = body:match("^>") and prev:match("^>") and "> >" or ">"
         end
         out[#out + 1] = "> " .. body
@@ -85,8 +85,8 @@ function M.read(text, opts)
   return pandoc.read(M.preprocess(text), M.extensions, opts)
 end
 
--- "datei:zeile: " der ersten noch nicht gemeldeten Stelle, an der eine der Zeichenketten steht, sonst "".
--- files: gelesene Notizen in Buchreihenfolge. Kommentare zählen nicht, sie kommen nicht ins Buch.
+-- "file:line: " of the first spot not reported yet that contains one of the strings, otherwise "".
+-- files: notes read, in book order. Comments do not count, they are not in the book.
 local reported = {}
 function M.locate(files, needles)
   local last = ""
@@ -115,7 +115,7 @@ function M.locate(files, needles)
   return last
 end
 
--- Einstiegspunkt für `pandoc -f obsidian-reader.lua`
+-- Entry point for `pandoc -f obsidian-reader.lua`
 function Reader(input, opts)
   return M.read(tostring(input), opts)
 end

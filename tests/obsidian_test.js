@@ -1,6 +1,6 @@
-// Öffnet Kopien der Beispiel-Vaults in der echten Obsidian-App und prüft, was der Pandoc-Teil nicht sehen kann:
-// Links laut Obsidian, Darstellung in der Leseansicht, CSS-Snippet und das Einfügen der Vorlagen.
-// Aufruf über tests/obsidian.sh
+// Opens copies of the example vaults in the real Obsidian app and checks what the Pandoc part cannot see:
+// links according to Obsidian, rendering in the reading view, the CSS snippet and inserting the templates.
+// Run it through tests/obsidian.sh
 const { chromium } = require('playwright-core');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -12,7 +12,7 @@ const out = path.join(root, '_build/obsidian');
 let failed = 0;
 
 function report(name, problems) {
-  console.log(problems.length ? `FEHLER: ${name}` : `ok: ${name}`);
+  console.log(problems.length ? `FAILED: ${name}` : `ok: ${name}`);
   for (const p of problems) console.log(`    ${p}`);
   failed += problems.length ? 1 : 0;
 }
@@ -24,10 +24,10 @@ async function waitFor(what, fn, ms = 30000) {
     if (value) return value;
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error(`Zeit abgelaufen: ${what}`);
+  throw new Error(`Timed out: ${what}`);
 }
 
-// Startet Obsidian mit eigenem Profil, damit nie ein echter Vault berührt wird
+// Starts Obsidian with its own profile, so that a real vault is never touched
 async function withObsidian(vault, test) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-'));
   fs.mkdirSync(path.join(home, 'obsidian'));
@@ -40,15 +40,15 @@ async function withObsidian(vault, test) {
   for (const s of [app.stdout, app.stderr]) s.on('data', (d) => log.push(String(d)));
   let browser;
   try {
-    const url = await waitFor('Start von Obsidian', () => /DevTools listening on (ws:\S+)/.exec(log.join(''))?.[1]);
+    const url = await waitFor('Obsidian to start', () => /DevTools listening on (ws:\S+)/.exec(log.join(''))?.[1]);
     browser = await chromium.connectOverCDP(url);
-    const page = await waitFor('Obsidian-Fenster', () => browser.contexts()[0].pages()[0]);
+    const page = await waitFor('the Obsidian window', () => browser.contexts()[0].pages()[0]);
     await page.waitForFunction(() => window.app?.workspace?.layoutReady
       && app.vault.getMarkdownFiles().every((f) => app.metadataCache.unresolvedLinks[f.path]));
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     await test(page);
-    report('keine Skriptfehler', errors);
+    report('no script errors', errors);
   } catch (e) {
     console.log(log.join(''));
     throw e;
@@ -62,11 +62,11 @@ async function withObsidian(vault, test) {
 
 async function checkLinks(page) {
   const unresolved = await page.evaluate(() => app.metadataCache.unresolvedLinks);
-  report('alle Links und Embeds aufgelöst', Object.entries(unresolved)
+  report('all links and embeds resolved', Object.entries(unresolved)
     .flatMap(([file, links]) => Object.keys(links).map((l) => `${file}: ${l}`)));
 }
 
-// Leseansicht einer Notiz: Callouts, Farben aus dem Snippet, Embeds, Bilder, keine Markdown-Reste
+// Reading view of a note: callouts, colors from the snippet, embeds, images, no leftover Markdown
 async function checkNote(page, file, colors, shots) {
   await page.evaluate(async (file) => {
     await app.workspace.getLeaf(false).openFile(app.vault.getAbstractFileByPath(file),
@@ -78,37 +78,37 @@ async function checkNote(page, file, colors, shots) {
 
   const look = () => page.evaluate(({ want, colors }) => {
     const view = document.querySelector('.workspace-leaf.mod-active .markdown-reading-view');
-    if (!view) return ['keine Leseansicht'];
+    if (!view) return ['no reading view'];
     const problems = [];
     for (const [type, n] of Object.entries(want)) {
       const found = view.querySelectorAll(`.callout[data-callout="${CSS.escape(type)}"]`);
-      if (found.length < n) problems.push(`[!${type}]: ${found.length} von ${n} als Callout dargestellt`);
+      if (found.length < n) problems.push(`[!${type}]: ${found.length} of ${n} rendered as a callout`);
       for (const el of found) {
         const color = getComputedStyle(el).getPropertyValue('--callout-color').trim();
-        if (colors[type] && color !== colors[type]) { problems.push(`[!${type}]: Farbe ${color} statt ${colors[type]}`); break; }
-        // Passt das Format der Farbe nicht zur Obsidian-Version, bleibt der Hintergrund durchsichtig
-        if (getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)') { problems.push(`[!${type}]: Farbe kommt nicht an`); break; }
+        if (colors[type] && color !== colors[type]) { problems.push(`[!${type}]: color ${color} instead of ${colors[type]}`); break; }
+        // If the color format does not fit the Obsidian version, the background stays transparent
+        if (getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)') { problems.push(`[!${type}]: color has no effect`); break; }
       }
     }
     for (const el of view.querySelectorAll('.internal-embed')) {
       const img = el.querySelector('img');
-      if (!el.classList.contains('is-loaded') || el.classList.contains('mod-empty') || (img && !img.naturalWidth)) problems.push(`Embed nicht geladen: ${el.getAttribute('src')}`);
+      if (!el.classList.contains('is-loaded') || el.classList.contains('mod-empty') || (img && !img.naturalWidth)) problems.push(`Embed not loaded: ${el.getAttribute('src')}`);
     }
     const rest = view.innerText.match(/^\s*(\[!\w|!\[\[|\|? *:?-+:? *\|).*$/m);
-    if (rest) problems.push(`Markdown nicht dargestellt: ${rest[0]}`);
+    if (rest) problems.push(`Markdown not rendered: ${rest[0]}`);
     return problems;
   }, { want, colors });
-  // Obsidian rendert nach und nach: warten, bis nichts mehr fehlt, sonst den letzten Stand melden
+  // Obsidian renders bit by bit: wait until nothing is missing, otherwise report the last state
   let problems;
   await waitFor(file, async () => !(problems = await look()).length, 10000).catch(() => {});
-  report(`Leseansicht ${file}`, problems);
+  report(`reading view ${file}`, problems);
   await page.screenshot({ path: path.join(shots.dir, `${file.replace(/[/ ]/g, '_').replace(/\.md$/, '')}.png`) });
 }
 
-// Vorlage so einfügen wie ein Mensch: Notiz anlegen, Befehl aufrufen, Namen tippen, Enter
+// Insert a template the way a person does: create a note, call the command, type the name, Enter
 async function insertTemplate(page, vault, name) {
-  const title = `Probe ${name}`;
-  const file = `${name === 'Buch' ? 'books' : 'adventures'}/${title}.md`;
+  const title = `Test ${name}`;
+  const file = `${name === 'Book' ? 'books' : 'adventures'}/${title}.md`;
   await page.evaluate(async (file) => {
     const note = await app.vault.create(file, '');
     await app.workspace.getLeaf(false).openFile(note, { state: { mode: 'source' }, active: true });
@@ -118,10 +118,10 @@ async function insertTemplate(page, vault, name) {
   await page.locator('.prompt-input').fill(name);
   await page.locator('.suggestion-item.is-selected', { hasText: name }).waitFor();
   await page.keyboard.press('Enter');
-  const want = fs.readFileSync(path.join(vault, `_vorlagen/${name}.md`), 'utf8').replaceAll('{{title}}', title).trim();
+  const want = fs.readFileSync(path.join(vault, `_templates/${name}.md`), 'utf8').replaceAll('{{title}}', title).trim();
   let got;
   await waitFor(title, () => (got = fs.readFileSync(path.join(vault, file), 'utf8').trim()) === want, 10000).catch(() => {});
-  report(`Vorlage ${name} eingefügt`, got === want ? [] : [`Inhalt weicht ab:\n${got}`]);
+  report(`template ${name} inserted`, got === want ? [] : [`content differs:\n${got}`]);
   return file;
 }
 
@@ -130,17 +130,18 @@ async function testVault(name, extra) {
   const vault = path.join(out, name);
   const shots = { vault, dir: path.join(out, 'screenshots', name) };
   fs.cpSync(path.join(root, 'examples', name), vault, { recursive: true });
-  fs.rmSync(path.join(vault, 'README.md'), { force: true }); // Doku fürs Repo, keine Notiz
+  fs.rmSync(path.join(vault, 'README.md'), { force: true }); // docs for the repo, not a note
   fs.mkdirSync(shots.dir, { recursive: true });
   const css = fs.readFileSync(path.join(vault, '.obsidian/snippets/dnd-callouts.css'), 'utf8');
-  const colors = Object.fromEntries([...css.matchAll(/data-callout="([^"]+)"\] \{ --callout-color: ([^;]+);/g)].map((m) => [m[1], m[2]]));
+  const colors = Object.fromEntries([...css.matchAll(/^(.*data-callout=.*) \{ --callout-color: ([^;]+);/gm)]
+    .flatMap((m) => [...m[1].matchAll(/data-callout="([^"]+)"/g)].map((t) => [t[1], m[2]])));
   await withObsidian(vault, async (page) => {
-    // Obsidian rendert nur den sichtbaren Teil, darum ein sehr hohes Fenster
+    // Obsidian only renders the visible part, hence a very tall window
     await page.setViewportSize({ width: 1200, height: 8000 });
     await extra?.(page, vault);
     await checkLinks(page);
     const files = await page.evaluate(() => app.vault.getMarkdownFiles().map((f) => f.path).sort());
-    for (const file of files.filter((f) => !f.startsWith('_vorlagen/'))) await checkNote(page, file, colors, shots);
+    for (const file of files.filter((f) => !f.startsWith('_templates/'))) await checkNote(page, file, colors, shots);
   });
 }
 
@@ -148,15 +149,15 @@ async function testVault(name, extra) {
   fs.rmSync(out, { recursive: true, force: true });
   await testVault('vault');
   await testVault('start', async (page, vault) => {
-    const names = fs.readdirSync(path.join(vault, '_vorlagen')).map((f) => path.basename(f, '.md'));
+    const names = fs.readdirSync(path.join(vault, '_templates')).map((f) => path.basename(f, '.md'));
     const files = [];
     for (const name of names) files.push(await insertTemplate(page, vault, name));
-    // Alle eingefügten Notizen in das Buch aus der Vorlage einbetten, daraus baut die CI ein PDF
+    // Embed all inserted notes in the book from the template, CI builds a PDF from it
     await page.evaluate(async ({ book, notes }) => {
       await app.vault.append(app.vault.getAbstractFileByPath(book), `\n\n${notes.map((n) => `![[${n}]]`).join('\n\n')}\n`);
-    }, { book: 'books/Probe Buch.md', notes: files.filter((f) => !f.startsWith('books/')).map((f) => path.basename(f, '.md')) });
-    await page.waitForFunction(() => Object.keys(app.metadataCache.resolvedLinks['books/Probe Buch.md'] || {}).length > 0);
+    }, { book: 'books/Test Book.md', notes: files.filter((f) => !f.startsWith('books/')).map((f) => path.basename(f, '.md')) });
+    await page.waitForFunction(() => Object.keys(app.metadataCache.resolvedLinks['books/Test Book.md'] || {}).length > 0);
   });
-  if (failed) { console.log(`${failed} Prüfung(en) fehlgeschlagen.`); process.exit(1); }
-  console.log('Obsidian-Teststrecke bestanden.');
+  if (failed) { console.log(`${failed} check(s) failed.`); process.exit(1); }
+  console.log('Obsidian tests passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test für scripts/srd-import.py mit erfundenen Zeilen (kein SRD-Text im Repo, kein PDF nötig)."""
+"""Test for scripts/srd-import.py with made-up lines (no SRD text in the repo, no PDF needed)."""
 import importlib.util
 import tempfile
 from pathlib import Path
@@ -16,7 +16,7 @@ AN, AT = ("Optima-BoldItalic", 9.5), ("Optima-Regular", 9.5)
 
 
 def lines(*rows):
-    """(y-Abstand, Einzug, (Schrift, Text), …); ein Stück mit x-Position beginnt eine Tabellenspalte."""
+    """(y distance, indent, (font, text), …); a piece with an x position starts a table column."""
     out, y = [], 700
     for dy, x, *runs in rows:
         y -= dy
@@ -79,7 +79,7 @@ for want in (
     "> | 1W4 | Farbe |\n> | --- | ------------- |\n> | 1–2 | Grau und matt |\n> | 3–4 | Schwarz |",
     "\n![[Rußgeist]]\n",
 ):
-    assert want in spell, f"fehlt: {want!r}\n{spell}"
+    assert want in spell, f"missing: {want!r}\n{spell}"
 for want in (
     'cr: "1/4"',
     "> **Initiative** :: +2\n",
@@ -87,9 +87,9 @@ for want in (
     "> **Sinne** :: Dunkelsicht 18 m; Passive Wahrnehmung 10\n> **Sprachen** :: –\n",
     "> ### Aktionen\n>\n> ***Rußen (Aufladung 5–6).*** Es wird dunkel.\n>\n> **Beliebig oft** :: *Licht*\n",
 ):
-    assert want in monster, f"fehlt: {want!r}\n{monster}"
+    assert want in monster, f"missing: {want!r}\n{monster}"
 
-# Vorhandene Notizen: nie doppelt, überschreiben nur mit --force
+# Existing notes: never twice, overwrite only with --force
 with tempfile.TemporaryDirectory() as d:
     vault = Path(d)
     (vault / "eigene").mkdir()

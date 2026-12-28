@@ -1,7 +1,7 @@
 name: Release
 
-# Ein Tag v1.2.3 veröffentlicht das Image als ghcr.io/abits/dnd-homebrewer:v1.2.3 und :v1.
-# action.yml zeigt auf genau dieses Image, Nutzer schreiben uses: abits/dnd-homebrewer@v1 oder @v1.2.3.
+# A tag v1.2.3 publishes the image as ghcr.io/abits/dnd-homebrewer:v1.2.3 and :v1.
+# action.yml points to exactly this image, users write uses: abits/dnd-homebrewer@v1 or @v1.2.3.
 on:
   push:
     tags: ["v*.*.*"]
@@ -18,17 +18,17 @@ jobs:
         with:
           submodules: true
 
-      - name: README auf Stand dieser Version?
+      - name: README up to date for this version?
         run: |
           grep -qF "${GITHUB_REF_NAME}" README.md || {
-            echo "::error file=README.md::${GITHUB_REF_NAME} fehlt im README. Erst README aktualisieren (Version, neue Features, Action-Beispiele), dann taggen."
+            echo "::error file=README.md::${GITHUB_REF_NAME} is missing from the README. Update the README first (version, new features, action examples), then tag."
             exit 1
           }
 
-      - name: action.yml auf dieser Version?
+      - name: action.yml on this version?
         run: |
           grep -qxF "  image: docker://ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}" action.yml || {
-            echo "::error file=action.yml::image zeigt nicht auf ${GITHUB_REF_NAME}. Erst action.yml anpassen, dann taggen."
+            echo "::error file=action.yml::image does not point to ${GITHUB_REF_NAME}. Change action.yml first, then tag."
             exit 1
           }
 
@@ -38,7 +38,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Image bauen und pushen
+      - name: Build and push the image
         run: |
           tag="${GITHUB_REF_NAME}"            # v1.2.3
           major="${tag%%.*}"                  # v1
@@ -47,7 +47,7 @@ jobs:
           docker push "$img:$tag"
           docker push "$img:$major"
 
-      - name: Major-Tag nachziehen (v1 → dieser Commit)
+      - name: Move the major tag (v1 → this commit)
         run: |
           major="${GITHUB_REF_NAME%%.*}"
           git tag -f "$major"

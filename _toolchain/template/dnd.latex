@@ -1,4 +1,4 @@
-% Pandoc-Template für rpgtex (dndbook). Variablen kommen aus dem Frontmatter der Buch-Notiz.
+% Pandoc template for rpgtex (dndbook). The variables come from the frontmatter of the book note.
 \documentclass[10pt,twoside,$if(wide-here)$onecolumn$else$twocolumn$endif$,$if(chapter-right)$openright$else$openany$endif$,nodeprecatedcode$if(print)$,bg=print$elseif(bg)$,bg=$bg$$endif$]{dndbook}
 \usepackage[$if(babel-lang)$$babel-lang$$else$english$endif$]{babel}
 \usepackage{graphicx,booktabs,array,calc}
@@ -18,14 +18,14 @@ $if(wide-here)$
 $endif$
 
 $if(chapter-right)$
-% Kapitel beginnen rechts; die Leerseite davor bleibt ohne Fußzeile und Seitenzahl
+% Chapters start on the right; the blank page before them has no footer and no page number
 \renewcommand{\cleardoublepage}{\clearpage\ifodd\value{page}\else\thispagestyle{empty}\null\clearpage\fi}
 $endif$
 
-% Von Pandocs LaTeX-Writer erwartete Makros
+% Macros expected by Pandoc's LaTeX writer
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \makeatletter
-% Grafiken auf Spaltenbreite bzw. Seitenhöhe begrenzen (aus Pandocs Standard-Template)
+% Limit graphics to column width and page height (from Pandoc's default template)
 \newsavebox\pandoc@box
 \newcommand*\pandocbounded[1]{%
   \sbox\pandoc@box{#1}%
@@ -39,20 +39,20 @@ $endif$
 
 $if(title)$\title{$title$$if(subtitle)$\\[0.5em]\large $subtitle$$endif$}$endif$
 $if(author)$\author{$for(author)$$author$$sep$ \and $endfor$}$endif$
-$if(ausgabe)$\date{Version $ausgabe$}$endif$
+$if(release-version)$\date{Version $release-version$}$endif$
 
 \begin{document}
 $if(theme-color)$
 \DndSetThemeColor[$theme-color$]
 $endif$
-$if(notiz)$
-% Einzelne Notiz (dnd-build --buch): ohne Titelseite und Inhaltsverzeichnis
+$if(single-note)$
+% Single note (dnd-build --book): no title page and no table of contents
 $else$
 $if(cover)$
-% Titelseite: Coverbild randlos, Titel oben, Autor unten
+% Title page: full-bleed cover image, title at the top, author at the bottom
 \begin{titlepage}
 \thispagestyle{empty}
-% Seite füllen ohne Verzerrung: auf Seitenhöhe skalieren, ist das zu schmal, auf Seitenbreite; Überstand wird abgeschnitten
+% Fill the page without distortion: scale to page height, or to page width if that is too narrow; the excess is clipped
 \sbox0{\includegraphics[height=\paperheight]{$cover$}}%
 \ifdim\wd0<\paperwidth\sbox0{\includegraphics[width=\paperwidth]{$cover$}}\fi
 \begin{tikzpicture}[remember picture,overlay]
@@ -71,9 +71,9 @@ $if(author)$
   \node[anchor=south,text=white] at ([yshift=2cm]current page.south)
     {\DndFontChapter\Large\color{white}\DndContour[black]{$for(author)$$author$$sep$, $endfor$}};
 $endif$
-$if(ausgabe)$
+$if(release-version)$
   \node[anchor=south,text=white] at ([yshift=0.9cm]current page.south)
-    {\DndFontChapter\color{white}\DndContour[black]{Version $ausgabe$}};
+    {\DndFontChapter\color{white}\DndContour[black]{Version $release-version$}};
 $endif$
 \end{tikzpicture}
 \end{titlepage}
@@ -81,11 +81,11 @@ $elseif(title)$
 \maketitle
 $endif$
 $if(chapter-right)$
-% Leerseite nach dem Titel
+% Blank page after the title
 \clearpage
 \thispagestyle{empty}
 $if(logo)$
-% Mitte des Blocks (Logo samt logo-text) auf dem oberen goldenen Schnitt: 38,2 % der Seitenhöhe (ohne Beschnitt) von oben
+% Center of the block (logo plus logo-text) at the upper golden section: 38.2 % of the page height (without bleed) from the top
 \noindent\begin{tikzpicture}[remember picture,overlay]
   \node[inner sep=0pt,align=center,font=\DndFontChapter\Large\color{black}] at ([yshift=\dimexpr0.118\paperheight-0.236\DndBleedSize\relax]current page.center)
     {\includegraphics[width=0.5\paperwidth]{$logo$}%
@@ -108,8 +108,8 @@ $if(chapter-right)$
   \node[inner sep=0pt,anchor=base,font=\footnotesize] at ([yshift=\dimexpr0.87in+\DndBleedSize\relax]current page.south) {$copyright$};
 \end{tikzpicture}
 $else$
-% Am Fuß der letzten Seite. Als Hook, weil Register und Bögen ihre letzte Seite selbst abschließen
-% Höhe: knapp über der Mitte des unteren Rands, frei von der Fußzeilen-Grafik, passt so auch unter Charakterbögen und Raster
+% At the foot of the last page. As a hook, because index and character sheets finish their last page themselves
+% Height: just above the middle of the bottom margin, clear of the footer graphic, also fits below character sheets and grids
 \AddToHook{shipout/foreground}{\ifnum\ReadonlyShipoutCounter=\PreviousTotalPages\relax
   \put(0.5\paperwidth,\dimexpr5pt-0.5\dimexpr1in+\voffset+\topmargin+\headheight+\headsep+\textheight+\paperheight\relax\relax){\makebox(0,0)[b]{\normalfont\normalcolor\footnotesize $copyright$}}\fi}
 $endif$

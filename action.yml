@@ -1,5 +1,5 @@
 name: D&D Homebrewer
-description: Baut Obsidian-Buch-Notizen mit Pandoc und dem rpgtex-Template (D&D 5e) zu PDFs.
+description: Builds PDFs from Obsidian book notes with Pandoc and the rpgtex template (D&D 5e).
 author: abits
 branding:
   icon: book-open
@@ -7,48 +7,52 @@ branding:
 
 inputs:
   books:
-    description: Buch-Notiz(en) relativ zum Repo, Leerzeichen-getrennt, Globs erlaubt (z. B. "books/*.md")
+    description: Book note(s) relative to the repo, separated by spaces, globs allowed (e.g. "books/*.md")
     required: false
     default: books/*.md
   lang:
-    description: Sprache des Buchs (de, en), überschreibt lang im Frontmatter. Leer = Frontmatter.
+    description: Language of the book (de, en), overrides lang in the frontmatter. Empty = frontmatter.
     required: false
     default: ""
   check:
-    description: "true = nur prüfen (kaputte Links, Embeds, Bilder, Variablen), kein PDF; Fehler lassen den Job scheitern"
+    description: "true = check only (broken links, embeds, images, variables), no PDF; problems make the job fail"
     required: false
     default: "false"
   print:
-    description: "true = Druckfassung <name>-print.pdf (ohne Hintergrund, mit Beschnitt) statt Bildschirm-PDF"
+    description: "true = print edition <name>-print.pdf (no background, with bleed) instead of the screen PDF"
     required: false
     default: "false"
+  editions:
+    description: Several editions in one run, separated by spaces (screen, print, player). Overrides print.
+    required: false
+    default: ""
   fassungen:
-    description: Mehrere Fassungen in einem Lauf, Leerzeichen-getrennt (bildschirm, druck, spieler). Überschreibt print.
+    description: Older name of editions, still works.
     required: false
     default: ""
   release:
-    description: "true = Prüfung vor der Veröffentlichung: wie check, dazu offene Platzhalter, Titel, Autor und SRD-Namensnennung"
+    description: "true = check before publishing: like check, plus open placeholders, title, author and SRD attribution"
     required: false
     default: "false"
   version:
-    description: Version für die Titelseite und die Variable $[version], z. B. der Git-Tag (ein v am Anfang entfällt)
+    description: Version for the title page and the variable $[version], e.g. the Git tag (a leading v is dropped)
     required: false
     default: ""
   output:
-    description: Ausgabeordner für .tex und .pdf
+    description: Output folder for .tex and .pdf
     required: false
     default: _build
 
 runs:
   using: docker
-  # Vor jedem Release auf die neue Version setzen, sonst hält @vX.Y.Z nichts fest (release.yml prüft das)
+  # Set to the new version before every release, otherwise @vX.Y.Z pins nothing (release.yml checks this)
   image: docker://ghcr.io/abits/dnd-homebrewer:v1.10.0
   env:
     DND_OUT: ${{ inputs.output }}
     DND_LANG: ${{ inputs.lang }}
     DND_CHECK: ${{ inputs.check == 'true' && '1' || '' }}
     DND_PRINT: ${{ inputs.print == 'true' && '1' || '' }}
-    DND_FASSUNGEN: ${{ inputs.fassungen }}
+    DND_EDITIONS: ${{ inputs.editions || inputs.fassungen }}
     DND_RELEASE: ${{ inputs.release == 'true' && '1' || '' }}
     DND_VERSION: ${{ inputs.version }}
   args:

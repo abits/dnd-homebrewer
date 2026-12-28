@@ -1,5 +1,5 @@
-# PDFs mit dem fertigen Image bauen, gebraucht werden nur Docker und just.
-#   just pdf books/mein-abenteuer.md
+# Build PDFs with the published image, only Docker and just are needed.
+#   just pdf books/my-adventure.md
 set positional-arguments
 
 image := "ghcr.io/abits/dnd-homebrewer:v1"
@@ -8,38 +8,38 @@ run := 'docker run --rm --init -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/t
 default:
     @just --list
 
-# Buch-Notiz(en) → _build/<name>.pdf (auch Globs wie 'books/*.md')
+# Book note(s) → _build/<name>.pdf (also globs like 'books/*.md')
 pdf +books:
     {{run}} "$@"
 
-# Bei jeder Änderung im Vault neu bauen (Strg+C beendet)
+# Rebuild on every change in the vault (Ctrl+C stops)
 watch +books:
     {{run}} --watch "$@"
 
-# Nur prüfen: kaputte Links, Embeds, Bilder, Variablen (kein PDF)
+# Check only: broken links, embeds, images, variables (no PDF)
 check +books:
     {{run}} --check "$@"
 
-# Druckfassung → _build/<name>-print.pdf (ohne Hintergrund, mit Beschnitt)
+# Print edition → _build/<name>-print.pdf (no background, with bleed)
 print +books:
     {{run}} --print "$@"
 
-# Spielerfassung → _build/<name>-spieler.pdf (ohne alles, was nur für die Spielleitung ist)
-spieler +books:
-    {{run}} --spieler "$@"
+# Player edition → _build/<name>-player.pdf (without anything that is only for the GM)
+player +books:
+    {{run}} --player "$@"
 
-# Bildschirm-, Druck- und Spielerfassung in einem Lauf
-alle +books:
-    {{run}} --fassungen "bildschirm druck spieler" "$@"
+# Screen, print and player edition in one run
+all +books:
+    {{run}} --editions "screen print player" "$@"
 
-# Vor der Veröffentlichung prüfen: wie check, dazu Platzhalter, Titel, Autor, SRD-Quellenangabe
+# Check before publishing: like check, plus placeholders, title, author, SRD attribution
 release +books:
     {{run}} --release "$@"
 
-# Einzelne Notiz(en) mit den Einstellungen eines Buchs, z. B. just notiz books/mein-abenteuer.md "adventures/01 Einleitung.md"
-notiz buch +notizen:
-    {{run}} --buch "$@"
+# Single note(s) with the settings of a book, e.g. just note books/my-adventure.md "adventures/01 Introduction.md"
+note book +notes:
+    {{run}} --book "$@"
 
-# Neueste 1.x-Version der Toolchain holen
+# Get the latest 1.x version of the toolchain
 update:
     docker pull {{image}}

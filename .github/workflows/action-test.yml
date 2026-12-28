@@ -1,8 +1,8 @@
 name: Action-Test
 
-# Nutzt die Action so wie ein Vault-Repo: veröffentlichtes Image von GHCR.
-# Außer nach einem Release wird das Image für uses: ./ lokal gebaut, weil es die Version in action.yml noch nicht geben muss.
-# Läuft nach jedem Release, bei Änderungen an action.yml und von Hand.
+# Uses the action like a vault repo does: published image from GHCR.
+# Except after a release, the image for uses: ./ is built locally, because the version in action.yml may not exist yet.
+# Runs after every release, on changes to action.yml and by hand.
 on:
   workflow_dispatch:
   workflow_run:
@@ -20,53 +20,61 @@ jobs:
         with:
           submodules: true
 
-      - name: Prüfen (veröffentlichte Action @v1)
+      # The published action gets the vault of the same release, because main may already use newer syntax
+      - uses: actions/checkout@v7
+        with:
+          ref: v1
+          path: released
+
+      - name: Check (published action @v1)
         uses: abits/dnd-homebrewer@v1
         with:
-          books: examples/vault/books/*.md
+          books: released/examples/vault/books/*.md
           check: true
 
-      - name: Bauen (veröffentlichte Action @v1)
+      - name: Build (published action @v1)
         uses: abits/dnd-homebrewer@v1
         with:
-          books: examples/vault/books/*.md
+          books: released/examples/vault/books/*.md
+          output: _build/released
 
-      - name: Image dieses Stands bauen
+      - name: Build the image of this commit
         if: github.event_name != 'workflow_run'
         run: |
           docker build -t "$(sed -n 's|^  image: docker://||p' action.yml)" .
 
-      - name: Druckfassung (action.yml dieses Stands)
+      - name: Print edition (action.yml of this commit)
         uses: ./
         with:
-          books: examples/vault/books/turm-der-asche.md
+          books: examples/vault/books/tower-of-ash.md
           print: true
 
-      - name: Englisch (action.yml dieses Stands)
+      - name: German (action.yml of this commit)
         uses: ./
         with:
-          books: examples/vault/books/turm-der-asche.md
-          lang: en
-          output: _build/en
+          books: examples/vault/books/tower-of-ash.md
+          lang: de
+          output: _build/de
 
-      - name: Mehrere Fassungen mit Version (action.yml dieses Stands)
+      - name: Several editions with version (action.yml of this commit)
         uses: ./
         with:
-          books: examples/start/books/mein-abenteuer.md
-          fassungen: bildschirm spieler
+          books: examples/start/books/my-adventure.md
+          editions: screen player
           version: v1.0
 
-      - name: Prüfung vor der Veröffentlichung (action.yml dieses Stands)
+      - name: Check before publishing (action.yml of this commit)
         uses: ./
         with:
-          books: examples/start/books/mein-abenteuer.md
+          books: examples/start/books/my-adventure.md
           release: true
 
-      - name: PDFs vorhanden?
+      - name: PDFs there?
         run: |
-          ls -l _build _build/en
-          for f in turm-der-asche turm-der-asche-here turm-der-asche-print mein-abenteuer mein-abenteuer-spieler en/turm-der-asche; do
-            test -s "_build/$f.pdf" || { echo "fehlt: _build/$f.pdf"; exit 1; }
+          ls -l _build _build/de _build/released
+          test "$(ls _build/released/*.pdf | wc -l)" = "$(ls released/examples/vault/books/*.md | wc -l)"
+          for f in tower-of-ash-print my-adventure my-adventure-player de/tower-of-ash; do
+            test -s "_build/$f.pdf" || { echo "missing: _build/$f.pdf"; exit 1; }
           done
 
       - uses: actions/upload-artifact@v7

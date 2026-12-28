@@ -1,5 +1,6 @@
 ---
 title: Käse & Kessel
+lang: de
 ---
 
 > [!rechtliches]
