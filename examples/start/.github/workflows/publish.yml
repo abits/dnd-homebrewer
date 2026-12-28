@@ -1,0 +1,25 @@
+# Publish the adventure: set a tag like v1.0, then a draft release with the PDFs is ready.
+name: Publish
+on:
+  push:
+    tags: ["v[0-9]*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: abits/dnd-homebrewer@v1
+        with:
+          books: books/*.md
+          release: true
+          editions: screen player
+      - uses: abits/dnd-homebrewer@v1
+        with:
+          books: books/*.md
+          editions: screen print player
+          version: ${{ github.ref_name }}
+      - run: gh release create "$GITHUB_REF_NAME" _build/*.pdf --draft --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

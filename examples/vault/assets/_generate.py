@@ -1,7 +1,7 @@
-"""Erzeugt die Testbilder des Beispiel-Vaults (Karten, Illustrationen, Cover).
+"""Creates the test images of the example vault (maps, illustrations, cover).
 
-Aufruf: python3 examples/vault/assets/_generate.py  (braucht Pillow)
-Die Bilder sind absichtlich schlicht: sie testen Einbindung, Größe und Platzierung, nicht Kunst.
+Usage: python3 examples/vault/assets/_generate.py  (needs Pillow)
+The images are plain on purpose: they test embedding, size and placement, not art.
 """
 import math
 import random
@@ -25,7 +25,7 @@ def font(size, bold=False):
 
 
 def dungeon_map():
-    """Turmkeller im Raster, 6 nummerierte Räume, für Spaltenbreite."""
+    """Tower cellar on a grid, 6 numbered rooms, for column width."""
     cell, cols, rows = 40, 20, 24
     img = Image.new("RGB", (cols * cell, rows * cell), PARCHMENT)
     d = ImageDraw.Draw(img)
@@ -41,12 +41,12 @@ def dungeon_map():
         box = [x * cell, y * cell, (x + w) * cell, (y + h) * cell]
         d.rectangle(box, fill=(250, 244, 230), outline=INK, width=4)
         d.text(((x + w / 2) * cell, (y + h / 2) * cell), str(n), fill=RED, font=font(48, True), anchor="mm")
-    d.text((cols * cell - 20, rows * cell - 20), "1 Feld = 5 ft.", fill=INK, font=font(22), anchor="rd")
-    img.save(OUT / "turm-keller.png")
+    d.text((cols * cell - 20, rows * cell - 20), "1 square = 5 ft.", fill=INK, font=font(22), anchor="rd")
+    img.save(OUT / "tower-cellar.png")
 
 
 def region_map():
-    """Querformat-Regionalkarte mit Küste, Fluss und Orten, für volle Breite."""
+    """Landscape regional map with coast, river and places, for full width."""
     w, h = 1600, 900
     img = Image.new("RGB", (w, h), (120, 150, 170))
     d = ImageDraw.Draw(img)
@@ -55,22 +55,22 @@ def region_map():
         coast.append((x, 320 + 90 * math.sin(x / 170) + random.randint(-25, 25)))
     coast.append((w, h))
     d.polygon(coast, fill=PARCHMENT)
-    for _ in range(40):  # Wald
+    for _ in range(40):  # forest
         x, y = random.randint(900, 1500), random.randint(500, 850)
         d.polygon([(x, y - 22), (x - 14, y + 10), (x + 14, y + 10)], fill=(70, 100, 60))
     river = [(250 + 60 * math.sin(t / 3), 400 + t * 25) for t in range(20)]
     d.line(river, fill=(120, 150, 170), width=10)
-    places = {"Aschenfurt": (330, 560), "Turm der Asche": (1180, 420), "Rabenkreuz": (700, 760)}
+    places = {"Ashford": (330, 560), "Tower of Ash": (1180, 420), "Raven Cross": (700, 760)}
     for name, (x, y) in places.items():
         d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=RED, outline=INK, width=3)
         d.text((x + 20, y), name, fill=INK, font=font(34, True), anchor="lm")
     d.line([(330, 560), (700, 760), (1180, 420)], fill=INK, width=4, joint="curve")
     d.text((w - 30, 30), "N ↑", fill=INK, font=font(40, True), anchor="ra")
-    img.filter(ImageFilter.SMOOTH).save(OUT / "region-karte.png")
+    img.filter(ImageFilter.SMOOTH).save(OUT / "region-map.png")
 
 
 def illustration(name, title, size, hue):
-    """Platzhalter-Illustration: Farbverlauf, Silhouette, Titel."""
+    """Placeholder illustration: gradient, silhouette, title."""
     w, h = size
     img = Image.new("RGB", (w, h))
     d = ImageDraw.Draw(img)
@@ -89,7 +89,7 @@ def illustration(name, title, size, hue):
 if __name__ == "__main__":
     dungeon_map()
     region_map()
-    illustration("goblin-hexer.jpg", "Goblin-Hexer", (800, 1000), (90, 120, 70))
-    illustration("aschendrache.jpg", "Aschendrache", (1600, 900), (140, 60, 30))
-    illustration("cover.jpg", "Der Turm der Asche", (1700, 2200), (110, 40, 30))
-    illustration("amulett.png", "Amulett", (400, 400), (160, 140, 60))
+    illustration("goblin-hexer.jpg", "Goblin Hexer", (800, 1000), (90, 120, 70))
+    illustration("ash-dragon.jpg", "Ash Dragon", (1600, 900), (140, 60, 30))
+    illustration("cover.jpg", "The Tower of Ash", (1700, 2200), (110, 40, 30))
+    illustration("amulet.png", "Amulet", (400, 400), (160, 140, 60))

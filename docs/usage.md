@@ -1,6 +1,6 @@
 # Usage
 
-This is how your vault becomes a book. All examples come from the example vault [`examples/vault`](../examples/vault), which is written in German.
+This is how your vault becomes a book. All examples come from the example vault [`examples/vault`](../examples/vault).
 
 ## Basic idea
 
@@ -11,8 +11,8 @@ This is how your vault becomes a book. All examples come from the example vault 
 ```text
 my-vault/
 ├─ .obsidian/                    ← marks the vault root (may be empty)
-├─ books/turm-der-asche.md       ← book note
-├─ adventures/turm-der-asche/    ← chapters
+├─ books/tower-of-ash.md       ← book note
+├─ adventures/tower-of-ash/    ← chapters
 ├─ bestiary/  spells/  items/  npcs/  locations/
 └─ assets/                       ← images and maps
 ```
@@ -23,17 +23,17 @@ You can name the folders as you like. As in Obsidian, files are found **by file 
 
 ```markdown
 ---
-title: Der Turm der Asche
+title: The Tower of Ash
 author: Christoph
-lang: de
+lang: en
 bg: full
 ---
 
-# Teil I: Das Dorf {.part}
+# Part I: The Village {.part}
 
-![[01 Einleitung]]
+![[01 Introduction]]
 
-![[02 Aschenfurt]]
+![[02 Ashford]]
 ```
 
 ### Frontmatter options
@@ -63,17 +63,17 @@ Frontmatter in embedded notes (chapters, monsters …) is ignored. You can keep 
 
 ## Templates
 
-The [starter kit](installation.md#starter-kit-for-a-new-vault) has one template each for book, chapter, monster (2014 and 2024), spell, item, feat and NPC in the folder `_vorlagen/`. To insert one in Obsidian:
+The [starter kit](installation.md#starter-kit-for-a-new-vault) has one template each for book, chapter, monster (2014 and 2024), spell, item, feat and NPC in the folder `_templates/`. To insert one in Obsidian:
 
 1. Create a new note and name it after the monster or spell.
 2. Open the command palette and choose *Templates: Insert template*. `{{title}}` is replaced by the name of the note.
 
-This uses the built-in plugin [Templates](https://obsidian.md/help/plugins/templates) (*Settings → Core plugins*). For an existing vault, copy the folder [`_vorlagen`](../examples/start/_vorlagen) and enter it there as the template folder. The toolchain skips folders that start with `_`, so the templates never end up in the book.
+This uses the built-in plugin [Templates](https://obsidian.md/help/plugins/templates) (*Settings → Core plugins*). For an existing vault, copy the folder [`_templates`](../examples/start/_templates) and enter it there as the template folder. The toolchain skips folders that start with `_`, so the templates never end up in the book.
 
 ## Building
 
 ```sh
-just pdf books/turm-der-asche.md          # one book
+just pdf books/tower-of-ash.md          # one book
 just pdf 'books/*.md'                     # all books
 DND_OUT=pdf just pdf books/*.md           # different output folder
 ```
@@ -85,12 +85,12 @@ Paths may contain spaces; put the path in quotes then. In the name of the PDF th
 ### Building a single note
 
 ```sh
-just notiz books/turm-der-asche.md "adventures/turm-der-asche/03 Der Turm.md"
-dnd-build --buch books/turm-der-asche.md bestiary/Goblin-Hexer.md               # without just
-dnd-build --watch --buch books/turm-der-asche.md bestiary/Goblin-Hexer.md       # live preview
+just note books/tower-of-ash.md "adventures/tower-of-ash/03 The Tower.md"
+dnd-build --book books/tower-of-ash.md bestiary/Goblin Hexer.md               # without just
+dnd-build --watch --book books/tower-of-ash.md bestiary/Goblin Hexer.md       # live preview
 ```
 
-Builds only this note (`notiz`) as a PDF, with the language, colors and variables of the book note (`--buch`), but without title page and table of contents. This is handy for a quick look at a monster or a chapter. Chapters always count from 1 here, and links to notes that are not in this PDF appear without a page number.
+Builds only this note (`note`) as a PDF, with the language, colors and variables of the book note (`--book`), but without title page and table of contents. This is handy for a quick look at a monster or a chapter. Chapters always count from 1 here, and links to notes that are not in this PDF appear without a page number.
 
 ### Language
 
@@ -113,16 +113,16 @@ You may write the labels in your notes in either language (e.g. `**Armor Class**
 To build the same book in the other language without changing the note:
 
 ```sh
-DND_LANG=en DND_OUT=_build/en just pdf books/turm-der-asche.md
+DND_LANG=de DND_OUT=_build/de just pdf books/tower-of-ash.md
 ```
 
-In the GitHub Action, use `lang: en` under `with:`. The other languages rpgtex knows (`fr`, `es`, `it`, `pt`, `ru`) only translate the rpgtex terms; the toolchain's own texts stay English there.
+In the GitHub Action, use `lang: de` under `with:`. The other languages rpgtex knows (`fr`, `es`, `it`, `pt`, `ru`) only translate the rpgtex terms; the toolchain's own texts stay English there.
 
 ### Print edition
 
 ```sh
-just print books/turm-der-asche.md           # → _build/turm-der-asche-print.pdf
-dnd-build --print books/turm-der-asche.md    # without just
+just print books/tower-of-ash.md           # → _build/tower-of-ash-print.pdf
+dnd-build --print books/tower-of-ash.md    # without just
 ```
 
 The print edition is for the print shop (copy shop, online printing, print on demand). It differs from the screen PDF in these ways:
@@ -136,46 +136,46 @@ The final size remains US Letter (216 × 279 mm), as in rpgtex. Many print shops
 ### Player edition
 
 ```sh
-just spieler books/turm-der-asche.md           # → _build/turm-der-asche-spieler.pdf
-dnd-build --spieler books/turm-der-asche.md    # without just
+just player books/tower-of-ash.md           # → _build/tower-of-ash-player.pdf
+dnd-build --player books/tower-of-ash.md    # without just
 ```
 
-The same book, but without everything that only the game master should know. *Spieler* means players, and `sl` stands for *Spielleitung*, the game master. You mark such content like this:
+The same book, but without everything that only the game master should know. You mark such content like this:
 
 | Syntax | Missing from the player edition |
 | --- | --- |
-| `> [!sl] Trapdoor` | this box. In the normal edition it is a comment box in its own color |
-| `> [!table\|sl]`, `> [!placeholder\|map sl]` | this block; `sl` works as an option on every callout |
-| `## The secret {.sl}` | the whole section including subsections and embeds, up to the next heading of the same level, but at most to the end of this note |
-| `![[map-gm.png\|sl]]`, `\|wide sl` | this image or this embedded note. For the players, embed the map without secret doors next to it |
+| `> [!gm] Trapdoor` | this box. In the normal edition it is a comment box in its own color |
+| `> [!table\|gm]`, `> [!placeholder\|map gm]` | this block; `gm` works as an option on every callout |
+| `## The secret {.gm}` | the whole section including subsections and embeds, up to the next heading of the same level, but at most to the end of this note |
+| `![[map-gm.png\|gm]]`, `\|wide gm` | this image or this embedded note. For the players, embed the map without secret doors next to it |
 
-**Left out even without a mark** are all `[!monster]` blocks, embedded monster notes (including image and text) and the automatic appendix. Links to anything left out become normal text. Numbered areas keep counting, so the numbers match the game master's map. Mark a title such as `# Bestiary` with `{.sl}`, otherwise an empty heading remains.
+**Left out even without a mark** are all `[!monster]` blocks, embedded monster notes (including image and text) and the automatic appendix. Links to anything left out become normal text. Numbered areas keep counting, so the numbers match the game master's map. Mark a title such as `# Bestiary` with `{.gm}`, otherwise an empty heading remains.
 
-Everything else is included, even chapter text that gives away solutions. That is why `dnd-build` lists the headings and images of the player edition after every build. **Read the list and the PDF before you hand it out.** Even a link text or a heading can give something away. `just check` with `DND_SPIELER=1` shows the list without a PDF.
+Everything else is included, even chapter text that gives away solutions. That is why `dnd-build` lists the headings and images of the player edition after every build. **Read the list and the PDF before you hand it out.** Even a link text or a heading can give something away. `just check` with `DND_PLAYER=1` shows the list without a PDF.
 
 ### Several editions at once
 
 ```sh
-just alle books/turm-der-asche.md
-dnd-build --fassungen "bildschirm spieler" books/turm-der-asche.md
+just all books/tower-of-ash.md
+dnd-build --editions "screen player" books/tower-of-ash.md
 ```
 
-The possible editions (*Fassungen*) are:
+The possible editions are:
 
-| Name | Edition | File |
-| --- | --- | --- |
-| `bildschirm` | screen | `<book>.pdf` |
-| `druck` | print | `<book>-print.pdf` |
-| `spieler` | player | `<book>-spieler.pdf` |
+| Name | File |
+| --- | --- |
+| `screen` | `<book>.pdf` |
+| `print` | `<book>-print.pdf` |
+| `player` | `<book>-player.pdf` |
 
-`just alle` builds all three. In the GitHub Action it is `fassungen: bildschirm druck spieler`.
+`just all` builds all three. In the GitHub Action it is `editions: screen print player`.
 
 ### Live preview
 
 ```sh
-just watch books/turm-der-asche.md          # local
-just docker-watch books/turm-der-asche.md   # in the container
-dnd-build --watch books/turm-der-asche.md   # without just
+just watch books/tower-of-ash.md          # local
+just docker-watch books/tower-of-ash.md   # in the container
+dnd-build --watch books/tower-of-ash.md   # without just
 ```
 
 Builds the book once and then again every time you save a note or an image in the vault (`.md`, `.png`, `.jpg`, `.pdf`). Stop with Ctrl+C. A failed build does not end the preview: the message appears in the terminal, and the next save builds again.
@@ -188,30 +188,30 @@ The preview polls the whole vault once per second instead of waiting for file sy
 
 | Obsidian | Result in the PDF |
 | --- | --- |
-| `![[Kapitel 2]]` | The whole note is inserted; embeds inside it are resolved too |
-| `![[Gerüchte#Gerüchte in der Taverne]]` | Only this section, up to the next heading of the same level |
-| `![[03 Der Turm#^drache-frei]]` | Only the paragraph that ends with `^drache-frei` |
-| `Text ![[Amulett der Glut]] text` | Embed in the middle of a paragraph: the paragraph is split at this point |
-| `[[Goblin-Hexer]]` | Reference with page number, "Goblin-Hexer (p. 14)", if the note is in the book, otherwise only the text |
-| `[[02 Aschenfurt#Rabenkreuz\|Rabenkreuz]]` | Reference to the section, with your own link text |
+| `![[Chapter 2]]` | The whole note is inserted; embeds inside it are resolved too |
+| `![[Rumors#Rumors in the Tavern]]` | Only this section, up to the next heading of the same level |
+| `![[03 The Tower#^dragon-free]]` | Only the paragraph that ends with `^dragon-free` |
+| `Text ![[Ember Amulet]] text` | Embed in the middle of a paragraph: the paragraph is split at this point |
+| `[[Goblin Hexer]]` | Reference with page number, "Goblin Hexer (p. 14)", if the note is in the book, otherwise only the text |
+| `[[02 Ashford#Raven Cross\|Raven Cross]]` | Reference to the section, with your own link text |
 
 If the same note is embedded several times, it appears several times; references point to the first occurrence. An embed that embeds itself, even indirectly, stops the build. If a note is missing, the PDF shows **[Missing: Name]** and the build log a warning.
 
 ### Automatic appendix
 
-You do not have to embed linked monsters and items one by one. In the appendix (*Anhang*), put a box where they should appear:
+You do not have to embed linked monsters and items one by one. In the appendix, put a box where they should appear:
 
 ```markdown
 # Bestiary
 
-> [!anhang|monster]
+> [!appendix|monster]
 
 # Magic items
 
-> [!anhang|item]
+> [!appendix|item]
 ```
 
-If you write `[[Goblin-Hexer]]` anywhere in the book, the stat block lands in the bestiary and the link gets the page number. Everything is sorted alphabetically by file name. You write the headings yourself; text inside the box is not printed.
+If you write `[[Goblin Hexer]]` anywhere in the book, the stat block lands in the bestiary and the link gets the page number. Everything is sorted alphabetically by file name. You write the headings yourself; text inside the box is not printed.
 
 - **Only links count.** A name in bold without `[[…]]` pulls nothing in.
 - **No duplicates.** What you have already embedded with `![[…]]` does not appear again. If you want it in the appendix as well, embed it there by hand.
@@ -247,7 +247,7 @@ After that you embed them like your own notes: `![[Goblinkrieger]]`.
 
 - `%% notes for the game master %%`, also across several lines
 - `#tags` in the text
-- Block IDs such as `^drache-frei` (the link target is kept)
+- Block IDs such as `^dragon-free` (the link target is kept)
 - Frontmatter of embedded notes
 
 ## Troubleshooting
@@ -255,20 +255,20 @@ After that you embed them like your own notes: `![[Goblinkrieger]]`.
 ### Checking without building
 
 ```sh
-just check books/turm-der-asche.md
-dnd-build --check books/turm-der-asche.md
+just check books/tower-of-ash.md
+dnd-build --check books/tower-of-ash.md
 ```
 
-Reads the book with all its embeds but builds no PDF, and lists all problems at once instead of stopping at the first one. The messages are in German; the [table below](#messages) explains them:
+Reads the book with all its embeds but builds no PDF, and lists all problems at once instead of stopping at the first one. The [table below](#messages) explains the messages:
 
 ```text
-==> books/turm-der-asche.md
-adventures/03 Der Turm.md:5: [obsidian] Bild nicht gefunden: karte-keller.png
-adventures/02 Aschenfurt.md:12: [obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
-adventures/02 Aschenfurt.md:20: [obsidian] Abschnitt nicht gefunden: [[03 Der Turm#Archiv]]
-adventures/01 Einleitung.md:9: [dnd-blocks] Variable nicht im Frontmatter der Buch-Notiz: $[ort]
-bestiary/Goblin-Hexer.md:7: [dnd-blocks] Unbekannter Block [!monstr], meintest du [!monster]?
-5 Problem(e) gefunden.
+==> books/tower-of-ash.md
+adventures/03 The Tower.md:5: [obsidian] Image not found: map-cellar.png
+adventures/02 Ashford.md:12: [obsidian] Link target not found: [[Goblin Hexr]]
+adventures/02 Ashford.md:20: [obsidian] Section not found: [[03 The Tower#Archive]]
+adventures/01 Introduction.md:9: [dnd-blocks] Variable not in the frontmatter of the book note: $[place]
+bestiary/Goblin Hexer.md:7: [dnd-blocks] Unknown block [!monstr], did you mean [!monster]?
+5 problem(s) found.
 ```
 
 It checks embeds, images, links (note and section or `^block`, also to notes that are not in the book), variables, stat block labels and typos in block names. It does not check links within the same note (`[[#Section]]`). Placeholders do not count as errors. The exit code is 1 if anything was found, so `--check` is suitable for CI or a Git hook. It takes seconds because LaTeX does not run. With `--watch --check` it checks on every save.
@@ -278,15 +278,15 @@ Each message starts with the file and line if the spot can be found in the text.
 ### Pre-release check
 
 ```sh
-just release books/turm-der-asche.md
-dnd-build --release books/turm-der-asche.md
+just release books/tower-of-ash.md
+dnd-build --release books/tower-of-ash.md
 ```
 
 Checks everything `--check` does and also reports:
 
 - open placeholders
 - a missing `title` or `author` in the book note
-- text from the SRD 5.2.1 without attribution, i.e. without `> [!rechtliches|5.2.1]` and without `![[SRD-Lizenz]]`. Only notes from the [SRD import](#importing-srd-monsters-and-spells) are recognized, not text you typed yourself.
+- text from the SRD 5.2.1 without attribution, i.e. without `> [!legal|5.2.1]` and without `![[SRD-Lizenz]]`. Only notes from the [SRD import](#importing-srd-monsters-and-spells) are recognized, not text you typed yourself.
 
 In the GitHub Action it is `release: true`.
 
@@ -294,17 +294,17 @@ In the GitHub Action it is `release: true`.
 
 | Message | Cause |
 | --- | --- |
-| `[obsidian] Embed nicht gefunden: …` | Embed not found: the note or section name is misspelled |
-| `[obsidian] Bild nicht gefunden: …` | Image not found: the file name is misspelled or the image is missing from the vault |
-| `[obsidian] Link-Ziel nicht gefunden: [[…]]` | Link target not found: the note does not exist in the vault. The PDF only shows the link text |
-| `[obsidian] Abschnitt nicht gefunden: [[…]]` | Section not found: the note exists, but the heading or `^block` ID in it does not |
-| `[obsidian] Anhang-Box braucht monster oder item …` | The appendix box needs `monster` or `item`: something else or nothing follows `[!anhang\|` |
-| `[obsidian] Name nicht eindeutig: …` | Name not unique: two files in the vault have the same name |
-| `[obsidian] Zyklische Einbettung: …` | Circular embed: notes embed each other |
-| `[dnd-blocks] Monster '…': unbekannter Wert '…'` | Unknown value: a typo in a stat block label before the actions (the labels are listed under [Layout features](layout-features.md#monsters)) |
-| `[dnd-blocks] Unbekannter Block [!…], meintest du [!…]?` | Unknown block, did you mean …? A typo in the block name; the block would otherwise become a comment box. Only names very similar to a toolchain block are reported; your own callouts such as `[!weather]` stay comment boxes without a message |
-| `[dnd-blocks] Variable nicht im Frontmatter …` | Variable not in the frontmatter: `$[name]` without a matching key in the book note |
-| `Datei nicht gefunden: …` | File not found: the path in the command is wrong; put names with spaces in quotes |
+| `[obsidian] Embed not found: …` | The note or section name is misspelled |
+| `[obsidian] Image not found: …` | The file name is misspelled or the image is missing from the vault |
+| `[obsidian] Link target not found: [[…]]` | The note does not exist in the vault. The PDF only shows the link text |
+| `[obsidian] Section not found: [[…]]` | The note exists, but the heading or `^block` ID in it does not |
+| `[obsidian] Appendix box needs monster or item …` | Something else or nothing follows `[!appendix\|` |
+| `[obsidian] Name not unique: …` | Two files in the vault have the same name |
+| `[obsidian] Circular embed: …` | Notes embed each other |
+| `[dnd-blocks] Monster '…': unknown label '…'` | A typo in a stat block label before the actions (the labels are listed under [Layout features](layout-features.md#monsters)) |
+| `[dnd-blocks] Unknown block [!…], did you mean [!…]?` | A typo in the block name; the block would otherwise become a comment box. Only names very similar to a toolchain block are reported; your own callouts such as `[!weather]` stay comment boxes without a message |
+| `[dnd-blocks] Variable not in the frontmatter …` | `$[name]` without a matching key in the book note |
+| `File not found: …` | The path in the command is wrong; put names with spaces in quotes |
 | `! LaTeX Error …` | Look at the given line in the `.tex` file; often raw LaTeX in a note |
 
 With `DND_STRICT=1` (e.g. `DND_STRICT=1 just pdf books/adventure.md`), the build stops at every `[obsidian]` and `[dnd-blocks]` warning instead of building a PDF with gaps. The CI uses this.
@@ -313,7 +313,7 @@ How to write each layout element is described in [Layout features](layout-featur
 
 ## Publishing an adventure
 
-With the workflow [`veroeffentlichen.yml`](../examples/start/.github/workflows/veroeffentlichen.yml) from the starter kit, a tag in the vault repo is enough:
+With the workflow [`publish.yml`](../examples/start/.github/workflows/publish.yml) from the starter kit, a tag in the vault repo is enough:
 
 ```sh
 git tag v1.0 && git push origin v1.0
@@ -321,9 +321,28 @@ git tag v1.0 && git push origin v1.0
 
 GitHub checks the book, builds the screen, print and player edition with "Version 1.0" on the title page, and creates a **draft** release with the PDFs. If the check finds something, no draft is created. You read the PDFs and click *Publish release* under *Releases*. In a private repo, only people with access to the repo can see the release.
 
-If the game master's edition should not become public, remove `bildschirm druck` from the last `fassungen` line in the workflow. In a public repo, however, the notes themselves are readable anyway.
+If the game master's edition should not become public, remove `screen print` from the last `editions` line in the workflow. In a public repo, however, the notes themselves are readable anyway.
 
 Otherwise you set the version with `DND_VERSION=v1.0`, or in the action with `version: v1.0`. In the text it is available as `$[version]`; it then overrides a `version:` in the frontmatter.
+
+## Older German names
+
+Earlier versions used German names for some blocks, options and commands. They still work, so an existing vault needs no changes:
+
+| Now | Before |
+| --- | --- |
+| `[!gm]`, option `gm`, `{.gm}` | `[!sl]`, `sl`, `{.sl}` |
+| `[!appendix\|monster]` | `[!anhang\|monster]` |
+| `[!legal\|srd-only]` | `[!rechtliches\|nur-srd]` |
+| `[!character\|blank]` | `[!charakterbogen\|leer]` |
+| `[!grid]`, `[!rule]` | `[!raster]`, `[!regel]` |
+| `--player`, `DND_PLAYER=1` | `--spieler`, `DND_SPIELER=1` (the file is still called `<book>-spieler.pdf` then) |
+| `--editions "screen print player"`, `DND_EDITIONS` | `--fassungen "bildschirm druck spieler"`, `DND_FASSUNGEN` |
+| `--book` | `--buch` |
+| `editions:` in the action | `fassungen:` |
+| Colors `PalMeadow`, `PalParchment` … | `PalWiese`, `PalPergament` … |
+
+Two things follow `lang` now that used to be German in every book: the legal notice and the character sheet. A German book needs `lang: de` in the book note to keep them in German.
 
 ## Tests with Obsidian
 

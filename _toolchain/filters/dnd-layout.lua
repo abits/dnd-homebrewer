@@ -1,16 +1,16 @@
--- Layout für rpgtex:
---   Tabellen → DndTable (auch [!table|frame wide Farbe])
---   # Titel {.part}, ### Titel {.area}, #### Titel {.subarea} → \part, \DndArea, \DndSubArea
---   [Begriff]{.dt} Text, [Text]{.center}, [Text]{.right} (aus dem Reader) → fett, center, flushright
---   dropcap: true → Initiale am ersten Absatz jedes Kapitels
+-- Layout for rpgtex:
+--   tables → DndTable (also [!table|frame wide Color])
+--   # Title {.part}, ### Title {.area}, #### Title {.subarea} → \part, \DndArea, \DndSubArea
+--   [Term]{.dt} text, [text]{.center}, [text]{.right} (from the reader) → bold, center, flushright
+--   dropcap: true → drop cap in the first paragraph of every chapter
 
--- Zellinhalt als LaTeX in einer Zeile
+-- Cell content as LaTeX on one line
 local function cell_tex(cell)
   local tex = pandoc.write(pandoc.Pandoc(cell.contents), "latex")
   return (tex:gsub("%s*\n%s*", " "):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- Spalten bis zu dieser Textlänge bekommen natürliche Breite, längere umbrechen (X)
+-- Columns up to this text length get their natural width, longer ones wrap (X)
 local NARROW = 14
 
 local narrow_spec = { AlignCenter = "c", AlignRight = "r" }
@@ -19,8 +19,8 @@ local wide_spec = {
   AlignRight = ">{\\raggedleft\\arraybackslash}X",
 }
 
--- Pandoc-Tabelle → DndTable: Spaltenbreite, Zebrastreifen, Titel aus "Table: …"
--- opts: header (Inlines), color (Farbname), wide (über beide Spalten)
+-- Pandoc table → DndTable: column widths, zebra stripes, title from "Table: …"
+-- opts: header (inlines), color (color name), wide (across both columns)
 local function dndtable(t, opts)
   opts = opts or {}
   local rows = {}
@@ -48,7 +48,7 @@ local function dndtable(t, opts)
   local spec = {}
   for c, cs in ipairs(t.colspecs) do
     local align = cs[1]
-    -- ohne lange Spalte dehnt die letzte die Tabelle auf Spaltenbreite
+    -- without a long column, the last one stretches the table to the column width
     if maxlen[c] > NARROW or (not any_wide and c == ncols) then
       spec[c] = wide_spec[align] or ">{\\raggedright\\arraybackslash}X"
     else
@@ -71,7 +71,7 @@ local function dndtable(t, opts)
   return pandoc.RawBlock("latex", tex)
 end
 
--- Callout > [!table|frame wide Farbe]: erste Überschrift wird Tabellentitel.
+-- Callout > [!table|frame wide Color]: the first heading becomes the table title.
 local function table_callout(bq)
   local first = bq.content[1]
   if not first or first.t ~= "Para" then return nil end
@@ -79,7 +79,7 @@ local function table_callout(bq)
   if kind ~= "table" then return nil end
   local opts = {}
   for w in args:gmatch("[^%s|]+") do
-    if w == "wide" or w == "frame" then opts[w] = true elseif w ~= "sl" then opts.color = w end
+    if w == "wide" or w == "frame" then opts[w] = true elseif w ~= "gm" and w ~= "sl" then opts.color = w end
   end
   local out = {}
   for i = 2, #bq.content do
@@ -106,7 +106,7 @@ end
 
 local function header(h)
   if h.classes:includes("part") then
-    -- rpgtex setzt selbst "Teil 1:", ein "Teil I:" im Titel wäre doppelt
+    -- rpgtex adds "Part 1:" itself, so a "Part I:" in the title would be a duplicate
     local title = pandoc.Inlines(h.content)
     local s = pandoc.utils.stringify(title)
     local prefix = s:match("^%a+%s+[%w]+[:.]%s*")
@@ -115,7 +115,7 @@ local function header(h)
     end
     return pandoc.RawBlock("latex", "\\DndColsEnd\n\\part{" .. tex(title) .. "}" .. label(h) .. "\n\\DndColsBegin")
   elseif h.level == 1 then
-    -- Kapitel über die volle Breite; im Modus "wide: here" Spalten davor schließen, danach öffnen
+    -- Chapters span the full width; in the mode "wide: here", close the columns before and open them after
     return { pandoc.RawBlock("latex", "\\DndColsEnd"), h, pandoc.RawBlock("latex", "\\DndColsBegin") }
   elseif h.classes:includes("area") then
     return pandoc.RawBlock("latex", "\\DndArea{" .. tex(h.content) .. "}" .. label(h))
@@ -128,7 +128,7 @@ local ALIGN = { center = "center", right = "flushright" }
 
 local para
 para = function(p)
-  -- ein vorangestelltes \noindent (noindent_after_headings) überspringen
+  -- skip a leading \noindent (noindent_after_headings)
   local lead = p.content[1]
   if lead and lead.t == "RawInline" and lead.text:match("^\\noindent") and p.content[2] then
     local rest = pandoc.Para { table.unpack(p.content, 2) }
@@ -152,7 +152,7 @@ para = function(p)
   end
 end
 
--- Initiale: erste Wörter des ersten Absatzes nach einer Kapitelüberschrift
+-- Drop cap: first words of the first paragraph after a chapter heading
 local DROP_WORDS = 3
 
 local function dropcap(p)
@@ -190,8 +190,8 @@ local function add_dropcaps(blocks)
   return blocks
 end
 
--- Erster Textabsatz nach einer Überschrift ohne Einzug. LaTeX macht das selbst,
--- verliert es aber, wenn erst ein Bild oder Float kommt; Embeds (Divs) werden durchlaufen.
+-- No indent for the first text paragraph after a heading. LaTeX does this itself,
+-- but loses it if an image or float comes first; embeds (Divs) are walked through.
 local function noindent_after_headings(doc)
   local pending = false
   local function walk(blocks)
@@ -201,7 +201,7 @@ local function noindent_after_headings(doc)
       elseif b.t == "Div" then
         walk(b.content)
       elseif b.t == "Para" or b.t == "Plain" then
-        -- reine Bild-Absätze zählen nicht als erster Absatz
+        -- paragraphs with nothing but an image do not count as the first paragraph
         if pending and pandoc.utils.stringify(b) ~= "" then
           b.content:insert(1, pandoc.RawInline("latex", "\\noindent "))
           pending = false
@@ -215,8 +215,8 @@ local function noindent_after_headings(doc)
   return doc
 end
 
--- Erst Callouts (brauchen die Tabelle noch als Pandoc-Element), dann freie Tabellen,
--- dann Initialen und \noindent (vor dem Umbau der Überschriften), zuletzt Überschriften und Absätze
+-- First callouts (they need the table as a Pandoc element), then free tables,
+-- then drop caps and \noindent (before the headings are rebuilt), finally headings and paragraphs
 return {
   { BlockQuote = table_callout },
   { Table = dndtable },

@@ -1,3 +1,7 @@
+---
+lang: de
+---
+
 > [!charakterbogen]
 > ## Lia Funkenschlag
 > - Klasse: Schurkin 1

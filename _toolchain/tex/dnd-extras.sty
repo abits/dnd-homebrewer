@@ -1,20 +1,35 @@
 \ProvidesPackage{dnd-extras}[2026/12/13 Additions to rpgtex for the Obsidian toolchain]
-% Farbpalette aus den 5e-Quellbüchern (k-means über Illustrationen, Seiten und Karten), siehe docs/color-palette.md.
-% Nutzbar wie rpgtex-Farben: theme-color: PalPergament, > [!note|PalWiese], \color{PalRot}
-\definecolor{PalPergament}{HTML}{F3E5C0}       \definecolor{PalStatblock}{HTML}{F6F0D8}
-\definecolor{PalPergamentDunkel}{HTML}{DDC798} \definecolor{PalTinte}{HTML}{252220}
-\definecolor{PalTinteWeich}{HTML}{5B4D42}      \definecolor{PalSchatten}{HTML}{0F1110}
-\definecolor{PalRot}{HTML}{88170D}             \definecolor{PalOchsenblut}{HTML}{582610}
-\definecolor{PalRost}{HTML}{8A331D}            \definecolor{PalGold}{HTML}{C69420}
-\definecolor{PalMessing}{HTML}{B17E48}         \definecolor{PalLeder}{HTML}{5F4130}
-\definecolor{PalNachtblau}{HTML}{0E2B51}       \definecolor{PalArkanblau}{HTML}{3677A4}
-\definecolor{PalWaldgruen}{HTML}{357443}       \definecolor{PalFackellicht}{HTML}{E1C389}
-\definecolor{PalStein}{HTML}{9A9885}           \definecolor{PalErde}{HTML}{6D6351}
-\definecolor{PalKartenpapier}{HTML}{DFDEC8}    \definecolor{PalWiese}{HTML}{B2BB81}
-\definecolor{PalGraugruen}{HTML}{717462}       \definecolor{PalWaldDunkel}{HTML}{3D4539}
-\definecolor{PalWasser}{HTML}{75B4BE}          \definecolor{PalWasserTief}{HTML}{53848E}
+% Color palette from the 5e source books (k-means over illustrations, pages and maps), see docs/color-palette.md.
+% Works like the rpgtex colors: theme-color: PalParchment, > [!note|PalMeadow], \color{PalRed}
+\newcommand{\DndPalAlias}[2]{\colorlet{Pal#1}{Pal#2}}
+\definecolor{PalParchment}{HTML}{F3E5C0}
+\definecolor{PalStatblock}{HTML}{F6F0D8}
+\definecolor{PalDarkParchment}{HTML}{DDC798}
+\definecolor{PalInk}{HTML}{252220}
+\definecolor{PalSoftInk}{HTML}{5B4D42}
+\definecolor{PalShadow}{HTML}{0F1110}
+\definecolor{PalRed}{HTML}{88170D}
+\definecolor{PalOxblood}{HTML}{582610}
+\definecolor{PalRust}{HTML}{8A331D}
+\definecolor{PalGold}{HTML}{C69420}
+\definecolor{PalBrass}{HTML}{B17E48}
+\definecolor{PalLeather}{HTML}{5F4130}
+\definecolor{PalNightBlue}{HTML}{0E2B51}
+\definecolor{PalArcaneBlue}{HTML}{3677A4}
+\definecolor{PalForestGreen}{HTML}{357443}
+\definecolor{PalTorchlight}{HTML}{E1C389}
+\definecolor{PalStone}{HTML}{9A9885}
+\definecolor{PalEarth}{HTML}{6D6351}
+\definecolor{PalMapPaper}{HTML}{DFDEC8}
+\definecolor{PalMeadow}{HTML}{B2BB81}
+\definecolor{PalGrayGreen}{HTML}{717462}
+\definecolor{PalDarkForest}{HTML}{3D4539}
+\definecolor{PalWater}{HTML}{75B4BE}
+\definecolor{PalDeepWater}{HTML}{53848E}
+% The older German names
+\@tfor\DndPal:={{Pergament}{Parchment}}{{PergamentDunkel}{DarkParchment}}{{Tinte}{Ink}}{{TinteWeich}{SoftInk}}{{Schatten}{Shadow}}{{Rot}{Red}}{{Ochsenblut}{Oxblood}}{{Rost}{Rust}}{{Messing}{Brass}}{{Leder}{Leather}}{{Nachtblau}{NightBlue}}{{Arkanblau}{ArcaneBlue}}{{Waldgruen}{ForestGreen}}{{Fackellicht}{Torchlight}}{{Stein}{Stone}}{{Erde}{Earth}}{{Kartenpapier}{MapPaper}}{{Wiese}{Meadow}}{{Graugruen}{GrayGreen}}{{WaldDunkel}{DarkForest}}{{Wasser}{Water}}{{WasserTief}{DeepWater}}\do{\expandafter\DndPalAlias\DndPal}
 
-% Rahmen im Stil eines Stat Blocks (Homebrewery "frame"), z. B. für Klassentabellen
+% Frame in the style of a stat block (Homebrewery "frame"), e.g. for class tables
 \DeclareTColorBox{DndFrame}{O{}}{
   enhanced, frame hidden, unbreakable, parbox=false, sharp corners,
   boxrule=0pt, boxsep=2pt, top=4pt, bottom=6pt, left=2pt, right=2pt,
@@ -24,11 +39,11 @@
   colback=statblockbg, #1
 }
 
-% Volle Breite (Homebrewery "wide"). Zwei Satzmodi, Wahl per Frontmatter "wide: here":
-%  - Standard (float): nativer Zweispaltensatz, wide ist ein figure*-Float oben auf der nächsten Seite.
-%    cuted/strip (an Ort und Stelle im nativen Zweispaltensatz) überdeckt Text, deshalb nicht verwendet.
-%  - here (\DndWideHere): einspaltige Klasse, Text in multicols. wide beendet die Spalten (gleicht sie aus),
-%    setzt den Block über die volle Breite und beginnt neue Spalten. Spalten-Floats gibt es dann nicht.
+% Full width (Homebrewery "wide"). Two modes, chosen by the frontmatter "wide: here":
+%  - default (float): native two-column layout, wide is a figure* float at the top of the next page.
+%    cuted/strip (in place in the native two-column layout) covers text, so it is not used.
+%  - here (\DndWideHere): one-column class, text in multicols. wide closes the columns (balances them),
+%    sets the block across the full width and starts new columns. There are no column floats then.
 \newif\ifDndCols
 \newcommand{\DndColsBegin}{}
 \newcommand{\DndColsEnd}{}
@@ -37,7 +52,7 @@
 \newcommand{\DndWideBoxBefore}{}
 \newcommand{\DndWideBoxAfter}{}
 \tcbset{dnd wide box/.style={float*,width=\textwidth+8pt}, dnd float/.style={float=!b}, dnd box/.style={}, dnd monster/.style={}}
-% Haken für Satzmodus-abhängige Optionen an den Textboxen (dnd box)
+% Hooks for mode-dependent options on the text boxes (dnd box)
 \NewEnvironmentCopy{DndCommentBase}{DndComment}
 \RenewDocumentEnvironment{DndComment}{O{} m}{\begin{DndCommentBase}[dnd box,#1]{#2}}{\end{DndCommentBase}}
 \NewEnvironmentCopy{DndReadAloudBase}{DndReadAloud}
@@ -45,30 +60,30 @@
 \NewEnvironmentCopy{DndSidebarBase}{DndSidebar}
 \RenewDocumentEnvironment{DndSidebar}{O{} m}{\begin{DndSidebarBase}[dnd box,#1]{#2}}{\end{DndSidebarBase}}
 \newenvironment{DndWide}{\DndWideBegin}{\DndWideEnd}
-% Bild als eigener Absatz: kein Einzug (ragte sonst rechts aus der Spalte), zentriert, Abstand oben und unten
+% Image as its own paragraph: no indent (it would stick out of the column on the right), centered, space above and below
 \newcommand{\DndImageBegin}{\par\addvspace{10pt plus 2pt}\begingroup\centering\setlength{\parindent}{0pt}\setbox\DndImageBox\hbox\bgroup}
 \newcommand{\DndImageEnd}{\unskip\egroup\DndImageLog\box\DndImageBox\par\endgroup\addvspace{10pt plus 2pt}}
-% Lage jedes Spaltenbilds ins Log (Seite, linke Kante, Unterkante, Breite, Höhe in sp), dnd-build sucht darin
-% Bilder, die nebeneinander auf gleicher Höhe stehen.
+% Write the position of every column image to the log (page, left edge, bottom edge, width, height in sp); dnd-build
+% searches it for images that sit side by side at the same height.
 \newsavebox{\DndImageBox}
 \newcommand{\DndImageLog}{\leavevmode\pdfsavepos
   \edef\DndImageDims{\number\wd\DndImageBox\space\number\ht\DndImageBox}%
   \expandafter\DndImageWrite\expandafter{\DndImageDims}}
 \newcommand{\DndImageWrite}[1]{\write-1{DndImage \thepage\space\the\pdflastxpos\space\the\pdflastypos\space#1}}
 
-% Homebrewery-Umbrüche. \page ist kein \clearpage, damit wartende Floats (wide)
-% oben auf der neuen Seite landen statt allein auf einer eigenen.
+% Homebrewery breaks. \page is not a \clearpage, so that waiting floats (wide)
+% land at the top of the new page instead of alone on a page of their own.
 \providecommand{\page}{\if@firstcolumn\newpage\mbox{}\newpage\else\newpage\fi}
 \providecommand{\column}{\newpage}
 
 \newcommand{\DndColsOpen}{\global\DndColstrue\begin{multicols}{2}}
 \newcommand{\DndColsClose}{\end{multicols}\global\DndColsfalse}
 \newcommand{\DndWideHere}{%
-  \setlength{\columnsep}{0.25in}% wie rpgtex im Zweispaltensatz
-  \raggedcolumns\raggedbottom% Spalten und Seiten nicht strecken, wenn ein breiter Block nicht mehr passt
-  % multicols setzt eigene Umbruchwerte (\tolerance 9999, \emergencystretch 4pt je Spalte). Mit den starren
-  % Wortabständen von \RaggedRight und ohne Trennung (rpgtex) finden lange Überschriften und Zeilen mit langen
-  % Wörtern dann keinen Umbruch und ragen über die Spalte. Darum die Werte von rpgtex (dndcore.def) behalten.
+  \setlength{\columnsep}{0.25in}% like rpgtex in two-column mode
+  \raggedcolumns\raggedbottom% do not stretch columns and pages when a wide block no longer fits
+  % multicols sets its own line-breaking values (\tolerance 9999, \emergencystretch 4pt per column). With the rigid
+  % word spacing of \RaggedRight and no hyphenation (rpgtex), long headings and lines with long words
+  % then find no break and stick out of the column. So keep the values of rpgtex (dndcore.def).
   \multicoltolerance=1
   \renewcommand{\setemergencystretch}[2]{\emergencystretch=\maxdimen}%
   \renewcommand{\DndColsBegin}{\ifDndCols\else\expandafter\DndColsOpen\fi}%
@@ -77,18 +92,18 @@
   \renewcommand{\DndWideEnd}{\par\endgroup\addvspace{8pt plus 2pt}\DndColsBegin}%
   \renewcommand{\DndWideBoxBefore}{\DndColsEnd\par}%
   \renewcommand{\DndWideBoxAfter}{\par\DndColsBegin}%
-  % Kurze Boxen nicht umbrechen: tcolorbox schätzt den Restplatz in multicols falsch und erzwingt sonst
-  % einen Spaltenwechsel vor der Box. shortcut: sehr lange Boxen ragen dann über die Spalte hinaus.
+  % Do not break short boxes: tcolorbox misjudges the remaining space in multicols and would force
+  % a column change before the box. shortcut: very long boxes then stick out of the column.
   \tcbset{dnd wide box/.style={width=\textwidth+8pt}, dnd float/.style={}, dnd box/.style={unbreakable}}%
-  % Stat Blocks ebenso: umbrochen landen beide Teile oft in derselben Spalte, mit Lücke mitten im Absatz.
-  % shortcut: ein Stat Block länger als eine Spalte ragt dann hinaus; solche mit wide setzen.
+  % The same for stat blocks: when broken, both parts often land in the same column, with a gap in mid-paragraph.
+  % shortcut: a stat block longer than a column then sticks out; set those with wide.
   \tcbset{dnd monster/.style={unbreakable}}%
   \renewcommand{\page}{\DndColsEnd\clearpage\DndColsBegin}%
   \renewcommand{\column}{\ifDndCols\columnbreak\fi}%
 }
 
-% Stat Block im Layout von 2024 ([!monster|2024]). Box, Name und Typzeile kommen von rpgtex (DndMonster*),
-% neu sind die Zeilen ohne rote Linien und die Attributstabelle mit Modifikator und Rettungswurf.
+% Stat block in the 2024 layout ([!monster|2024]). Box, name and type line come from rpgtex (DndMonster*),
+% new are the lines without red rules and the ability table with modifier and saving throw.
 \RequirePackage{colortbl,tabularx}
 \definecolor{DndTFP}{HTML}{EDE3D1}
 \definecolor{DndTFPDark}{HTML}{DFD1B8}
@@ -98,7 +113,7 @@
   \setlength{\parindent}{0pt}\hangindent=1em\everypar{\hangindent=1em}}{\end{minipage}\par\addvspace{2pt}}
 \newcommand{\DndTFAttr}[2]{{\color{titlered}\textbf{#1}}~#2}
 \newcommand{\DndTFGap}{\hspace{1.5em}}
-% \DndTFAbil{Spalte}{P|M}{Name}{Wert}{Mod}{RW}
+% \DndTFAbil{column}{P|M}{name}{score}{mod}{save}
 \newcommand{\DndTFAbil}[6]{\cellcolor{DndTF#2}\textbf{#3}&\cellcolor{DndTF#2}#4&\cellcolor{DndTF#2Dark}#5&\cellcolor{DndTF#2Dark}#6}
 \newenvironment{DndTFAbilities}[2]{\par\addvspace{4pt}\noindent\begingroup
   \setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.2}\footnotesize
@@ -106,12 +121,12 @@
   \tabularx{\linewidth}{@{}*{2}{*{4}{>{\centering\arraybackslash}X}@{\hspace{4pt}}}*{4}{>{\centering\arraybackslash}X}@{}}
   \DndTFHead&\DndTFHead&\DndTFHead\\}{\endtabularx\endgroup\par\addvspace{2pt}}
 
-% Platzhalter für Bilder und Karten ([!placeholder|map wide 8cm]): schraffierter Rahmen in genau der Größe,
-% die das Bild später bekommt, mit Titel, Beschreibung und Maßen. Jeder Platzhalter landet in der Liste
-% \DndPlaceholderList (Frontmatter "placeholder-list: true").
+% Placeholders for images and maps ([!placeholder|map wide 8cm]): hatched frame in exactly the size
+% the image will get later, with title, description and dimensions. Every placeholder lands in the list
+% \DndPlaceholderList (frontmatter "placeholder-list: true").
 \RequirePackage{tikz}
 \usetikzlibrary{patterns,calc}
-% \DndPlaceholder{comma|period}{Art}{Breite}{Höhe}{Titel}{Beschreibung}
+% \DndPlaceholder{comma|period}{kind}{width}{height}{title}{description}
 \newcommand{\DndPlaceholder}[6]{\par\addvspace{8pt plus 2pt}%
   \begingroup\centering\setlength{\parindent}{0pt}%
   \pgfmathsetmacro{\DndPhW}{(#3)/28.45274}\pgfmathsetmacro{\DndPhH}{(#4)/28.45274}%
@@ -119,21 +134,21 @@
   \phantomsection\addcontentsline{lop}{DndPlaceholder}{#2\ifx\relax#5\relax\else: #5\fi\ (\DndPhSize)}%
   \begin{tikzpicture}
     \path[fill=gray!12, postaction={pattern=north east lines, pattern color=gray!45}] (0,0) rectangle (#3,#4);
-    \draw[gray!70, dashed, line width=0.8pt] (0.4pt,0.4pt) rectangle ($(#3,#4)-(0.4pt,0.4pt)$);% Linie innen, sonst 0,8pt zu breit
+    \draw[gray!70, dashed, line width=0.8pt] (0.4pt,0.4pt) rectangle ($(#3,#4)-(0.4pt,0.4pt)$);% line on the inside, otherwise 0.8pt too wide
     \node[fill=white, fill opacity=0.85, text opacity=1, rounded corners=2pt, inner sep=4pt,
       text width=(#3)-1.2cm, align=center, font=\footnotesize] at ($(0,0)!0.5!(#3,#4)$)
       {{\bfseries\MakeUppercase{#2}\ifx\relax#5\relax\else: #5\fi}\par #6\par\smallskip{\scriptsize\DndPhSize}};
   \end{tikzpicture}\par
   \endgroup\addvspace{8pt plus 2pt}}
 \newcommand*{\l@DndPlaceholder}{\@dottedtocline{1}{0em}{0em}}
-% eigenes \@starttoc: multitoc (von rpgtex geladen) setzt nur toc/lot/lof, andere Listen bleiben leer
+% own \@starttoc: multitoc (loaded by rpgtex) only sets toc/lot/lof, other lists stay empty
 \newcommand{\DndPlaceholderList}[1]{\section*{#1}\markboth{#1}{#1}\begingroup\makeatletter\@input{\jobname.lop}%
   \if@filesw\newwrite\tf@lop\immediate\openout\tf@lop\jobname.lop\relax\fi\endgroup}
 \def\toclevel@DndPlaceholder{1}
 
-% Druckfassung: \DndBleed{3mm} vergrößert das Papier rundum um den Beschnitt und setzt die Seite
-% in die Mitte. Was bis an den Papierrand reicht (Coverbild, Hintergrund, Fußzeilen-Grafik), läuft in
-% den Beschnitt. TrimBox/BleedBox im PDF sagen der Druckerei, wo geschnitten wird.
+% Print edition: \DndBleed{3mm} enlarges the paper by the bleed on all sides and puts the page
+% in the middle. Whatever reaches the paper edge (cover image, background, footer graphic) runs into
+% the bleed. TrimBox/BleedBox in the PDF tell the print shop where to cut.
 \ExplSyntaxOn
 \dim_new:N \DndBleedSize
 \dim_new:N \l__dnd_trimw_dim
@@ -163,24 +178,27 @@
   }
 \ExplSyntaxOff
 
-% Charakterbogen ([!charakterbogen]): zwei Seiten im Aufbau des Bogens aus dem Spielerhandbuch, eigene Grafik.
-% Pergamentgrund wie die Buchseiten (ohne Fußzeile), Rahmen in Messing, eingetragene Werte in Handschrift (augie).
-% In der Druckfassung (bg=print) entfällt der Hintergrund wie überall.
-% Der Filter setzt die Werte mit \DndSheetSet{Schlüssel}{Wert} und ruft \DndSheet auf.
+% Character sheet ([!character]): two pages laid out like the sheet in the Player's Handbook, own artwork.
+% Parchment background like the book pages (no footer), brass frame, entered values in handwriting (augie).
+% In the print edition (bg=print) the background is dropped as everywhere.
+% The filter sets the values with \DndSheetSet{key}{value} and calls \DndSheet.
+% Labels: German with \DndSheetGerman (set by the filter for lang: de), otherwise English
+\newcommand{\DndSheetT}[2]{#2}
+\newcommand{\DndSheetGerman}{\renewcommand{\DndSheetT}[2]{##1}}
 \newif\ifDndSheetTwoCol
-\colorlet{DndSheetLine}{PalMessing}
-\colorlet{DndSheetLabel}{PalLeder}
+\colorlet{DndSheetLine}{PalBrass}
+\colorlet{DndSheetLabel}{PalLeather}
 \newcommand{\DndSheetHand}{\fontfamily{augie}\selectfont}
 \newcommand{\DndSheetVal}[1]{{\DndSheetHand\DndSheetGet{#1}}}
-\newcommand{\DndSheetRowA}{\rowcolor{PalWiese!45}}
+\newcommand{\DndSheetRowA}{\rowcolor{PalMeadow!45}}
 \newcommand{\DndSheetSet}[2]{\@namedef{DndSheet@#1}{#2}}
 \newcommand{\DndSheetGet}[1]{\@ifundefined{DndSheet@#1}{}{\@nameuse{DndSheet@#1}}}
 \newcommand{\DndSheetIf}[3]{\@ifundefined{DndSheet@#1}{#3}{#2}}
 \tcbset{dnd sheet/.style={enhanced, colback=white, opacityback=.5, frame hidden, boxrule=0pt, arc=2mm,
-  borderline={.8pt}{0pt}{DndSheetLine}, borderline={.3pt}{1.7pt}{DndSheetLine!60},% frame hidden: sonst scheint der Rahmen durch den durchsichtigen Grund
+  borderline={.8pt}{0pt}{DndSheetLine}, borderline={.3pt}{1.7pt}{DndSheetLine!60},% frame hidden: otherwise the frame shows through the transparent background
   left=6pt, right=6pt, top=5pt, bottom=4pt, boxsep=0pt, fontupper=\footnotesize, before skip=0pt, after skip=4pt}}
 \newcommand{\DndSheetLabelFont}{\sffamily\fontsize{5.6}{6}\selectfont\bfseries}
-% Box mit Beschriftung unten, wie im PHB-Bogen. #1 tcolorbox-Optionen (Höhe), #2 Beschriftung
+% Box with its label at the bottom, as on the PHB sheet. #1 tcolorbox options (height), #2 label
 \newtcolorbox{DndSheetBox}[2][]{dnd sheet, left=8pt, right=8pt, top=7pt, bottom=14pt, #1,
   overlay={\node[anchor=south, inner sep=2.5pt, text=DndSheetLabel, font=\DndSheetLabelFont] at (frame.south) {\MakeUppercase{#2}};}}
 \newcommand{\DndSheetText}[3][]{\begin{DndSheetBox}[#1]{#2}\linespread{1.12}\selectfont\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}#3\end{DndSheetBox}}
@@ -188,120 +206,120 @@
   \tikz{\path[draw=DndSheetLine, line width=.8pt, fill=white, fill opacity=.55] (-.75,.75) -- (.75,.75) -- (.75,.1)
     .. controls (.75,-.4) and (.3,-.6) .. (0,-.78) .. controls (-.3,-.6) and (-.75,-.4) .. (-.75,.1) -- cycle;
     \node[font=\LARGE\DndSheetHand] at (0,.22) {#2};
-    \node[font=\DndSheetLabelFont\fontsize{4.6}{5}\selectfont, text=DndSheetLabel, align=center] at (0,-.42) {RÜSTUNGS-\\KLASSE};}\end{tcolorbox}}
+    \node[font=\DndSheetLabelFont\fontsize{4.6}{5}\selectfont, text=DndSheetLabel, align=center] at (0,-.42) {\DndSheetT{RÜSTUNGS-\\KLASSE}{ARMOR\\CLASS}};}\end{tcolorbox}}
 \newcommand{\DndSheetStat}[3]{\begin{DndSheetBox}[width=#1, height=1.55cm, halign=center, valign=center, nobeforeafter, box align=top, left=1pt, right=1pt]{\fontsize{4.6}{5}\selectfont #2}{\LARGE\DndSheetHand\DndSheetFit{#3}}\end{DndSheetBox}}
 \newcommand{\DndSheetAbility}[3]{\begin{tcolorbox}[dnd sheet, height=1.95cm, halign=center, valign=top, top=3pt, left=0pt, right=0pt, after skip=3pt]
   {\sffamily\fontsize{4.6}{5}\selectfont\bfseries\color{DndSheetLabel}\MakeUppercase{#1}}\par\vspace{1pt}{\LARGE\DndSheetHand #2\par}\vspace{2pt}%
   \tikz\node[draw=DndSheetLine, rounded corners=4pt, minimum width=.9cm, inner sep=1.5pt, fill=white, font=\footnotesize\DndSheetHand]{#3};\end{tcolorbox}}
 \newcommand{\DndSheetAbbr}[1]{{\color{DndSheetLine}\tiny(#1)}}
-% Übungspunkt: 0 leer, 1 voll, 2 voll mit Ring (Expertise)
+% Proficiency dot: 0 empty, 1 filled, 2 filled with a ring (expertise)
 \newcommand{\DndSheetDot}[1]{\tikz[baseline=-.65ex]{\ifnum#1>0 \fill[DndSheetLine] (0,0) circle (2pt);\else
   \draw[DndSheetLine] (0,0) circle (2pt);\fi\ifnum#1>1 \draw[DndSheetLine] (0,0) circle (3.2pt);\fi}}
 \newcommand{\DndSheetProf}[3]{\par\noindent\DndSheetDot{#1}\makebox[2.1em][r]{\underline{\makebox[1.6em][c]{\DndSheetHand#2}}}\enspace#3}
 \newcommand{\DndSheetPill}[2]{\par\noindent\tikz[baseline=(n.base)]\node[draw=DndSheetLine, rounded corners=2pt, minimum width=.75cm,
   minimum height=.6cm, fill=white, fill opacity=.55, text opacity=1, font=\footnotesize\DndSheetHand](n){\strut#1};\enspace{\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\par\vspace{4pt}}
-\newcommand{\DndSheetSlots}[2]{#1.\,Grad:\ \foreach\i in {1,...,#2}{\tikz[baseline=-.6ex]\draw[DndSheetLine] (0,-.12) rectangle (.24,.12);\,}}
-% Kopffeld: Wert über einer Linie, Beschriftung darunter
-% Die Linie ist Schreiblinie: Grundlinie der Schrift 3 pt darüber, Unterlängen dürfen sie kreuzen
+\newcommand{\DndSheetSlots}[2]{\DndSheetT{#1.\,Grad}{Level~#1}:\ \foreach\i in {1,...,#2}{\tikz[baseline=-.6ex]\draw[DndSheetLine] (0,-.12) rectangle (.24,.12);\,}}
+% Header field: value above a line, label below
+% The line is a writing line: the baseline sits 3 pt above it, descenders may cross it
 \newcommand{\DndSheetField}[3][.32]{\begin{minipage}[t]{#1\linewidth}\vspace{7pt}\noindent
   \rlap{\small\DndSheetHand\strut#3}{\color{DndSheetLine}\rule[-3pt]{\linewidth}{.4pt}}\par\vspace{1pt}%
   {\DndSheetLabelFont\color{DndSheetLabel}\MakeUppercase{#2}}\end{minipage}}
-% Stufe mit Abstand hinter dem Klassennamen, wie von Hand eingetragen
+% Level set apart from the class name, as if written by hand
 \newcommand{\DndSheetLevel}[2]{#1\hspace{1.1cm}#2}
 \newcommand{\DndSheetHead}[6]{\noindent
-  \begin{minipage}[b]{.34\textwidth}\DndSheetText[height=2.15cm, valign=center]{Charaktername}{\DndSheetFit{\Large\DndFontChapter\DndSheetGet{name}}}\end{minipage}\hfill
+  \begin{minipage}[b]{.34\textwidth}\DndSheetText[height=2.15cm, valign=center]{\DndSheetT{Charaktername}{Character Name}}{\DndSheetFit{\Large\DndFontChapter\DndSheetGet{name}}}\end{minipage}\hfill
   \begin{minipage}[b]{.645\textwidth}\begin{tcolorbox}[dnd sheet, height=2.15cm, top=1pt, bottom=2pt]
     \DndSheetField{#1}{\DndSheetGet{#2}}\hfill\DndSheetField{#3}{\DndSheetGet{#4}}\hfill\DndSheetField{#5}{\DndSheetGet{#6}}\par\vspace{1pt}%
     \DndSheetHeadTwo\end{tcolorbox}\end{minipage}\par\vspace{2pt}}
 \newcommand{\DndSheetColW}{.325\textwidth}\newcommand{\DndSheetColA}{.345\textwidth}\newcommand{\DndSheetColB}{.315\textwidth}
 \newcommand{\DndSheetListFont}{\fontsize{7.6}{11.1}\selectfont\setlength{\parskip}{0pt}}
-% zu lange Namen auf die Boxbreite verkleinern statt umbrechen
+% shrink names that are too long to the box width instead of wrapping them
 \newcommand{\DndSheetFit}[1]{\sbox0{#1}\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi}
 \newcommand{\DndSheetPageOne}{%
-  \def\DndSheetHeadTwo{\DndSheetField{Volk}{\DndSheetGet{race}}\hfill\DndSheetField{Gesinnung}{\DndSheetGet{alignment}}\hfill
-    \DndSheetField{Erfahrungspunkte}{\DndSheetGet{xp}}}%
-  \DndSheetHead{Klasse und Stufe}{class}{Hintergrund}{background}{Spielername}{player}%
+  \def\DndSheetHeadTwo{\DndSheetField{\DndSheetT{Volk}{Race}}{\DndSheetGet{race}}\hfill\DndSheetField{\DndSheetT{Gesinnung}{Alignment}}{\DndSheetGet{alignment}}\hfill
+    \DndSheetField{\DndSheetT{Erfahrungspunkte}{Experience Points}}{\DndSheetGet{xp}}}%
+  \DndSheetHead{\DndSheetT{Klasse und Stufe}{Class \& Level}}{class}{\DndSheetT{Hintergrund}{Background}}{background}{\DndSheetT{Spielername}{Player Name}}{player}%
   \noindent\begin{minipage}[t]{\DndSheetColA}\vspace{0pt}
     \begin{minipage}[t]{1.75cm}\vspace{0pt}\DndSheetGet{abilities}\end{minipage}\hfill
     \begin{minipage}[t]{\dimexpr\linewidth-1.9cm}\vspace{0pt}
-      \DndSheetPill{\DndSheetGet{insp}}{Inspiration}\DndSheetPill{\DndSheetGet{prof}}{Übungsbonus}%
-      \DndSheetText[height=3.0cm]{Rettungswürfe}{\DndSheetListFont\DndSheetGet{saves}}%
-      \DndSheetText[height=8.3cm]{Fertigkeiten}{\DndSheetListFont\DndSheetGet{skills}}%
+      \DndSheetPill{\DndSheetGet{insp}}{Inspiration}\DndSheetPill{\DndSheetGet{prof}}{\DndSheetT{Übungsbonus}{Proficiency Bonus}}%
+      \DndSheetText[height=3.0cm]{\DndSheetT{Rettungswürfe}{Saving Throws}}{\DndSheetListFont\DndSheetGet{saves}}%
+      \DndSheetText[height=8.3cm]{\DndSheetT{Fertigkeiten}{Skills}}{\DndSheetListFont\DndSheetGet{skills}}%
     \end{minipage}\par
-    \DndSheetPill{\DndSheetGet{passive}}{Passive Weisheit (Wahrnehmung)}%
-    \DndSheetText[height from=8.4cm to 20cm]{Andere Übungen und Sprachen}{\DndSheetGet{otherprof}}%
+    \DndSheetPill{\DndSheetGet{passive}}{\DndSheetT{Passive Weisheit (Wahrnehmung)}{Passive Wisdom (Perception)}}%
+    \DndSheetText[height from=8.4cm to 20cm]{\DndSheetT{Andere Übungen und Sprachen}{Other Proficiencies \& Languages}}{\DndSheetGet{otherprof}}%
   \end{minipage}\hfill
   \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
-    \begin{tcolorbox}[dnd sheet, colback=PalPergamentDunkel, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
+    \begin{tcolorbox}[dnd sheet, colback=PalDarkParchment, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
       \DndSheetShield{.31\linewidth}{\DndSheetGet{ac}}\hfill\DndSheetStat{.31\linewidth}{Initiative}{\DndSheetGet{init}}\hfill
-      \DndSheetStat{.31\linewidth}{Bewegungsrate}{\large\DndSheetGet{speed}}\par
-      \DndSheetText[height=2.4cm]{Aktuelle Trefferpunkte}{{\color{DndSheetLabel}\tiny Trefferpunktmaximum:}\ \normalsize\DndSheetVal{hp}}%
-      \DndSheetText[height=1.5cm]{Temporäre Trefferpunkte}{}%
-      \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\DndSheetText[height=1.9cm]{Trefferwürfel}{{\color{DndSheetLabel}\tiny Gesamt:}\ \footnotesize\DndSheetVal{hd}}\end{minipage}\hfill
-      \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\DndSheetText[height=1.9cm]{Todesrettungswürfe}{\tiny Erfolge\hfill\DndSheetBoxes\par\vspace{4pt}Fehlschläge\hfill\DndSheetBoxes}\end{minipage}
+      \DndSheetStat{.31\linewidth}{\DndSheetT{Bewegungsrate}{Speed}}{\large\DndSheetGet{speed}}\par
+      \DndSheetText[height=2.4cm]{\DndSheetT{Aktuelle Trefferpunkte}{Current Hit Points}}{{\color{DndSheetLabel}\tiny \DndSheetT{Trefferpunktmaximum:}{Hit Point Maximum:}}\ \normalsize\DndSheetVal{hp}}%
+      \DndSheetText[height=1.5cm]{\DndSheetT{Temporäre Trefferpunkte}{Temporary Hit Points}}{}%
+      \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\DndSheetText[height=1.9cm]{\DndSheetT{Trefferwürfel}{Hit Dice}}{{\color{DndSheetLabel}\tiny \DndSheetT{Gesamt:}{Total:}}\ \footnotesize\DndSheetVal{hd}}\end{minipage}\hfill
+      \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\DndSheetText[height=1.9cm]{\DndSheetT{Todesrettungswürfe}{Death Saves}}{\tiny \DndSheetT{Erfolge}{Successes}\hfill\DndSheetBoxes\par\vspace{4pt}\DndSheetT{Fehlschläge}{Failures}\hfill\DndSheetBoxes}\end{minipage}
     \end{tcolorbox}%
-    \DndSheetText[height=5.9cm]{Angriffe und Zauber}{\setlength{\tabcolsep}{2pt}%
+    \DndSheetText[height=5.9cm]{\DndSheetT{Angriffe und Zauber}{Attacks \& Spellcasting}}{\setlength{\tabcolsep}{2pt}%
       \begin{tabularx}{\linewidth}{@{}>{\DndSheetHand\raggedright\arraybackslash}X >{\DndSheetHand}c >{\DndSheetHand\raggedright\arraybackslash}p{.4\linewidth}@{}}
-      {\DndSheetLabelFont NAME} & {\DndSheetLabelFont BONUS} & {\DndSheetLabelFont SCHADEN/ART}\\\hline
+      {\DndSheetLabelFont NAME} & {\DndSheetLabelFont BONUS} & {\DndSheetLabelFont \DndSheetT{SCHADEN/ART}{DAMAGE/TYPE}}\\\hline
       \DndSheetGet{attacks}\end{tabularx}}%
-    \DndSheetText[height from=8.1cm to 20cm]{Ausrüstung}{\begin{minipage}[t]{.9cm}\vspace{0pt}\DndSheetCoin{KM}{km}\DndSheetCoin{SM}{sm}\DndSheetCoin{EM}{em}\DndSheetCoin{GM}{gm}\DndSheetCoin{PM}{pm}\end{minipage}\hfill
+    \DndSheetText[height from=8.1cm to 20cm]{\DndSheetT{Ausrüstung}{Equipment}}{\begin{minipage}[t]{.9cm}\vspace{0pt}\DndSheetCoin{\DndSheetT{KM}{CP}}{km}\DndSheetCoin{\DndSheetT{SM}{SP}}{sm}\DndSheetCoin{\DndSheetT{EM}{EP}}{em}\DndSheetCoin{\DndSheetT{GM}{GP}}{gm}\DndSheetCoin{\DndSheetT{PM}{PP}}{pm}\end{minipage}\hfill
       \begin{minipage}[t]{\dimexpr\linewidth-1.1cm}\vspace{0pt}\DndSheetVal{equipment}\end{minipage}}%
   \end{minipage}\hfill
   \begin{minipage}[t]{\DndSheetColB}\vspace{0pt}
-    \begin{tcolorbox}[dnd sheet, colback=PalPergamentDunkel, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
-      \DndSheetText[height=3.2cm]{Persönlichkeitsmerkmale}{\DndSheetVal{personality}}%
-      \DndSheetText[height=2.1cm]{Ideale}{\DndSheetVal{ideals}}%
-      \DndSheetText[height=2.1cm]{Bindungen}{\DndSheetVal{bonds}}%
-      \DndSheetText[height=2.1cm]{Makel}{\DndSheetVal{flaws}}%
+    \begin{tcolorbox}[dnd sheet, colback=PalDarkParchment, opacityback=.45, left=3pt, right=3pt, top=3pt, bottom=0pt]
+      \DndSheetText[height=3.2cm]{\DndSheetT{Persönlichkeitsmerkmale}{Personality Traits}}{\DndSheetVal{personality}}%
+      \DndSheetText[height=2.1cm]{\DndSheetT{Ideale}{Ideals}}{\DndSheetVal{ideals}}%
+      \DndSheetText[height=2.1cm]{\DndSheetT{Bindungen}{Bonds}}{\DndSheetVal{bonds}}%
+      \DndSheetText[height=2.1cm]{\DndSheetT{Makel}{Flaws}}{\DndSheetVal{flaws}}%
     \end{tcolorbox}%
-    \DndSheetText[height from=11.8cm to 20cm]{Merkmale und Fähigkeiten}{\DndSheetGet{features}}%
+    \DndSheetText[height from=11.8cm to 20cm]{\DndSheetT{Merkmale und Fähigkeiten}{Features \& Traits}}{\DndSheetGet{features}}%
   \end{minipage}}
 \newcommand{\DndSheetBoxes}{\foreach\i in {1,2,3}{\,\tikz[baseline=-.6ex]\draw[DndSheetLine, fill=white] (0,0) circle (3pt);}}
 \newcommand{\DndSheetCoin}[2]{\tikz\node[draw=DndSheetLine, rounded corners=3pt, minimum width=.8cm, minimum height=.55cm, inner sep=1pt, align=center, fill=white, fill opacity=.55, text opacity=1]
   {{\DndSheetLabelFont #1}\\[-1pt]\footnotesize\DndSheetHand\strut\DndSheetGet{coin#2}};\par\vspace{2pt}}
 \newcommand{\DndSheetPageTwo}{%
-  \def\DndSheetHeadTwo{\DndSheetField{Augen}{\DndSheetGet{eyes}}\hfill\DndSheetField{Haut}{\DndSheetGet{skin}}\hfill
-    \DndSheetField{Haare}{\DndSheetGet{hair}}}%
-  % der letzte Kasten rechts reicht bis zum Seitenende
+  \def\DndSheetHeadTwo{\DndSheetField{\DndSheetT{Augen}{Eyes}}{\DndSheetGet{eyes}}\hfill\DndSheetField{\DndSheetT{Haut}{Skin}}{\DndSheetGet{skin}}\hfill
+    \DndSheetField{\DndSheetT{Haare}{Hair}}{\DndSheetGet{hair}}}%
+  % the last box on the right reaches the bottom of the page
   \DndSheetIf{spells}{\tcbset{dnd sheet mf/.style={}}}{\tcbset{dnd sheet mf/.style={height from=15.15cm to 20cm}}}%
   \DndSheetIf{morefeatures}{\tcbset{dnd sheet sp/.style={}}}{\tcbset{dnd sheet sp/.style={height from=15.15cm to 30cm}}}%
   \DndSheetIf{spells}{\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\DndSheetIf{morefeatures}
     {\tcbset{dnd sheet bs/.style={height from=7.5cm to 20cm}}}{\tcbset{dnd sheet bs/.style={height from=22.9cm to 30cm}}}}%
-  \DndSheetHead{Alter}{age}{Größe}{height}{Gewicht}{weight}%
+  \DndSheetHead{\DndSheetT{Alter}{Age}}{age}{\DndSheetT{Größe}{Height}}{height}{\DndSheetT{Gewicht}{Weight}}{weight}%
   \noindent\begin{minipage}[t]{\DndSheetColW}\vspace{0pt}
-    \DndSheetText[height from=10.5cm to 20cm]{Aussehen}{\DndSheetGet{appearance}}%
-    \DndSheetText[height from=12.15cm to 20cm]{Verbündete und Organisationen}{\DndSheetGet{allies}}%
-    \DndSheetIf{treasure}{\DndSheetText{Schätze}{\DndSheetGet{treasure}}}{}%
+    \DndSheetText[height from=10.5cm to 20cm]{\DndSheetT{Aussehen}{Character Appearance}}{\DndSheetGet{appearance}}%
+    \DndSheetText[height from=12.15cm to 20cm]{\DndSheetT{Verbündete und Organisationen}{Allies \& Organizations}}{\DndSheetGet{allies}}%
+    \DndSheetIf{treasure}{\DndSheetText{\DndSheetT{Schätze}{Treasure}}{\DndSheetGet{treasure}}}{}%
   \end{minipage}\hfill
   \begin{minipage}[t]{\dimexpr\textwidth-\DndSheetColW-.25cm}\vspace{0pt}
-    \DndSheetText[dnd sheet bs]{Hintergrundgeschichte}{\DndSheetGet{backstory}}%
-    \DndSheetIf{morefeatures}{\DndSheetText[dnd sheet mf]{Weitere Merkmale}{\DndSheetGet{morefeatures}}}{}%
-    \DndSheetIf{spells}{\begin{DndSheetBox}[dnd sheet sp]{Zauber}\setlength{\parskip}{2pt}\setlength{\parindent}{0pt}%
-      \DndSheetField[.24]{Zauberklasse}{\DndSheetGet{spellclass}}\hfill\DndSheetField[.24]{Zauberattribut}{\DndSheetGet{spellability}}\hfill
-      \DndSheetField[.24]{Zauberrettungswurf-SG}{\DndSheetGet{spelldc}}\hfill\DndSheetField[.24]{Zauberangriffsbonus}{\DndSheetGet{spellatk}}\par
-      \DndSheetIf{slots}{\vspace{3pt}{\DndSheetLabelFont ZAUBERPLÄTZE}\quad\footnotesize\DndSheetGet{slots}\par}{}\vspace{3pt}%
+    \DndSheetText[dnd sheet bs]{\DndSheetT{Hintergrundgeschichte}{Character Backstory}}{\DndSheetGet{backstory}}%
+    \DndSheetIf{morefeatures}{\DndSheetText[dnd sheet mf]{\DndSheetT{Weitere Merkmale}{Additional Features}}{\DndSheetGet{morefeatures}}}{}%
+    \DndSheetIf{spells}{\begin{DndSheetBox}[dnd sheet sp]{\DndSheetT{Zauber}{Spells}}\setlength{\parskip}{2pt}\setlength{\parindent}{0pt}%
+      \DndSheetField[.24]{\DndSheetT{Zauberklasse}{Spellcasting Class}}{\DndSheetGet{spellclass}}\hfill\DndSheetField[.24]{\DndSheetT{Zauberattribut}{Spellcasting Ability}}{\DndSheetGet{spellability}}\hfill
+      \DndSheetField[.24]{\DndSheetT{Zauberrettungswurf-SG}{Spell Save DC}}{\DndSheetGet{spelldc}}\hfill\DndSheetField[.24]{\DndSheetT{Zauberangriffsbonus}{Spell Attack Bonus}}{\DndSheetGet{spellatk}}\par
+      \DndSheetIf{slots}{\vspace{3pt}{\DndSheetLabelFont \DndSheetT{ZAUBERPLÄTZE}{SPELL SLOTS}}\quad\footnotesize\DndSheetGet{slots}\par}{}\vspace{3pt}%
       \setlength{\columnsep}{10pt}\begin{multicols}{2}\raggedcolumns\DndSheetGet{spells}\end{multicols}\end{DndSheetBox}}{}%
   \end{minipage}}
-% Open/Close stehen außerhalb der Gruppe mit den Werten: \DndColsEnd schließt multicols und damit jede offene Gruppe
-% chapter-right: Bogen beginnt rechts, damit Vorder- und Rückseite beidseitig gedruckt auf einem Blatt liegen
+% Open/Close are outside the group with the values: \DndColsEnd closes multicols and with it every open group
+% chapter-right: the sheet starts on the right, so that front and back land on one sheet in duplex printing
 \newcommand{\DndSheetOpen}[1][\if@openright\cleardoublepage\else\clearpage\fi]{%
   \DndColsEnd#1\global\DndSheetTwoColfalse\if@twocolumn\global\DndSheetTwoColtrue\fi
-  \newgeometry{margin=.45in}\ifDndSheetTwoCol\onecolumn\fi}% \newgeometry stellt twocolumn wieder her
+  \newgeometry{margin=.45in}\ifDndSheetTwoCol\onecolumn\fi}% \newgeometry restores twocolumn
 \newcommand{\DndSheet}{\RaggedRight
   \thispagestyle{empty}\DndSheetPageOne\clearpage
   \thispagestyle{empty}\DndSheetPageTwo\clearpage}
 \newcommand{\DndSheetClose}{\restoregeometry\ifDndSheetTwoCol\twocolumn\fi\DndColsBegin}
 
-% Raster als Kopiervorlage (> [!raster]): eigene Seite wie der Charakterbogen, Quadrat- oder Hexraster füllt die Seite.
-% #1 Anzahl der Felder BxH (leer: so viele, wie passen), #2 square|hex
-% #3 Feldgröße (Quadrat: Kante, Hex: Abstand zweier gegenüberliegender Seiten), mit #1 höchstens so groß, wie auf die Seite passt
-% #4 Titel, #5 Beschriftung
-\colorlet{DndGridLine}{PalTinte!45}
+% Grid for copying (> [!grid]): a page of its own like the character sheet, a square or hex grid fills the page.
+% #1 number of cells WxH (empty: as many as fit), #2 square|hex
+% #3 cell size (square: edge, hex: distance between two opposite sides), with #1 at most as large as the page allows
+% #4 title, #5 caption
+\colorlet{DndGridLine}{PalInk!45}
 \newdimen\DndGridH \newdimen\DndGridW \newdimen\DndGridS
 \def\DndGridCount#1x#2\relax{\def\DndGx{#1}\def\DndGy{#2}}
 \newcommand{\DndGrid}[5][]{%
   \DndSheetOpen[\clearpage]\thispagestyle{empty}\noindent
-  \begin{minipage}[b]{\textwidth}{\Large\DndFontChapter #4\strut}\hfill{\sffamily\small\color{DndSheetLabel}#5}\end{minipage}\par\vspace{8pt}\nobreak % \nobreak: \pagetotal zählt Titel und Abstand erst danach mit
+  \begin{minipage}[b]{\textwidth}{\Large\DndFontChapter #4\strut}\hfill{\sffamily\small\color{DndSheetLabel}#5}\end{minipage}\par\vspace{8pt}\nobreak % \nobreak: only after it does \pagetotal include title and space
   \DndGridH=\dimexpr\textheight-\pagetotal-3pt\relax \DndGridW=\textwidth \DndGridS=#3\relax
   \def\DndGridN{#1}\ifx\DndGridN\@empty\else\DndGridCount#1\relax\fi
   \noindent\hfil\csname DndGrid@#2\endcsname\hfil\par
@@ -309,12 +327,12 @@
 \newcommand{\DndGrid@square}{\begin{tikzpicture}[x=1pt, y=1pt]
   \ifx\DndGridN\@empty
     \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathtruncatemacro\DndGx{floor(\DndGridW/\DndGs)}\pgfmathtruncatemacro\DndGy{floor(\DndGridH/\DndGs)}
-  \else % 1pt Luft für die Randlinie
+  \else % 1pt of room for the border line
     \pgfmathsetmacro\DndGs{min(\DndGridS,(\DndGridW-1)/\DndGx,\DndGridH/\DndGy)}
   \fi
   \draw[DndGridLine, line width=.4pt, step=\DndGs] (0,0) grid (\DndGx*\DndGs, \DndGy*\DndGs);
   \draw[DndSheetLine, line width=.8pt] (0,0) rectangle (\DndGx*\DndGs, \DndGy*\DndGs);\end{tikzpicture}}
-% flache Oberkante: Spalten im Abstand 1,5 r, jede zweite um s/2 versetzt
+% flat top: columns 1.5 r apart, every other one shifted by s/2
 \newcommand{\DndGrid@hex}{\begin{tikzpicture}[x=1pt, y=1pt]
   \ifx\DndGridN\@empty
     \pgfmathsetmacro\DndGs{\DndGridS}\pgfmathsetmacro\DndGr{\DndGs/sqrt(3)}

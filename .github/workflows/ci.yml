@@ -13,33 +13,33 @@ jobs:
         with:
           submodules: true
 
-      - name: Test SRD-Import
+      - name: SRD import test
         run: python3 tests/srd_import_test.py
 
-      # Echte Obsidian-App: Vaults öffnen, Leseansicht prüfen, Vorlagen einfügen
-      # Vor den Docker-Schritten, weil _build danach root gehört
-      - name: Obsidian-Teststrecke
+      # Real Obsidian app: open the vaults, check the reading view, insert the templates
+      # Before the Docker steps, because _build belongs to root afterwards
+      - name: Obsidian tests
         run: tests/obsidian.sh
 
-      - name: Docker-Image bauen
+      - name: Build the Docker image
         run: docker build -t dnd-homebrewer:ci .
 
-      - name: Filter-Tests
+      - name: Filter tests
         run: docker run --rm -v "$PWD":/data --entrypoint bash dnd-homebrewer:ci tests/run.sh
 
-      - name: Beispiel-Vault prüfen
-        run: docker run --rm -v "$PWD":/data dnd-homebrewer:ci --check books/hallo-welt.md 'examples/vault/books/*.md'
+      - name: Check the example vault
+        run: docker run --rm -v "$PWD":/data dnd-homebrewer:ci --check books/hello-world.md 'examples/vault/books/*.md'
 
-      - name: Beispiel-PDFs bauen
+      - name: Build the example PDFs
         run: |
-          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci books/hallo-welt.md examples/vault/books/turm-der-asche.md examples/vault/books/turm-der-asche-here.md examples/start/books/mein-abenteuer.md
-          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --buch examples/vault/books/turm-der-asche.md "examples/vault/adventures/turm-der-asche/03 Der Turm.md"
-          docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_LANG=en -e DND_OUT=_build/en dnd-homebrewer:ci examples/vault/books/turm-der-asche.md
-          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --fassungen "druck spieler" examples/vault/books/turm-der-asche.md
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci books/hello-world.md examples/vault/books/tower-of-ash.md examples/vault/books/tower-of-ash-here.md examples/start/books/my-adventure.md
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --book examples/vault/books/tower-of-ash.md "examples/vault/adventures/tower-of-ash/03 The Tower.md"
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_LANG=de -e DND_OUT=_build/de dnd-homebrewer:ci examples/vault/books/tower-of-ash.md
+          docker run --rm -v "$PWD":/data -e DND_STRICT=1 dnd-homebrewer:ci --editions "print player" examples/vault/books/tower-of-ash.md
           docker run --rm -v "$PWD":/data --entrypoint just dnd-homebrewer:ci example
 
-      - name: PDF aus den in Obsidian eingefügten Vorlagen
-        run: docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_OUT=_build/obsidian-pdf dnd-homebrewer:ci "_build/obsidian/start/books/Probe Buch.md"
+      - name: PDF from the templates inserted in Obsidian
+        run: docker run --rm -v "$PWD":/data -e DND_STRICT=1 -e DND_OUT=_build/obsidian-pdf dnd-homebrewer:ci "_build/obsidian/start/books/Test Book.md"
 
       - uses: actions/upload-artifact@v7
         if: always()

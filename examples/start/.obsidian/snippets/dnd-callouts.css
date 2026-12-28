@@ -1,4 +1,4 @@
-/* Callout-Farben im Stil des PDFs. In Obsidian: Einstellungen > Darstellung > CSS-Snippets aktivieren. Ab Obsidian 1.13; ältere Versionen erwarten nur "122, 32, 13" ohne rgb(). */
+/* Callout colors in the style of the PDF. In Obsidian: Settings > Appearance > turn on CSS snippets. Needs Obsidian 1.13 or later; older versions expect only "122, 32, 13" without rgb(). The older German block names are listed too. */
 .callout[data-callout="monster"] { --callout-color: rgb(122, 32, 13); --callout-icon: lucide-skull; }
 .callout[data-callout="descriptive"] { --callout-color: rgb(158, 122, 70); --callout-icon: lucide-scroll-text; }
 .callout[data-callout="note"] { --callout-color: rgb(76, 120, 60); --callout-icon: lucide-message-square; }
@@ -8,12 +8,12 @@
 .callout[data-callout="item"] { --callout-color: rgb(160, 120, 30); --callout-icon: lucide-gem; }
 .callout[data-callout="feat"] { --callout-color: rgb(30, 100, 130); --callout-icon: lucide-award; }
 .callout[data-callout="table"] { --callout-color: rgb(90, 110, 80); --callout-icon: lucide-table; }
-.callout[data-callout="anhang"] { --callout-color: rgb(122, 32, 13); --callout-icon: lucide-book-open; }
-.callout[data-callout="rechtliches"] { --callout-color: rgb(120, 110, 90); --callout-icon: lucide-scale; }
-.callout:is([data-callout="regel"], [data-callout="rule"]) { --callout-color: rgb(90, 100, 110); --callout-icon: lucide-book-marked; }
-.callout[data-callout="sl"] { --callout-color: rgb(150, 70, 20); --callout-icon: lucide-eye-off; }
+.callout:is([data-callout="appendix"], [data-callout="anhang"]) { --callout-color: rgb(122, 32, 13); --callout-icon: lucide-book-open; }
+.callout:is([data-callout="legal"], [data-callout="rechtliches"]) { --callout-color: rgb(120, 110, 90); --callout-icon: lucide-scale; }
+.callout:is([data-callout="rule"], [data-callout="regel"]) { --callout-color: rgb(90, 100, 110); --callout-icon: lucide-book-marked; }
+.callout:is([data-callout="gm"], [data-callout="sl"]) { --callout-color: rgb(150, 70, 20); --callout-icon: lucide-eye-off; }
 .callout[data-callout="placeholder"] { --callout-color: rgb(130, 130, 130); --callout-icon: lucide-image; }
-.callout[data-callout="charakterbogen"] { --callout-color: rgb(122, 32, 13); --callout-icon: lucide-user; }
-.callout[data-callout="raster"] { --callout-color: rgb(130, 130, 130); --callout-icon: lucide-grid-3x3; }
-/* Homebrewery-Zeilen "**Key** :: Wert" bleiben im Editor lesbar; im PDF macht der Reader daraus Listen. */
+.callout:is([data-callout="character"], [data-callout="charakterbogen"]) { --callout-color: rgb(122, 32, 13); --callout-icon: lucide-user; }
+.callout:is([data-callout="grid"], [data-callout="raster"]) { --callout-color: rgb(130, 130, 130); --callout-icon: lucide-grid-3x3; }
+/* Homebrewery lines "**Key** :: value" stay readable in the editor; for the PDF, the reader turns them into lists. */
 .callout[data-callout="monster"] .callout-content { font-variant-numeric: tabular-nums; }

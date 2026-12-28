@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Teststrecke mit echtem Obsidian (nur Linux x86_64): lädt Obsidian und Playwright nach _build/obsidian-app,
-# startet die App ohne Bildschirm und führt tests/obsidian_test.js aus.
-# Ergebnis in _build/obsidian/: benutzte Vaults (mit dem Buch books/Probe Buch.md) und Screenshots.
+# Tests with the real Obsidian app (Linux x86_64 only): downloads Obsidian and Playwright to _build/obsidian-app,
+# starts the app without a screen and runs tests/obsidian_test.js.
+# Result in _build/obsidian/: the vaults used (with the book books/Test Book.md) and screenshots.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=1.15.1

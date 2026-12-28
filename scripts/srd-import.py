@@ -3,14 +3,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["pdfplumber==0.11.10"]
 # ///
-"""Macht aus dem deutschen SRD 5.2.1 (PDF) Vault-Notizen: ein Monster bzw. ein Zauber pro Datei.
+"""Turns the German SRD 5.2.1 (PDF) into vault notes: one monster or one spell per file.
 
-    uv run srd-import.py                 im aktuellen Vault: bestiary/srd/, spells/srd/, SRD-Lizenz.md
-    uv run srd-import.py --pdf srd.pdf   vorhandenes PDF nehmen statt es zu laden
-    uv run srd-import.py --force         schon importierte Notizen überschreiben
+    uv run srd-import.py                 in the current vault: bestiary/srd/, spells/srd/, SRD-Lizenz.md
+    uv run srd-import.py --pdf srd.pdf   use an existing PDF instead of downloading it
+    uv run srd-import.py --force         overwrite notes that were already imported
 
-Notizen, deren Name im Vault schon vergeben ist, werden nie doppelt angelegt.
-Die erzeugten Texte stehen unter CC BY 4.0 und gehören in den eigenen Vault, nicht in dieses Repo.
+Notes whose name is already taken in the vault are never created twice.
+The generated texts are German, licensed under CC BY 4.0 and belong in your own vault, not in this repo.
 """
 import argparse
 import io
@@ -22,10 +22,10 @@ from collections import namedtuple
 from pathlib import Path
 
 URL = "https://media.dndbeyond.com/compendium-images/srd/5.2/DE_SRD_CC_v5.2.1.pdf"
-# shortcut: Seiten und Anzahl gelten für genau dieses PDF, bei einer neuen SRD-Version anpassen
+# shortcut: pages and counts are valid for exactly this PDF, adjust them for a new SRD version
 SPELL_PAGES = range(122, 203)
 MONSTER_PAGES = range(300, 413)
-EXPECTED = {"monster": 334, "spell": 339}  # Monster inklusive 4 Wertekästen aus Zaubern
+EXPECTED = {"monster": 334, "spell": 339}  # monsters include 4 stat blocks from spells
 SPELL_FIELDS = ("Zeitaufwand", "Reichweite", "Komponenten", "Wirkungsdauer")
 
 LICENSE_NOTE = """---
@@ -40,18 +40,18 @@ Die Texte wurden automatisch aus dem PDF ausgelesen und in Markdown umgewandelt.
 """
 SOURCE = "%% Quelle: SRD 5.2.1, CC BY 4.0, siehe [[SRD-Lizenz]] %%"
 
-# gap: vor diesem Stück ist eine Lücke, die breiter als ein Leerzeichen ist (Tabellenspalte)
+# gap: before this piece there is a gap wider than a space (table column)
 Run = namedtuple("Run", "font size text x0 x1 gap")
-# x ist der Abstand zum linken Rand der Spalte, col die laufende Nummer der Textspalte
+# x is the distance to the left edge of the column, col the running number of the text column
 Line = namedtuple("Line", "col x y runs")
 
 
 def page_lines(page):
-    """Zeilen einer zweispaltigen Seite in Lesereihenfolge."""
+    """Lines of a two-column page in reading order."""
     for side, left in enumerate((63, 313)):
         chars = [c for c in page.chars if (c["x0"] >= 300) == bool(side)]
         rows = []
-        # nach Grundlinie gruppieren: die Boxhöhen der Schriften im PDF sind unbrauchbar
+        # group by baseline: the box heights of the fonts in the PDF are useless
         for c in sorted(chars, key=lambda c: -c["matrix"][5]):
             if rows and rows[-1][0]["matrix"][5] - c["matrix"][5] < 2:
                 rows[-1].append(c)
@@ -59,13 +59,13 @@ def page_lines(page):
                 rows.append([c])
         for row in rows:
             y = row[0]["matrix"][5]
-            if y < 40:  # Fußzeile
+            if y < 40:  # footer
                 continue
             row.sort(key=lambda c: c["x0"])
             runs, end = [], None
             for c, nxt in zip(row, row[1:] + [None]):
                 if c["text"] == " " and nxt and nxt["x0"] - c["x0"] < 0.5:
-                    continue  # Trennstelle ohne Breite
+                    continue  # hyphenation point without width
                 font, size = c["fontname"].split("+")[-1], round(c["size"], 1)
                 text = c["text"].replace("\xad", "-").replace("‑", "-").replace("−", "-")
                 gap = end is not None and c["x0"] - end > 4.5
@@ -85,7 +85,7 @@ def style(font):
 
 
 def glue(a, b):
-    """Zwei Zeilen verbinden und Silbentrennung auflösen."""
+    """Join two lines and undo hyphenation."""
     a, b = a.rstrip(), b.lstrip()
     if re.search(r"\d–$", a):
         return a + b
@@ -97,7 +97,7 @@ def glue(a, b):
 
 
 def markdown(parts):
-    """[(Stil, Text)] zu Markdown; Leerzeichen am Rand gehören nicht in die Sternchen."""
+    """[(style, text)] to Markdown; spaces at the edge do not belong inside the asterisks."""
     merged = []
     for st, text in parts:
         if merged and (merged[-1][0] == st or not text.strip()):
@@ -114,7 +114,7 @@ def markdown(parts):
 
 
 def extend(para, parts):
-    """Nächste Zeile an einen Absatz aus [(Stil, Text)] hängen."""
+    """Append the next line to a paragraph of [(style, text)]."""
     (st, text), (lead, first) = para.pop(), parts[0]
     joined = glue(text, first)
     if st == lead:
@@ -126,7 +126,7 @@ def extend(para, parts):
 
 
 class Text:
-    """Sammelt Zeilen und zerlegt sie in Absätze."""
+    """Collects lines and splits them into paragraphs."""
 
     def __init__(self):
         self.paras, self.last, self.hang = [], None, False
@@ -136,7 +136,7 @@ class Text:
         lead, first = parts[0]
         prev, self.last = self.last, line
         bullet = first.startswith("•")
-        # Einträge mit hängendem Einzug (beim Säbelzahntiger auch ein Merkmal, in 9 pt)
+        # entries with a hanging indent (for the saber-toothed tiger also a trait, in 9 pt)
         item = bullet or lead == "**" and first.rstrip().endswith(":") or lead == "***" and line.runs[0].size == 9.0
         indent = line.x > 4
         if not prev:
@@ -153,7 +153,7 @@ class Text:
 
 
 def table(lines):
-    """Zeilen einer Tabelle (Kopf halbfett in 9,2 pt) → Markdown."""
+    """Lines of a table (header semibold in 9.2 pt) → Markdown."""
     rows = []
     for ln in lines:
         head = ln.runs[0].size == 9.2
@@ -164,7 +164,7 @@ def table(lines):
             cells[-1][1] = r.x1 - (2.3 if r.text.endswith(" ") else 0)
             cells[-1][2].append(("" if head else style(r.font), r.text))
         rows.append((ln, head, [c for c in cells if markdown(c[2])]))
-    # Spalten sind die Bereiche, die in keiner Zeile von einer Lücke getrennt sind; je Textspalte der Seite
+    # columns are the ranges that no line separates with a gap; per text column of the page
     result, columns, width = [], {}, 0
     for col in dict.fromkeys(ln.col for ln in lines):
         spans = []
@@ -189,7 +189,7 @@ def table(lines):
                 cell.extend(parts)
     texts = [(head, [re.sub("^-$", "–", markdown(c)) for c in cells]) for head, cells in result]
     head = texts[0][1]
-    body = [cells for is_head, cells in texts[1:] if not is_head]  # wiederholter Kopf nach Spaltenumbruch fällt weg
+    body = [cells for is_head, cells in texts[1:] if not is_head]  # drop the header repeated after a column break
     dashes = ["-" * min(80, max(3, *(len(r[i]) for r in [head] + body))) for i in range(width)]
     return ["| " + " | ".join(r) + " |" for r in [head, dashes] + body]
 
@@ -199,7 +199,7 @@ class Entry:
         self.kind, self.name, self.type = kind, name, []
         self.file = None
         self.fields, self.abilities = [], []
-        self.body = []  # Text, ("section", Name), ("table", Zeilen), ("embed", Eintrag)
+        self.body = []  # Text, ("section", name), ("table", lines), ("embed", entry)
 
     def field_line(self, line):
         for r in line.runs:
@@ -215,7 +215,7 @@ class Entry:
 
     def table_line(self, line):
         last = self.body[-1][1] if self.body and isinstance(self.body[-1], tuple) and self.body[-1][0] == "table" else []
-        # neuer Kopf in derselben Textspalte: neue Tabelle; nach einem Spaltenumbruch ist es der wiederholte Kopf
+        # new header in the same text column: new table; after a column break it is the repeated header
         if not last or line.runs[0].size == 9.2 != last[-1].runs[0].size and line.col == last[-1].col:
             self.body.append(("table", []))
         self.body[-1][1].append(line)
@@ -233,7 +233,7 @@ class Entry:
     def para_md(self, para):
         if self.kind == "monster":
             st, text = para[0]
-            if st == "***":  # Name eines Merkmals: Punkt statt Doppelpunkt wie im Rest der Toolchain
+            if st == "***":  # name of a trait: period instead of colon as in the rest of the toolchain
                 para = [(st, text.rstrip().rstrip(":.") + ". ")] + para[1:]
             elif st == "**" and text.rstrip().endswith(":"):  # Beliebig oft: Licht, …
                 yield markdown([(st, text.rstrip(" :"))]) + " :: " + markdown(para[1:])
@@ -242,23 +242,23 @@ class Entry:
 
     def note(self):
         typ = markdown(self.type).strip("*")
-        fields = {k: re.sub(r"^-(?= |$)", "–", v) for k, v in self.fields}  # „keine Sprachen“ ist im PDF ein Minus
+        fields = {k: re.sub(r"^-(?= |$)", "–", v) for k, v in self.fields}  # "no languages" is a minus sign in the PDF
         if self.kind == "monster":
             missing = {"RK", "TP", "Bewegungsrate", "Sinne", "Sprachen", "HG"} - fields.keys()
             if missing or len(self.abilities) != 18 or not typ or not self.body:
-                raise ValueError(f"Wertekasten unvollständig: {self.name} (fehlt: {missing or 'Attribute, Typ oder Text'})")
+                raise ValueError(f"Stat block incomplete: {self.name} (missing: {missing or 'abilities, type or text'})")
             scores = []
             for score, mod, save in zip(*[iter(self.abilities)] * 3):
                 if (int(score) - 10) // 2 != int(mod):
-                    raise ValueError(f"Attribute falsch gelesen: {self.name} {self.abilities}")
-                # im PDF fehlt beim Jungen weißen Drachen das Minus: ohne Vorzeichen gilt der Modifikator
+                    raise ValueError(f"Abilities read incorrectly: {self.name} {self.abilities}")
+                # the young white dragon lacks the minus in the PDF: without a sign, the modifier counts
                 scores.append(f"{score} {save if save[0] in '+-' else mod}")
             cr = fields["HG"].split()[0]
             front = ["tags: [monster, srd]", f'cr: "{cr}"']
             out = ["[!monster|2024 frame]", "## " + self.name, f"*{typ}*", "___"]
             init = re.fullmatch(r"([+-]\d+) \((\d+)\)", fields.get("Initiative", ""))
             if init and int(init[1]) + 10 == int(init[2]):
-                fields["Initiative"] = init[1]  # die Toolchain rechnet den Wert in Klammern selbst aus
+                fields["Initiative"] = init[1]  # the toolchain calculates the value in parentheses itself
             top = ("RK", "Initiative", "TP", "Bewegungsrate")
             out += [f"**{k}** :: {fields[k]}" for k in top if k in fields]
             out += ["___", "| STR | GES | KON | INT | WEI | CHA |", "|:---:|:---:|:---:|:---:|:---:|:---:|",
@@ -267,7 +267,7 @@ class Entry:
             out.append("___")
         else:
             if tuple(fields) != SPELL_FIELDS or not all(fields.values()) or not self.body:
-                raise ValueError(f"Zauber unvollständig: {self.name} ({fields})")
+                raise ValueError(f"Spell incomplete: {self.name} ({fields})")
             grade = re.search(r"(\d)\. Grade", typ)
             front = [f"tags: [zauber, {'grad-' + grade[1] if grade else 'zaubertrick'}, srd]"]
             out = ["[!spell]", "#### " + self.name, f"*{typ}*", "___"]
@@ -275,12 +275,12 @@ class Entry:
         head = "\n".join("> " + s for s in out)
         blocks = ["\n".join("> " + s for s in b.split("\n")) for b in self.body_md()]
         embeds = [f"![[{p[1].file}]]" for p in self.body if isinstance(p, tuple) and p[0] == "embed"]
-        # direkt nach den Feldern folgt ein Absatz, also immer eine leere Callout-Zeile dazwischen
+        # a paragraph follows the fields directly, so always put an empty callout line in between
         return "\n".join(["---", *front, "---", "", "\n>\n".join([head] + blocks), "", *(e + "\n" for e in embeds), SOURCE, ""])
 
 
 def parse(lines, spells):
-    """Zeilen → Einträge. spells: Zauberkapitel (dort stehen auch vereinzelt Wertekästen)."""
+    """Lines → entries. spells: spell chapter (which also has a few stat blocks)."""
     entries, cur, spell, prev = [], None, None, None
     skipped = []
     for ln in lines:
@@ -290,7 +290,7 @@ def parse(lines, spells):
             continue
         key = (font, size)
         if key in (("GillSans-SemiBold", 18.0), ("GillSans-SemiBold", 26.0)):
-            cur = spell = None  # Gruppen- oder Kapitelüberschrift
+            cur = spell = None  # group or chapter heading
         elif key == ("GillSans-SemiBold", 15.0) or spells and key == ("GillSans-SemiBold", 12.0):
             if prev == key and cur:
                 cur.name = glue(cur.name, whole)
@@ -304,11 +304,11 @@ def parse(lines, spells):
         elif cur is None:
             skipped.append(whole)
         elif cur.kind == "monster" and font.startswith("Cambria") and spell:
-            cur = spell  # der Zaubertext geht nach dem Wertekasten weiter
+            cur = spell  # the spell text continues after the stat block
             cur.text().add(ln)
         elif cur.kind == "monster":
             if size == 6.0:
-                pass  # Kopf MOD/RW der Attributstabelle
+                pass  # header MOD/RW of the ability table
             elif "SC700" in font:
                 cur.abilities += [v for r in ln.runs if r.font == "GillSans" for v in re.findall(r"[+-]?\d+", r.text)]
             elif key == ("GillSans", 12.0):
@@ -330,7 +330,7 @@ def parse(lines, spells):
             elif not cur.body and (font == "GillSans" and cur.fields or whole.split(":")[0] in SPELL_FIELDS):
                 cur.field_line(ln)
             elif size == 10.5:
-                # Tabellentitel, bei zwei Tabellen nebeneinander zwei Stücke
+                # table title, two pieces for two tables side by side
                 t = Text()
                 t.paras.append([("**", " / ".join(r.text.strip() for r in ln.runs))])
                 cur.body.append(t)
@@ -345,19 +345,19 @@ def parse(lines, spells):
 
 
 def make_notes(entries):
-    """Einträge → {relativer Pfad: Text} mit eindeutigen, überall erlaubten Dateinamen."""
+    """Entries → {relative path: text} with unique file names that are allowed everywhere."""
     used = set()
     for e in entries:
         e.file = re.sub(r"\s*:\s*", " - ", e.name).replace("/", "-")
-        if e.file in used:  # z. B. Rieseninsekt: Zauber und Wertekasten
+        if e.file in used:  # e.g. Rieseninsekt (Giant Insect): spell and stat block
             e.file += " (Monster)" if e.kind == "monster" else " (Zauber)"
         used.add(e.file)
     return {Path("bestiary/srd" if e.kind == "monster" else "spells/srd", e.file + ".md"): e.note() for e in entries}
 
 
 def write_notes(vault, notes, force):
-    """notes: {relativer Pfad: Text}. Gibt (geschrieben, übersprungen) zurück."""
-    # Die Toolchain verlangt eindeutige Dateinamen im ganzen Vault
+    """notes: {relative path: text}. Returns (written, skipped)."""
+    # The toolchain needs unique file names in the whole vault
     taken = {}
     for p in vault.rglob("*.md"):
         if not any(part.startswith((".", "_")) for part in p.relative_to(vault).parts):
@@ -376,28 +376,28 @@ def write_notes(vault, notes, force):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("vault", nargs="?", default=".", type=Path, help="Vault-Wurzel (Standard: aktueller Ordner)")
-    ap.add_argument("--pdf", type=Path, help="lokales deutsches SRD-5.2.1-PDF statt Download")
-    ap.add_argument("--force", action="store_true", help="schon importierte Notizen überschreiben")
+    ap.add_argument("vault", nargs="?", default=".", type=Path, help="vault root (default: current folder)")
+    ap.add_argument("--pdf", type=Path, help="local German SRD 5.2.1 PDF instead of a download")
+    ap.add_argument("--force", action="store_true", help="overwrite notes that were already imported")
     args = ap.parse_args()
     if not args.vault.is_dir():
-        ap.error(f"Kein Ordner: {args.vault}")
+        ap.error(f"Not a folder: {args.vault}")
 
-    import pdfplumber  # erst hier, damit die Tests ohne PDF-Bibliothek laufen
+    import pdfplumber  # only here, so that the tests run without the PDF library
 
     if args.pdf:
         src = args.pdf
     else:
-        print(f"Lade {URL}")
+        print(f"Downloading {URL}")
         with urllib.request.urlopen(URL, timeout=60) as r:
             src = io.BytesIO(r.read())
 
     entries = []
     with pdfplumber.open(src) as pdf:
         if len(pdf.pages) != 412:
-            sys.exit(f"Das ist nicht das deutsche SRD 5.2.1 (412 Seiten erwartet, {len(pdf.pages)} gefunden).")
+            sys.exit(f"This is not the German SRD 5.2.1 (expected 412 pages, found {len(pdf.pages)}).")
         for pages, spells in ((SPELL_PAGES, True), (MONSTER_PAGES, False)):
-            print(f"Lese {'Zauber' if spells else 'Monster'} (Seite {pages[0]} bis {pages[-1]})")
+            print(f"Reading {'spells' if spells else 'monsters'} (pages {pages[0]} to {pages[-1]})")
             lines = []
             for n in pages:
                 lines += page_lines(pdf.pages[n - 1])
@@ -405,18 +405,18 @@ def main():
             found, skipped = parse(lines, spells)
             entries += found
             for s in skipped:
-                print(f"Nicht zugeordnet: {s}", file=sys.stderr)
+                print(f"Not assigned: {s}", file=sys.stderr)
 
     count = {k: sum(e.kind == k for e in entries) for k in EXPECTED}
     if count != EXPECTED:
-        sys.exit(f"Unerwartete Anzahl {count}, erwartet {EXPECTED}. Nichts geschrieben.")
+        sys.exit(f"Unexpected count {count}, expected {EXPECTED}. Nothing written.")
     notes = {Path("SRD-Lizenz.md"): LICENSE_NOTE, **make_notes(entries)}
     written, kept = write_notes(args.vault, notes, args.force)
-    print(f"{written} Notizen geschrieben, {len(kept)} übersprungen (Name im Vault schon vergeben).")
+    print(f"{written} notes written, {len(kept)} skipped (name already taken in the vault).")
     for rel in kept[:20]:
         print(f"  {rel}")
     if len(kept) > 20:
-        print(f"  … und {len(kept) - 20} weitere")
+        print(f"  … and {len(kept) - 20} more")
 
 
 if __name__ == "__main__":

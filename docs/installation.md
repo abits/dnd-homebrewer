@@ -18,7 +18,7 @@ In all cases you write in [Obsidian](https://obsidian.md) or another editor ([wi
 git clone https://github.com/abits/dnd-homebrewer
 cp -r dnd-homebrewer/examples/start my-vault
 cd my-vault
-just pdf books/mein-abenteuer.md     # → _build/mein-abenteuer.pdf
+just pdf books/my-adventure.md     # → _build/my-adventure.pdf
 ```
 
 It contains a book note with one chapter and one monster, [templates](usage.md#templates) for the most important blocks, the CSS snippet, the workflows for the GitHub Action and a `justfile` with these commands:
@@ -29,12 +29,12 @@ It contains a book note with one chapter and one monster, [templates](usage.md#t
 | `watch` | rebuilds on every change |
 | `check` | only checks, no PDF |
 | `print` | print edition |
-| `spieler` | player edition |
-| `alle` | screen, print and player edition |
+| `player` | player edition |
+| `all` | screen, print and player edition |
 | `release` | pre-release check |
-| `notiz` | builds a single note |
+| `note` | builds a single note |
 
-The commands start the published image, so you only need Docker and [`just`](https://github.com/casey/just). `just update` fetches the latest 1.x version. The hidden folders `.obsidian` and `.github` belong to the kit. Its texts and templates are in German.
+The commands start the published image, so you only need Docker and [`just`](https://github.com/casey/just). `just update` fetches the latest 1.x version. The hidden folders `.obsidian` and `.github` belong to the kit.
 
 Open the folder in Obsidian with *Open folder as vault*. The snippet and the template folder are already set up.
 
@@ -64,7 +64,7 @@ jobs:
           # lang: en             # optional: overrides lang in the frontmatter
           # check: true          # optional: only check, no PDF (the job fails on broken links)
           # print: true          # optional: print edition <book>-print.pdf with bleed
-          # fassungen: bildschirm druck spieler   # optional: several editions in one run (screen, print, player)
+          # editions: screen print player   # optional: several editions in one run
           # release: true        # optional: pre-release check, no PDF
           # version: v1.0        # optional: version on the title page
       - uses: actions/upload-artifact@v7
@@ -73,7 +73,7 @@ jobs:
           path: _build/*.pdf
 ```
 
-After every push, the PDFs are attached to the workflow run under *Artifacts*. `fassungen: bildschirm druck spieler` builds the screen, print and [player edition](usage.md#player-edition) together. [Publishing an adventure](usage.md#publishing-an-adventure) explains how a tag gets you a draft release with the PDFs. A first step with `check: true` reports all broken links at once before anything is built.
+After every push, the PDFs are attached to the workflow run under *Artifacts*. `editions: screen print player` builds the screen, print and [player edition](usage.md#player-edition) together. [Publishing an adventure](usage.md#publishing-an-adventure) explains how a tag gets you a draft release with the PDFs. A first step with `check: true` reports all broken links at once before anything is built.
 
 > Requirement: a release `v1.x.y` is tagged in the toolchain repo. Only then does the image `ghcr.io/abits/dnd-homebrewer:v1.x.y` exist, which the action points to. See [Releasing the toolchain image](#releasing-the-toolchain-image).
 
@@ -91,7 +91,7 @@ Then in the folder of your vault:
 docker run --rm -v "$PWD":/data -u "$(id -u):$(id -g)" -e HOME=/tmp dnd-homebrewer books/my-book.md
 ```
 
-With `just` in the toolchain repo, the same is shorter: `just docker-build`, then `just docker examples/vault/books/turm-der-asche.md`. Live preview in the container: `just docker-watch examples/vault/books/turm-der-asche.md`.
+With `just` in the toolchain repo, the same is shorter: `just docker-build`, then `just docker examples/vault/books/tower-of-ash.md`. Live preview in the container: `just docker-watch examples/vault/books/tower-of-ash.md`.
 
 Instead of building the image yourself, you can use the published one: `ghcr.io/abits/dnd-homebrewer:v1`.
 
@@ -107,8 +107,8 @@ You need:
 git clone --recurse-submodules https://github.com/abits/dnd-homebrewer
 cd dnd-homebrewer
 just example                                        # checks the TeX installation
-just pdf examples/vault/books/turm-der-asche.md     # builds the example adventure
-just watch examples/vault/books/turm-der-asche.md   # rebuilds on every change
+just pdf examples/vault/books/tower-of-ash.md     # builds the example adventure
+just watch examples/vault/books/tower-of-ash.md   # rebuilds on every change
 ```
 
 Without `just`: `_toolchain/bin/dnd-build <book.md>`. You can also add `_toolchain/bin` to your `PATH` and call `dnd-build` in any vault.
@@ -134,6 +134,6 @@ git tag v1.2.0 && git push origin v1.2.0
 
 As its first step, the workflow *Release* checks that the tag version appears in the README and in `action.yml`. If it is missing, the workflow stops before it builds an image. In that case, update the file, delete the tag (`git push origin :v1.2.0 && git tag -d v1.2.0`) and set it again.
 
-After the release, the workflow *Action-Test* tests the published action (`@v1`) on the example vault: check, build, print edition, English. You can also start it by hand.
+After the release, the workflow *Action-Test* tests the published action (`@v1`) on the example vault: check, build, print edition, German. You can also start it by hand.
 
 For the first release: under *Packages → dnd-homebrewer → Package settings*, set the visibility to *Public*, so that other repos can use the action without logging in.

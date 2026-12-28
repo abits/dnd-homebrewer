@@ -2,6 +2,8 @@
 
 All layout elements of the [rpgtex template](https://github.com/rpgtex/DND-5e-LaTeX-Template) and how to write them in Obsidian. The syntax follows [Homebrewery](https://homebrewery.naturalcrit.com): where Homebrewery writes `{{monster,frame}}`, you write an Obsidian callout `> [!monster|frame]`. Inside it, Homebrewery syntax applies. So everything already looks tidy in Obsidian, without a plugin.
 
+Some blocks had German names in earlier versions; [those still work](usage.md#older-german-names).
+
 **Status:** ✓ available · ○ not implemented
 
 Every feature appears in the example vault; [`examples/vault/README.md`](../examples/vault/README.md) shows where.
@@ -34,16 +36,16 @@ Every feature appears in the example vault; [`examples/vault/README.md`](../exam
 | Table with frame, color, full width | `> [!table\|frame wide PhbLightCyan]` | `DndFrame`, `DndTable[color=…]`, `DndWide` | ✓ |
 | Part | `# Part I: Name {.part}` | `\part` ("Part 1: Name") | ✓ |
 | Appendix | `\appendix` in the book note before the first appendix embed | chapters are called "Appendix A: …" | ✓ |
-| Automatic appendix | `> [!anhang\|monster]`, `> [!anhang\|item]` | embeds linked notes, see [Usage](usage.md#automatic-appendix) | ✓ |
+| Automatic appendix | `> [!appendix\|monster]`, `> [!appendix\|item]` | embeds linked notes, see [Usage](usage.md#automatic-appendix) | ✓ |
 | Table of contents | `toc: true` | `\tableofcontents` | ✓ |
 | Drop cap | `dropcap: true` | `\DndDropCapLine` | ✓ |
 | Comment box | `> [!note] Title` (also `tip`, `info`, `warning` …) | `DndComment` | ✓ |
-| Rules note | `> [!regel] Title` (also `rule`) | `DndComment` in `DmgSlateGray` | ✓ |
+| Rules note | `> [!rule] Title` | `DndComment` in `DmgSlateGray` | ✓ |
 | Read-aloud text | `> [!descriptive]` | `DndReadAloud` | ✓ |
 | Sidebar | `> [!sidebar\|float] Title` | `DndSidebar` | ✓ |
 | Quote with source | `> [!quote]` | italic block, source on the right | ✓ |
 | Full width | `\|wide` on any block | `\DndWideBegin` … `\DndWideEnd` | ✓ Default: top of the next page; with `wide: here` in place |
-| Box color | `\|PhbMauve` on the block, `theme-color:`; also the [palette](color-palette.md) (`PalWiese` …) | `\DndSetThemeColor` | ✓ |
+| Box color | `\|PhbMauve` on the block, `theme-color:`; also the [palette](color-palette.md) (`PalMeadow` …) | `\DndSetThemeColor` | ✓ |
 | Areas | `### Gatehouse {.area}`, `{.subarea}` | `\DndArea`, `\DndSubArea` | ✓ |
 | Spacing | `:` / `::` / `:::` on its own line | `\vspace` | ✓ |
 | Alignment | `:-: Text`, `-: Text` | `center`, `flushright` | ✓ |
@@ -62,10 +64,10 @@ Every feature appears in the example vault; [`examples/vault/README.md`](../exam
 | Icons | `:fas_dice_d20:`, `:far_…:`, `:fab_…:` | `\faIcon` (fontawesome5) | ✓ |
 | Index | `[Term]{.idx}` | `\index`, index at the end | ✓ |
 | Stat block 2024 | `> [!monster\|2024 frame]` | own layout in `dnd-extras.sty` | ✓ |
-| Character sheet | `> [!charakterbogen]` (also `character`) | two pages like the sheet in the Player's Handbook, `dnd-extras.sty` | ✓ |
-| Blank character sheet | `> [!charakterbogen\|leer]` (also `blank`) | the same two pages without entries, for copying | ✓ |
-| Grid for copying | `> [!raster] Title`, `> [!raster\|14x18] Title`, `> [!raster\|hex 1,5cm] Title` (also `grid`) | `\DndGrid` (TikZ), separate page | ✓ |
-| Legal notice | `> [!rechtliches]`, `> [!rechtliches\|5.2.1]` (also `legal`) | `DndComment` with SRD attribution and fan content notice | ✓ |
+| Character sheet | `> [!character]` | two pages like the sheet in the Player's Handbook, `dnd-extras.sty` | ✓ |
+| Blank character sheet | `> [!character\|blank]` | the same two pages without entries, for copying | ✓ |
+| Grid for copying | `> [!grid] Title`, `> [!grid\|14x18] Title`, `> [!grid\|hex 1.5cm] Title` | `\DndGrid` (TikZ), separate page | ✓ |
+| Legal notice | `> [!legal]`, `> [!legal\|5.2.1]` | `DndComment` with SRD attribution and fan content notice | ✓ |
 
 ## Text and structure
 
@@ -84,9 +86,9 @@ With `dropcap: true` in the book note, the first paragraph of every chapter star
 ## Images and maps
 
 ```markdown
-![[turm-keller.png]]          ← as wide as the column (scaled down, never up)
+![[tower-cellar.png]]          ← as wide as the column (scaled down, never up)
 ![[goblin-hexer.jpg|200]]     ← 200 px wide (Obsidian syntax, ≈ 2 inches)
-![[region-karte.png|wide]]    ← across both columns, at the top or bottom of the page
+![[region-map.png|wide]]    ← across both columns, at the top or bottom of the page
 ```
 
 If an image stands alone in its paragraph, the toolchain centers it in the column without an indent, with a little space to the text above and below. An image in the middle of the text stays where it is.
@@ -94,10 +96,10 @@ If an image stands alone in its paragraph, the toolchain centers it in the colum
 If a page has two column images left and right at the same height, `dnd-build` reports it after the build:
 
 ```
-[dnd-build] Seite 15: zwei Bilder nebeneinander auf gleicher Höhe, eins im Text verschieben
+[dnd-build] Page 15: two images side by side at the same height, move one of them in the text
 ```
 
-This means: "Page 15: two images side by side at the same height, move one of them in the text". Move one of the images before or after the matching paragraph, or make it narrower (`|250`). The toolchain does not move anything automatically, and the build still completes. Placeholders do not count.
+Move one of the images before or after the matching paragraph, or make it narrower (`|250`). The toolchain does not move anything automatically, and the build still completes. Placeholders do not count.
 
 Allowed formats: PNG, JPG, PDF. pdfLaTeX cannot include SVG and WebP; export them as PNG first. Images are found by file name, as in Obsidian.
 
@@ -123,7 +125,7 @@ As long as an image is missing, you reserve its space with a placeholder. The PD
 | `8x5,5cm` | width × height; if omitted, the frame is as wide as the column |
 | `wide` | across both columns, like an image with `\|wide` (float, or in place with `wide: here`) |
 
-The lines in the callout are the description (Markdown allowed). With `placeholder-list: true` in the book note, a list "Missing Art" with type, title, dimensions and page number (linked) is added at the end of the book. Without placeholders in the book there is no list. The labels follow `lang`: "Bild", "Karte", "Offene Bilder" for `de`, otherwise "Art", "Map", "Missing Art". During the build, the toolchain reports every placeholder in the log (`[dnd-blocks] Platzhalter: Karte „Keller des Turms“`).
+The lines in the callout are the description (Markdown allowed). With `placeholder-list: true` in the book note, a list "Missing Art" with type, title, dimensions and page number (linked) is added at the end of the book. Without placeholders in the book there is no list. The labels follow `lang`: "Bild", "Karte", "Offene Bilder" for `de`, otherwise "Art", "Map", "Missing Art". During the build, the toolchain reports every placeholder in the log (`[dnd-blocks] Placeholder: Map "Cellar of the tower"`).
 
 Once the image is ready, replace the callout with `![[cellar.png|wide]]`. Note that an image is scaled to the column width, not to the height of the placeholder. Long descriptions in small frames run over the edge.
 
@@ -142,10 +144,10 @@ Once the image is ready, replace the callout with `![[cellar.png|wide]]`. Note t
 > [!sidebar|float] Adapting the adventure
 > Sidebar that moves to the bottom of the page.
 
-> [!regel] Saving throws
+> [!rule] Saving throws
 > Rules note for beginners, as a comment box in its own color.
 
-> [!sl] What really happened
+> [!gm] What really happened
 > Only for the game master, missing from the player edition.
 
 > [!quote]
@@ -165,7 +167,7 @@ Options after the `|`, separated by spaces, on every block:
 | --- | --- |
 | `wide` | across both columns (as a float at the top of the next page) |
 | Color name, e.g. `PhbMauve` | background color of this block only. Colors: `PhbLightGreen`, `PhbLightCyan`, `PhbMauve`, `PhbTan`, `DmgLavender`, `DmgCoral`, `DmgSlateGray`, `DmgLilac`, `BrGreen` |
-| `sl` | missing from the [player edition](usage.md#player-edition) |
+| `gm` | missing from the [player edition](usage.md#player-edition) |
 | `float` (sidebar only) | sidebar moves to the bottom of the column |
 
 Unknown callout types (`[!tip]`, `[!warning]` …) become comment boxes. In the quote box, a line that starts with `—` is set flush right as the source.
@@ -218,7 +220,7 @@ A Homebrewery stat block in a callout. Labels in English or German.
 
 ```markdown
 > [!monster|frame]
-> ## Goblin-Hexer
+> ## Goblin Hexer
 > *Small humanoid (goblinoid), neutral evil*
 > ___
 > **Armor Class** :: 13 (leather armor)
@@ -260,35 +262,33 @@ Sections in the stat block: `### Actions`, `### Reactions`, `### Legendary Actio
 
 With the option `2024`, the toolchain sets the stat block in the layout of the 2024 rules: initiative next to the AC, no red lines between the values, ability table with modifier and saving throw, gear, and CR with XP and proficiency bonus. rpgtex only knows 2014; the layout comes from `_toolchain/tex/dnd-extras.sty`. `frame`, `wide` and color work as above.
 
-This example uses the German labels; the English ones are listed below:
-
 ```markdown
 > [!monster|2024 frame]
-> ## Aschenwichtel
-> *Kleines Elementar, chaotisch böse*
+> ## Ash Imp
+> *Small Elemental, Chaotic Evil*
 > ___
-> **RK** :: 13
+> **AC** :: 13
 > **Initiative** :: +3
-> **TP** :: `dice:5d6`
-> **Bewegungsrate** :: 9 m, Fliegen 9 m
+> **HP** :: `dice:5d6`
+> **Speed** :: 30 ft., Fly 30 ft.
 > ___
-> | STR | GES | KON | INT | WEI | CHA |
+> | STR | DEX | CON | INT | WIS | CHA |
 > |:---:|:---:|:---:|:---:|:---:|:---:|
 > | 6 | 16 +5 | 12 | 8 | 10 | 11 |
 > ___
-> **Fertigkeiten** :: Heimlichkeit +5
-> **Anfälligkeiten** :: Kälte
-> **Immunitäten** :: Feuer; Vergiftet
-> **Ausrüstung** :: Kurzschwert
-> **Sinne** :: Dunkelsicht 18 m, passive Wahrnehmung 10
-> **Sprachen** :: Ignal
-> **HG** :: 1/2
+> **Skills** :: Stealth +5
+> **Vulnerabilities** :: Cold
+> **Immunities** :: Fire; Poisoned
+> **Gear** :: Shortsword
+> **Senses** :: Darkvision 60 ft., Passive Perception 10
+> **Languages** :: Ignan
+> **CR** :: 1/2
 > ___
-> ### Aktionen
-> ***Glutkralle.*** *Nahkampfangriffswurf:* +5, Reichweite 1,5 m. *Treffer:* `dice:1d6+3` Hiebschaden.
+> ### Actions
+> ***Ember Claw.*** *Melee Attack Roll:* +5, reach 5 ft. *Hit:* `dice:1d6+3` Slashing damage.
 >
-> ### Bonusaktionen
-> ***Aschewolke.*** Der Wichtel wird bis zum Beginn seines nächsten Zugs unsichtbar.
+> ### Bonus Actions
+> ***Ash Cloud.*** The imp becomes Invisible until the start of its next turn.
 ```
 
 How it is translated:
@@ -333,85 +333,83 @@ In the spell, the list must come directly after the name and type line. The tool
 
 ## Character sheet
 
-`[!charakterbogen]` sets a pregenerated character on two pages of its own, laid out like the sheet in the 2014 Player's Handbook: page 1 with abilities, skills, combat values and features, page 2 with appearance, backstory and spells. The artwork is our own recreation. The pages have the parchment background of the book pages, no footer, and a brass frame. Entered values are set in a handwriting font (Augie), rules text such as features and spells in the book font. For a sheet to copy without a background, build the print edition (`just print`).
+`[!character]` sets a pregenerated character on two pages of its own, laid out like the sheet in the 2014 Player's Handbook: page 1 with abilities, skills, combat values and features, page 2 with appearance, backstory and spells. The artwork is our own recreation. The pages have the parchment background of the book pages, no footer, and a brass frame. Entered values are set in a handwriting font (Augie), rules text such as features and spells in the book font. For a sheet to copy without a background, build the print edition (`just print`).
 
-The keys and section names are German only:
+Keys and section names work in English and German. The printed labels follow `lang`:
 
 ```markdown
-> [!charakterbogen]
-> ## Harbek Glutesse
-> - Klasse: Kämpfer 1
-> - Hintergrund: Soldat
-> - Volk: Hügelzwerg
-> - Gesinnung: rechtschaffen gut
-> - Attribute: ST 15, GE 10, KO 16, IN 8, WE 13, CH 13
-> - Rettungswürfe: Stärke, Konstitution
-> - Fertigkeiten: Athletik, Einschüchtern, Wahrnehmung
-> - Expertise: Wahrnehmung
-> - Rüstungsklasse: 19
-> - Trefferpunkte: 14
-> - Trefferwürfel: 1W10
-> - Bewegungsrate: 7,5 m
-> - Angriff: Kriegshammer | +4 | 1W8 + 2 Wucht
-> - Münzen: GM 10, SM 5
-> - Alter: 142 Jahre
-> - Zauberattribut: Weisheit
-> - Zauberplätze: 1. Grad 2
+> [!character]
+> ## Harbek Emberforge
+> - Class: Fighter 1
+> - Background: Soldier
+> - Race: Hill dwarf
+> - Alignment: lawful good
+> - Abilities: Str 15, Dex 10, Con 16, Int 8, Wis 13, Cha 13
+> - Saving Throws: Strength, Constitution
+> - Skills: Athletics, Intimidation, Perception
+> - Expertise: Perception
+> - Armor Class: 19
+> - Hit Points: 14
+> - Hit Dice: 1d10
+> - Speed: 25 ft.
+> - Attack: Warhammer | +4 | 1d8 + 2 bludgeoning
+> - Coins: GP 10, SP 5
+> - Age: 142 years
+> - Spellcasting Ability: Wisdom
+> - Spell Slots: 1st 2
 >
-> ### Merkmale und Fähigkeiten
-> ***Durchatmen.*** Bonusaktion, 1W10 + 1 TP zurück.
+> ### Features and Traits
+> ***Second Wind.*** Bonus action, regain 1d10 + 1 HP.
 >
-> ### Zauber
-> ***Segnen.*** …
+> ### Spells
+> ***Bless.*** …
 ```
-
-The keys in this example, in order: class, background, race, alignment, abilities, saving throws, skills, expertise, armor class, hit points, hit dice, speed, attack, coins, age, spellcasting ability, spell slots.
 
 The filter calculates the rest itself: modifiers, proficiency bonus from the level, saving throws, all 18 skills with proficiency and expertise, initiative, passive perception, spell save DC and spell attack bonus. You write attack bonuses yourself because they depend on the weapon. `Initiative:` overrides the calculated value.
 
-Other entries of the list: `Spieler` (player), `Erfahrung` (experience), `Inspiration`, `Größe` (height), `Gewicht` (weight), `Augen` (eyes), `Haut` (skin), `Haare` (hair), `Zauberklasse` (spellcasting class). Coins: KM, SM, EM, GM, PM (copper, silver, electrum, gold, platinum).
+Other entries of the list: `Player`, `Experience`, `Inspiration`, `Height`, `Weight`, `Eyes`, `Skin`, `Hair`, `Spellcasting Class`. `Species` works like `Race`. Coins: CP, SP, EP, GP, PP (German: KM, SM, EM, GM, PM).
 
 Sections under `###`:
 
-| Page | Section | Meaning |
+| Page | Section | German |
 | --- | --- | --- |
-| 1 | `Übungen und Sprachen` | proficiencies and languages |
-| 1 | `Ausrüstung` | equipment |
-| 1 | `Persönlichkeitsmerkmale` | personality traits |
-| 1 | `Ideale` | ideals |
-| 1 | `Bindungen` | bonds |
-| 1 | `Makel` | flaws |
-| 1 | `Merkmale und Fähigkeiten` | features and traits |
-| 2 | `Aussehen` | appearance |
-| 2 | `Verbündete und Organisationen` | allies and organizations |
-| 2 | `Hintergrundgeschichte` | backstory |
-| 2 | `Weitere Merkmale` | additional features |
-| 2 | `Schätze` | treasure |
-| 2 | `Zauber` | spells |
+| 1 | `Proficiencies and Languages` | `Übungen und Sprachen` |
+| 1 | `Equipment` | `Ausrüstung` |
+| 1 | `Personality Traits` | `Persönlichkeitsmerkmale` |
+| 1 | `Ideals` | `Ideale` |
+| 1 | `Bonds` | `Bindungen` |
+| 1 | `Flaws` | `Makel` |
+| 1 | `Features and Traits` | `Merkmale und Fähigkeiten` |
+| 2 | `Appearance` | `Aussehen` |
+| 2 | `Allies and Organizations` | `Verbündete und Organisationen` |
+| 2 | `Backstory` | `Hintergrundgeschichte` |
+| 2 | `Additional Features` | `Weitere Merkmale` |
+| 2 | `Treasure` | `Schätze` |
+| 2 | `Spells` | `Zauber` |
 
-An image or a `[!placeholder]` under `Aussehen` becomes the portrait. For the nested placeholder, write only the title line; a description line would otherwise end up below the frame.
+An image or a `[!placeholder]` under `Appearance` becomes the portrait. For the nested placeholder, write only the title line; a description line would otherwise end up below the frame.
 
-Limits: only German keys and labels. The boxes grow with the text, and too much text pushes the column off the page. Keep features short and check the result in the PDF.
+Limits: The boxes grow with the text, and too much text pushes the column off the page. Keep features short and check the result in the PDF.
 
 ### Blank sheet
 
-`> [!charakterbogen|leer]` sets the same two pages without entries, to copy and fill in. The filter then calculates nothing: abilities, saving throws, skills, proficiency bonus and initiative stay empty, and page 2 has an empty spell box. Name and entries are optional.
+`> [!character|blank]` sets the same two pages without entries, to copy and fill in. The filter then calculates nothing: abilities, saving throws, skills, proficiency bonus and initiative stay empty, and page 2 has an empty spell box. Name and entries are optional.
 
 ```markdown
-> [!charakterbogen|leer]
+> [!character|blank]
 ```
 
 ## Grids
 
-`[!raster]` sets an empty page with a grid, for example to copy for battle maps or regional maps. Like the character sheet, the page has no footer. Without a fixed number, the grid fills the page with whole cells. The title is at the top left, the lines of the callout in small type at the top right.
+`[!grid]` sets an empty page with a grid, for example to copy for battle maps or regional maps. Like the character sheet, the page has no footer. Without a fixed number, the grid fills the page with whole cells. The title is at the top left, the lines of the callout in small type at the top right.
 
 ```markdown
-> [!raster] Battle grid
+> [!grid] Battle grid
 > 1 square = 5 feet (1.5 m)
 
-> [!raster|14x18] Fine battle grid
+> [!grid|14x18] Fine battle grid
 
-> [!raster|hex 1,5cm] Hex map
+> [!grid|hex 1.5cm] Hex map
 > Scale: 1 hex = ______
 ```
 
@@ -423,12 +421,12 @@ Limits: only German keys and labels. The boxes grow with the text, and too much 
 
 ## Legal notice
 
-`[!rechtliches]` (also `legal`) sets the standard text: the attribution for the SRD and the notice about the Fan Content Policy. It uses `title:` from the book note as the title of the work.
+`[!legal]` sets the standard text: the attribution for the SRD and the notice about the Fan Content Policy. It uses `title:` from the book note as the title of the work.
 
 ```markdown
-> [!rechtliches]
+> [!legal]
 
-> [!rechtliches|5.2.1]
+> [!legal|5.2.1]
 > Cover image: Mira Kessel, CC BY 4.0
 ```
 
@@ -437,11 +435,11 @@ Limits: only German keys and labels. The boxes grow with the text, and too much 
 | `5.1` | attribution for SRD 5.1 (default) |
 | `5.2.1` | attribution for SRD 5.2.1 |
 | `5.1 5.2.1` | both, for books with material from both versions |
-| `nur-srd` | "SRD only": without the paragraph on fan content, can be combined: `[!rechtliches\|5.2.1 nur-srd]` |
+| `srd-only` | without the paragraph on fan content, can be combined: `[!legal\|5.2.1 srd-only]` |
 
-If your book only uses your own and SRD material, use `nur-srd`: according to page 1 of the SRD, a work may not contain any other attribution to Wizards besides the SRD attribution.
+If your book only uses your own and SRD material, use `srd-only`: according to page 1 of the SRD, a work may not contain any other attribution to Wizards besides the SRD attribution.
 
-Your own lines in the callout appear below the standard text. The text is always German, even with `lang: en`.
+Your own lines in the callout appear below the standard text. The text follows `lang`: German for `de`, otherwise English.
 
 ## Variables, icons, index
 
@@ -463,7 +461,7 @@ Icon names as on [fontawesome.com](https://fontawesome.com/v5/search), with `_` 
 
 ### Wide blocks in place: `wide: here`
 
-With `wide: here` in the book note, wide blocks land exactly where they are in the text, as in Homebrewery. For this, the toolchain typesets the text differently: a one-column page with columns made by `multicols`. Before a wide block it balances the columns, sets the block across the full width and starts new columns below it. The example vault builds the adventure in both modes (`books/turm-der-asche.md` and `books/turm-der-asche-here.md`).
+With `wide: here` in the book note, wide blocks land exactly where they are in the text, as in Homebrewery. For this, the toolchain typesets the text differently: a one-column page with columns made by `multicols`. Before a wide block it balances the columns, sets the block across the full width and starts new columns below it. The example vault builds the adventure in both modes (`books/tower-of-ash.md` and `books/tower-of-ash-here.md`).
 
 What changes:
 

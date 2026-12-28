@@ -4,7 +4,7 @@ Write D&D 5e homebrew in [Obsidian](https://obsidian.md) and typeset it with [Pa
 
 ```markdown
 > [!monster|frame]
-> ## Goblin-Hexer
+> ## Goblin Hexer
 > *Small humanoid (goblinoid), neutral evil*
 > ___
 > **Armor Class** :: 13 (leather armor)
@@ -12,7 +12,7 @@ Write D&D 5e homebrew in [Obsidian](https://obsidian.md) and typeset it with [Pa
 
 The syntax follows [Homebrewery](https://homebrewery.naturalcrit.com), but uses Obsidian callouts: everything already looks tidy in the editor, without a plugin and without a web server.
 
-The toolchain was built for German books first. It typesets books in German and English, but some block names, options and commands are German, and so are the messages it prints. The docs explain each of them in English.
+It typesets books in English and German.
 
 ## Quick start
 
@@ -20,7 +20,7 @@ The toolchain was built for German books first. It typesets books in German and 
 git clone --recurse-submodules https://github.com/abits/dnd-homebrewer
 cd dnd-homebrewer
 just docker-build
-just docker examples/vault/books/turm-der-asche.md   # → _build/turm-der-asche.pdf
+just docker examples/vault/books/tower-of-ash.md   # → _build/tower-of-ash.pdf
 ```
 
 As a GitHub Action in your vault repo:
@@ -37,7 +37,7 @@ As a GitHub Action in your vault repo:
     path: _build/*.pdf
 ```
 
-`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.10.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `fassungen`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
+`@v1` follows every new 1.x release automatically. If you want a fixed version, write `@v1.10.0`. This works from v1.4.0 on; older tags such as `@v1.3.0` always start the latest 1.x image. The other inputs (`check`, `print`, `editions`, `release`, `version`, `output`) are described under [Installation](docs/installation.md#github-action).
 
 For a new vault of your own there is a [starter kit](docs/installation.md#starter-kit-for-a-new-vault) with templates, shortcuts and a workflow.
 
@@ -51,11 +51,19 @@ For a new vault of your own there is a [starter kit](docs/installation.md#starte
 - [Layout features](docs/layout-features.md): all boxes, stat blocks, tables and maps with their status
 - [Color palette and fonts](docs/color-palette.md): colors and fonts from the 5e source books
 - [Licenses](docs/licenses.md): what is in the image and the repo, and under which license
-- [Example vault](examples/vault): a complete adventure in German that uses every feature
+- [Example vault](examples/vault): a complete adventure that uses every feature
 
 ## Version
 
 Current: **v1.10.0** (image `ghcr.io/abits/dnd-homebrewer:v1.10.0`, action `abits/dnd-homebrewer@v1`).
+
+Coming with the next release (already in `main`, not in `@v1` yet):
+
+- Everything is in English now: messages, inputs of the action, starter kit, templates and example adventure
+- English names for blocks, options and commands: `[!gm]`, `[!appendix|monster]`, `[!legal|srd-only]`, `--player`, `--editions "screen print player"`, `--book`, `just player`, `just all`, `just note`, `PalMeadow` … The German names still work, see [Usage](docs/usage.md#older-german-names)
+- The character sheet has English keys and labels
+- **Legal notice and character sheet follow `lang`.** A German book without `lang: de` in the book note gets them in English now
+- `just note` and the new `publish.yml` in the starter kit need the next release; until then, copy the starter kit from the tag `v1.10.0`
 
 New in v1.10.0:
 
@@ -125,7 +133,7 @@ v1.0.0: first release with phases 1 to 4 (see below).
 
 ## Status
 
-**Phases 1 to 4 are done**: embeds, links, images, Docker, GitHub Action (1), boxes, parts, table of contents, drop caps, areas, layout lines (2), stat blocks, dice, spells, items, feats (3), title page with cover, variables, icons, index (4). On top of that: stat blocks in the 2024 layout (`[!monster|2024]`), full width in place (`wide: here`), German and English (`lang`), placeholders for images, live preview (`just watch`), checking without building (`just check`), print edition with bleed (`just print`), automatic appendix with all linked monsters and items (`[!anhang|monster]`), legal block (`[!rechtliches]`), import of SRD monsters and spells (`scripts/srd-import.py`), building a single note (`just notiz`), starter kit with templates (`examples/start`), player edition (`just spieler`), pre-release check (`just release`). [Layout features](docs/layout-features.md) lists exactly what works and where the limits are.
+**Phases 1 to 4 are done**: embeds, links, images, Docker, GitHub Action (1), boxes, parts, table of contents, drop caps, areas, layout lines (2), stat blocks, dice, spells, items, feats (3), title page with cover, variables, icons, index (4). On top of that: stat blocks in the 2024 layout (`[!monster|2024]`), full width in place (`wide: here`), German and English (`lang`), placeholders for images, live preview (`just watch`), checking without building (`just check`), print edition with bleed (`just print`), automatic appendix with all linked monsters and items (`[!appendix|monster]`), legal block (`[!legal]`), import of SRD monsters and spells (`scripts/srd-import.py`), building a single note (`just note`), starter kit with templates (`examples/start`), player edition (`just player`), pre-release check (`just release`). [Layout features](docs/layout-features.md) lists exactly what works and where the limits are.
 
 ## Structure
 
@@ -145,14 +153,13 @@ v1.0.0: first release with phases 1 to 4 (see below).
 | `scripts/srd-import.py` | Turns the German SRD 5.2.1 into vault notes, see [Usage](docs/usage.md#importing-srd-monsters-and-spells) |
 | `tests/` | Filter tests: `just test`, [tests with the real Obsidian app](docs/usage.md#tests-with-obsidian): `just test-obsidian` |
 | `examples/start/` | Starter kit for a new vault, with templates |
-| `examples/vault/` | Example vault "Der Turm der Asche" (The Tower of Ash) |
+| `examples/vault/` | Example vault "The Tower of Ash" |
 
 ## Known limits
 
 - Typesetting uses **pdfLaTeX**, not LuaLaTeX: rpgtex uses T1-encoded fonts, and with those LuaLaTeX sets `ß` as "SS".
 - rpgtex only has stat blocks in the 2014 layout. The 2024 layout (`[!monster|2024]`) comes from `dnd-extras.sty` and is a recreation.
-- The legal block is always in German, even with `lang: en`. The character sheet only knows German keys and labels. The SRD import only handles the German SRD 5.2.1.
-- The messages of `dnd-build`, the starter kit and the example vault are in German.
+- The SRD import only handles the German SRD 5.2.1, so its notes are in German.
 
 ## Release
 

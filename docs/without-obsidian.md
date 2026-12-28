@@ -16,10 +16,10 @@ Git does not store empty folders. That does no harm: in the GitHub Action, the w
 Instead of the folder, you can use the environment variable `DND_VAULT`:
 
 ```sh
-DND_VAULT=. dnd-build --watch books/turm-der-asche.md
+DND_VAULT=. dnd-build --watch books/tower-of-ash.md
 ```
 
-Without `.obsidian` and without `DND_VAULT`, the folder of the book note is the root. The toolchain then only finds what is in `books/`, and `just check` reports `Embed nicht gefunden` (embed not found) for every chapter.
+Without `.obsidian` and without `DND_VAULT`, the folder of the book note is the root. The toolchain then only finds what is in `books/`, and `just check` reports `Embed not found` for every chapter.
 
 ## What you write by hand
 
@@ -27,9 +27,9 @@ You type everything yourself that Obsidian would complete for you. The syntax is
 
 | What | Syntax |
 | --- | --- |
-| Embed a note | `![[02 Aschenfurt]]`, `![[Gerüchte#Gerüchte in der Taverne]]` |
-| Embed an image | `![[region-karte.png]]` |
-| Reference with page number | `[[Goblin-Hexer]]`, `[[02 Aschenfurt#Rabenkreuz\|Rabenkreuz]]` |
+| Embed a note | `![[02 Ashford]]`, `![[Rumors#Rumors in the Tavern]]` |
+| Embed an image | `![[region-map.png]]` |
+| Reference with page number | `[[Goblin Hexer]]`, `[[02 Ashford#Raven Cross\|Raven Cross]]` |
 | Box, stat block, spell | `> [!monster\|frame]`, `> [!spell]`, `> [!note]` etc. |
 | Note for the game master | `%% … %%` |
 
@@ -41,37 +41,37 @@ Two terminals (or two windows in tmux), plus a PDF viewer:
 
 ```sh
 # Terminal 1: editor
-nvim books/turm-der-asche.md
+nvim books/tower-of-ash.md
 
 # Terminal 2: live preview, rebuilds on every :w
-just watch books/turm-der-asche.md
+just watch books/tower-of-ash.md
 
 # PDF viewer, reloads changes by itself
-zathura _build/turm-der-asche.pdf &
+zathura _build/tower-of-ash.pdf &
 ```
 
 [zathura](https://pwmt.org/projects/zathura) reloads the PDF as soon as it changes and has Vim keys. Other viewers with auto-reload are listed under [Live preview](usage.md#live-preview).
 
-If you prefer to stay in the editor, start the preview inside Neovim: `:vsplit | terminal just watch books/turm-der-asche.md`.
+If you prefer to stay in the editor, start the preview inside Neovim: `:vsplit | terminal just watch books/tower-of-ash.md`.
 
 ### Checking instead of building
 
 `just check` is the linter for the vault: broken links and embeds, missing images, unknown variables and stat block labels, in seconds and without LaTeX.
 
 ```sh
-just check books/turm-der-asche.md
-dnd-build --watch --check books/turm-der-asche.md   # checks on every save
+just check books/tower-of-ash.md
+dnd-build --watch --check books/tower-of-ash.md   # checks on every save
 ```
 
-A typo in `[[Goblin-Hexr]]` then looks like this ("link target not found", "1 problem found"):
+A typo in `[[Goblin Hexr]]` then looks like this:
 
 ```text
-==> books/turm-der-asche.md
-adventures/turm-der-asche/02 Aschenfurt.md:12: [obsidian] Link-Ziel nicht gefunden: [[Goblin-Hexr]]
-1 Problem(e) gefunden.
+==> books/tower-of-ash.md
+adventures/tower-of-ash/02 Ashford.md:12: [obsidian] Link target not found: [[Goblin Hexr]]
+1 problem(s) found.
 ```
 
-The file and line come first. In Neovim, `:cexpr system('just check books/turm-der-asche.md')` fills the quickfix list with them, and `:cnext` jumps to the next spot. All messages are explained under [Messages](usage.md#messages).
+The file and line come first. In Neovim, `:cexpr system('just check books/tower-of-ash.md')` fills the quickfix list with them, and `:cnext` jumps to the next spot. All messages are explained under [Messages](usage.md#messages).
 
 ## Neovim plugins (optional)
 

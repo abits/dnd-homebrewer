@@ -2,44 +2,46 @@
 
 Derived from the original source books (DMG, Monster Manual, Player's Handbook 2014, Phandelver and Below 2023): the colors by k-means over about 100 illustrations, rendered book pages and reference maps, the stat block red measured directly on MM pages. The sources are scans and slightly faded, so the values are rather muted.
 
-![Color palette](img/farbpalette.png)
+![Color palette](img/color-palette.png)
 
 ## Colors in the template
 
 All colors are defined in `dnd-extras.sty` and work like the rpgtex colors:
 
 - as the base color of all boxes: `theme-color: PalStatblock` in the frontmatter
-- on a single block: `> [!note|PalWiese] Title`, `> [!table|PalKartenpapier]`
-- in LaTeX: `\color{PalRot}`
+- on a single block: `> [!note|PalMeadow] Title`, `> [!table|PalMapPaper]`
+- in LaTeX: `\color{PalRed}`
 
-The light tones work as box colors: `PalPergament`, `PalStatblock`, `PalPergamentDunkel`, `PalFackellicht`, `PalKartenpapier`, `PalWiese` and `PalWasser`. `PalPergament` hardly stands out from the page background (`bg: full`).
+The light tones work as box colors: `PalParchment`, `PalStatblock`, `PalDarkParchment`, `PalTorchlight`, `PalMapPaper`, `PalMeadow` and `PalWater`. `PalParchment` hardly stands out from the page background (`bg: full`).
 
 | Group | Name | Hex | Role |
 |---|---|---|---|
-| Page & text | `PalPergament` | `#F3E5C0` | page background (parchment) |
+| Page & text | `PalParchment` | `#F3E5C0` | page background |
 | | `PalStatblock` | `#F6F0D8` | stat block background |
-| | `PalPergamentDunkel` | `#DDC798` | boxes, borders (dark parchment) |
-| | `PalTinte` | `#252220` | body text (ink) |
-| | `PalTinteWeich` | `#5B4D42` | captions, lines (soft ink) |
-| | `PalSchatten` | `#0F1110` | deep shadow |
-| Accents | `PalRot` | `#88170D` | headings, divider bars (red) |
-| | `PalOchsenblut` | `#582610` | dark accent (oxblood) |
-| | `PalRost` | `#8A331D` | rust, fire |
+| | `PalDarkParchment` | `#DDC798` | boxes, borders |
+| | `PalInk` | `#252220` | body text |
+| | `PalSoftInk` | `#5B4D42` | captions, lines |
+| | `PalShadow` | `#0F1110` | deep shadow |
+| Accents | `PalRed` | `#88170D` | headings, divider bars |
+| | `PalOxblood` | `#582610` | dark accent |
+| | `PalRust` | `#8A331D` | rust, fire |
 | | `PalGold` | `#C69420` | gold |
-| | `PalMessing` | `#B17E48` | brass |
-| | `PalLeder` | `#5F4130` | leather, wood |
-| Illustration | `PalNachtblau` | `#0E2B51` | night, shadow (night blue) |
-| | `PalArkanblau` | `#3677A4` | magic (arcane blue) |
-| | `PalWaldgruen` | `#357443` | forest (forest green) |
-| | `PalFackellicht` | `#E1C389` | light, skin (torchlight) |
-| | `PalStein` | `#9A9885` | stone |
-| | `PalErde` | `#6D6351` | earth |
-| Maps | `PalKartenpapier` | `#DFDEC8` | map background (map paper) |
-| | `PalWiese` | `#B2BB81` | meadow |
-| | `PalGraugruen` | `#717462` | terrain (gray green) |
-| | `PalWaldDunkel` | `#3D4539` | forest (dark) |
-| | `PalWasser` | `#75B4BE` | water |
-| | `PalWasserTief` | `#53848E` | deep water |
+| | `PalBrass` | `#B17E48` | brass |
+| | `PalLeather` | `#5F4130` | leather, wood |
+| Illustration | `PalNightBlue` | `#0E2B51` | night, shadow |
+| | `PalArcaneBlue` | `#3677A4` | magic |
+| | `PalForestGreen` | `#357443` | forest |
+| | `PalTorchlight` | `#E1C389` | light, skin |
+| | `PalStone` | `#9A9885` | stone |
+| | `PalEarth` | `#6D6351` | earth |
+| Maps | `PalMapPaper` | `#DFDEC8` | map background |
+| | `PalMeadow` | `#B2BB81` | meadow |
+| | `PalGrayGreen` | `#717462` | terrain |
+| | `PalDarkForest` | `#3D4539` | forest |
+| | `PalWater` | `#75B4BE` | water |
+| | `PalDeepWater` | `#53848E` | deep water |
+
+The German names from earlier versions (`PalPergament`, `PalWiese` …) still work.
 
 For image prompts, write the hex values directly into the prompt text, e.g. "muted palette: parchment #F3E5C0, ink #252220, accent red #88170D".
 

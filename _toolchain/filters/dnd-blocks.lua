@@ -1,30 +1,31 @@
--- Homebrewery-Blöcke (als Obsidian-Callouts) → rpgtex.
---   > [!note|PhbMauve wide] Titel    DndComment       (auch tip, info, warning … )
+-- Homebrewery blocks (as Obsidian callouts) → rpgtex.
+--   > [!note|PhbMauve wide] Title    DndComment       (also tip, info, warning … )
 --   > [!descriptive]                 DndReadAloud
---   > [!sidebar|float] Titel         DndSidebar
---   > [!regel] Titel                 DndComment in DmgSlateGray (Regelhinweis, auch [!rule])
---   > [!sl] Titel                    DndComment in PalFackellicht, nur für die Spielleitung (fehlt mit DND_SPIELER=1)
---   > [!quote]                       Zitat, Zeile mit „—“ wird Quelle
---   > [!monster|frame wide]          DndMonster mit allen Unterbefehlen
---   > [!monster|2024 frame]          Stat Block im Layout von 2024 (dnd-extras.sty)
+--   > [!sidebar|float] Title         DndSidebar
+--   > [!rule] Title                  DndComment in DmgSlateGray (rules note)
+--   > [!gm] Title                    DndComment in PalTorchlight, only for the game master (left out with DND_PLAYER=1)
+--   > [!quote]                       quote, a line with "—" becomes the source
+--   > [!monster|frame wide]          DndMonster with all subcommands
+--   > [!monster|2024 frame]          stat block in the 2024 layout (dnd-extras.sty)
 --   > [!spell], [!item], [!feat]     \DndSpellHeader, \DndItemHeader, \DndFeatHeader
---   > [!spelllist] Titel             mehrspaltige Liste
---   > [!placeholder|map wide 8cm] Titel   schraffierter Rahmen für ein fehlendes Bild, Text = Beschreibung
---   > [!charakterbogen]              zweiseitiger Charakterbogen wie im Spielerhandbuch (dnd-extras.sty)
---   > [!charakterbogen|leer]         derselbe Bogen ohne Einträge, als Kopiervorlage
---   > [!raster|hex 1,5cm] Titel      leere Seite mit Quadrat- oder Hexraster, [!raster|14x18] mit fester Anzahl Felder
---   > [!rechtliches|5.2.1]           SRD-Namensnennung und Fan-Inhalt-Hinweis mit dem Buchtitel (Standard: SRD 5.1)
---   > [!rechtliches|nur-srd]         nur die Namensnennung, ohne Fan-Inhalt-Hinweis
--- Außerdem inline: `dice:2d6+3` → \DndDice, $[name] → Frontmatter-Wert, [Begriff]{.idx} → Index.
--- [!table] übernimmt dnd-layout.lua.
+--   > [!spelllist] Title             multi-column list
+--   > [!placeholder|map wide 8cm] Title   hatched frame for a missing image, text = description
+--   > [!character]                   two-page character sheet like the one in the Player's Handbook (dnd-extras.sty)
+--   > [!character|blank]             the same sheet without entries, for copying
+--   > [!grid|hex 1.5cm] Title        empty page with a square or hex grid, [!grid|14x18] with a fixed number of cells
+--   > [!legal|5.2.1]                 SRD attribution and Fan Content notice with the book title (default: SRD 5.1)
+--   > [!legal|srd-only]              only the attribution, without the Fan Content notice
+-- The older German names still work: regel, sl, charakterbogen|leer, raster, rechtliches|nur-srd.
+-- Also inline: `dice:2d6+3` → \DndDice, $[name] → frontmatter value, [Term]{.idx} → index.
+-- [!table] is handled by dnd-layout.lua.
 
 local utils = pandoc.utils
 local stringify = utils.stringify
 
 local reader = dofile(pandoc.path.join { pandoc.path.directory(PANDOC_SCRIPT_FILE), "..", "reader", "obsidian-reader.lua" })
-local sources = {} -- gelesene Notizen (von obsidian.lua)
+local sources = {} -- notes read (from obsidian.lua)
 
--- needle: Text der gemeldeten Stelle, für Datei und Zeile
+-- needle: text of the reported spot, for file and line
 local function message(msg, needle)
   return (needle and reader.locate(sources, { needle }) or "") .. "[dnd-blocks] " .. msg
 end
@@ -50,7 +51,7 @@ end
 
 local function lower(s) return pandoc.text.lower(s) end
 
--- Callout-Kopf "[!typ|opt opt] Titel" → typ, { opt = true, color = … }, Titel-Inlines
+-- Callout head "[!type|opt opt] Title" → type, { opt = true, color = … }, title inlines
 local function callout_head(bq)
   local first = bq.content[1]
   if not first or (first.t ~= "Para" and first.t ~= "Plain") then return nil end
@@ -74,7 +75,7 @@ local function callout_head(bq)
   return lower(kind), opts, title, rest
 end
 
--- Farbe und volle Breite um einen fertigen Block legen
+-- Put color and full width around a finished block
 local function wrap(blocks, opts)
   local out = pandoc.Blocks {}
   if opts.wide then out:insert(raw("\\DndWideBegin")) end
@@ -92,12 +93,12 @@ local function env(name, args, body)
   return out
 end
 
--- Absatz, der nur aus *Kursivtext* besteht (Typzeile unter dem Namen)
+-- Paragraph that consists only of *italic text* (type line below the name)
 local function emph_line(b)
   return b and b.t == "Para" and #b.content == 1 and b.content[1].t == "Emph" and b.content[1].content
 end
 
--- [Begriff]{.dt} Text  → "Begriff", Text-Inlines
+-- [Term]{.dt} text  → "Term", text inlines
 local function dt(b)
   if not (b and (b.t == "Para" or b.t == "Plain")) then return nil end
   local first = b.content[1]
@@ -105,7 +106,7 @@ local function dt(b)
   return first.content, trim_inlines(pandoc.Inlines { table.unpack(b.content, 2) })
 end
 
--- ***Name.*** Text → Name (ohne Punkt), Text-Inlines
+-- ***Name.*** text → name (without the period), text inlines
 local function action(b)
   if not (b and b.t == "Para") then return nil end
   local f = b.content[1]
@@ -122,15 +123,15 @@ local function action(b)
 end
 
 ---------------------------------------------------------------------------
--- Boxen
+-- Boxes
 
 local BOXES = {
   descriptive = "readaloud", readaloud = "readaloud", ["read-aloud"] = "readaloud",
   sidebar = "sidebar", quote = "quote",
 }
 
--- Boxtypen mit eigener Standardfarbe (eine Farboption am Block geht vor)
-local BOX_COLORS = { sl = "PalFackellicht", regel = "DmgSlateGray", rule = "DmgSlateGray" }
+-- Box types with their own default color (a color option on the block takes precedence)
+local BOX_COLORS = { gm = "PalTorchlight", sl = "PalTorchlight", regel = "DmgSlateGray", rule = "DmgSlateGray" }
 
 local function quote_box(body)
   local out = pandoc.Blocks {}
@@ -162,7 +163,7 @@ local function box(kind, opts, title, body)
 end
 
 ---------------------------------------------------------------------------
--- Monster
+-- Monsters
 
 local BASICS = {
   ["armor class"] = "armor-class", ["rüstungsklasse"] = "armor-class",
@@ -196,7 +197,7 @@ end
 
 local function ability_scores(t)
   local row = t.bodies[1] and t.bodies[1].body[1]
-  if not row then fail("Monster: Attributstabelle ohne Werte-Zeile") end
+  if not row then fail("Monster: ability table without a row of scores") end
   local vals = {}
   for c, cell in ipairs(row.cells) do
     local s = stringify(cell.contents)
@@ -206,7 +207,7 @@ local function ability_scores(t)
 end
 
 ---------------------------------------------------------------------------
--- Monster im Layout von 2024 (> [!monster|2024 frame]). rpgtex kennt nur 2014, das Layout kommt aus dnd-extras.sty.
+-- Monsters in the 2024 layout (> [!monster|2024 frame]). rpgtex only knows 2014, the layout comes from dnd-extras.sty.
 
 local KEYS24 = {
   ["armor class"] = "ac", ["ac"] = "ac", ["rüstungsklasse"] = "ac", ["rk"] = "ac",
@@ -232,7 +233,7 @@ local LABELS24 = {
     res = "Resistenzen", imm = "Immunitäten", gear = "Ausrüstung", senses = "Sinne", lang = "Sprachen", cr = "HG",
     xp = "EP", pb = "ÜB", mod = "MOD", save = "RW", abil = { "Str", "Ges", "Kon", "Int", "Wei", "Cha" }, sep = "." },
 }
--- Namen in der Rettungswurf-Zeile ("Dex +4, Wis +3") → Spalte der Attributstabelle
+-- Names in the saving throw line ("Dex +4, Wis +3") → column of the ability table
 local ABIL_IDX = { str = 1, dex = 2, ges = 2, con = 3, kon = 3, int = 4, wis = 5, wei = 5, cha = 6 }
 local CR_XP = { ["0"] = 10, ["1/8"] = 25, ["1/4"] = 50, ["1/2"] = 100, ["1"] = 200, ["2"] = 450, ["3"] = 700,
   ["4"] = 1100, ["5"] = 1800, ["6"] = 2300, ["7"] = 2900, ["8"] = 3900, ["9"] = 5000, ["10"] = 5900, ["11"] = 7200,
@@ -251,10 +252,10 @@ local function cr24(v, L)
   return cr .. " (" .. L.xp .. " " .. thousands(CR_XP[cr], L.sep) .. "; " .. L.pb .. " +" .. pb .. ")"
 end
 
--- Attributstabelle 2024: Zelle "Wert" oder "Wert Rettungswurf" (z. B. "15 +4")
+-- Ability table 2024: cell "score" or "score save" (e.g. "15 +4")
 local function scores24(t, saves, L)
   local row = t.bodies[1] and t.bodies[1].body[1]
-  if not row then fail("Monster: Attributstabelle ohne Werte-Zeile") end
+  if not row then fail("Monster: ability table without a row of scores") end
   local cells = {}
   for c = 1, 6 do
     local s = row.cells[c] and stringify(row.cells[c].contents) or "10"
@@ -272,11 +273,11 @@ end
 
 local meta = {}
 
--- wide: im Standardmodus ein tcolorbox-Float (float*), mit "wide: here" an Ort und Stelle (dnd-extras.sty)
+-- wide: a tcolorbox float (float*) in the default mode, in place with "wide: here" (dnd-extras.sty)
 local function monster_box(opts, name, inner)
   local out = env(opts.frame and "DndMonsterBg" or "DndMonsterNoBg", (opts.wide and "[dnd wide box]" or "[dnd monster]") .. "{" .. tex(name) .. "}", inner)
   out = wrap(out, { color = opts.color })
-  -- außerhalb der Farbgruppe, weil der Modus "wide: here" hier die Spalten schließt
+  -- outside the color group, because the mode "wide: here" closes the columns here
   if opts.wide then out:insert(1, raw("\\DndWideBoxBefore")); out:insert(raw("\\DndWideBoxAfter")) end
   return out
 end
@@ -321,7 +322,7 @@ local function monster(opts, body)
   local name, mtype, basics, details, scores = nil, nil, {}, {}, nil
   local fields, tf = {}, opts["2024"]
   local rest = pandoc.Blocks {}
-  local list, list_env -- offene Liste (Zauber oder legendäre Aktionen)
+  local list, list_env -- open list (spells or legendary actions)
   local legendary = false
 
   local function close_list()
@@ -340,7 +341,7 @@ local function monster(opts, body)
     elseif not mtype and #rest == 0 and emph_line(b) then
       mtype = emph_line(b)
     elseif b.t == "HorizontalRule" then
-      -- Trennlinien setzt rpgtex selbst
+      -- rpgtex draws the divider lines itself
     elseif b.t == "Table" and not scores then
       scores = tf and b or ability_scores(b)
     elseif tf and key and KEYS24[lower(stringify(key))] and #rest == 0 and not list then
@@ -356,9 +357,9 @@ local function monster(opts, body)
       end
     elseif key then
       if #rest == 0 and not list and not scores then
-        fail("Monster '" .. stringify(name or {}) .. "': unbekannter Wert '" .. stringify(key) .. "'", "**" .. stringify(key) .. "**")
+        fail("Monster '" .. stringify(name or {}) .. "': unknown label '" .. stringify(key) .. "'", "**" .. stringify(key) .. "**")
       end
-      -- Zauberzeile: "1st level (4 slots) :: *fireball*"
+      -- Spell line: "1st level (4 slots) :: *fireball*"
       add_item("DndMonsterSpells", raw("\\item[" .. tex(key) .. ":] " .. tex(val)))
     elseif b.t == "Header" then
       close_list()
@@ -378,7 +379,7 @@ local function monster(opts, body)
     end
   end
   close_list()
-  if not name then fail("Monster ohne Namen (erste Überschrift im Callout fehlt)") end
+  if not name then fail("Monster without a name (first heading in the callout is missing)") end
   if tf then return monster24(opts, name, mtype, fields, scores, rest) end
 
   local inner = pandoc.Blocks {}
@@ -393,7 +394,7 @@ local function monster(opts, body)
 end
 
 ---------------------------------------------------------------------------
--- Zauber, Gegenstände, Talente
+-- Spells, items, feats
 
 local SPELL_KEYS = {
   ["casting time"] = 1, ["zeitaufwand"] = 1, ["zauberzeit"] = 1,
@@ -402,7 +403,7 @@ local SPELL_KEYS = {
   ["duration"] = 4, ["wirkungsdauer"] = 4, ["dauer"] = 4,
 }
 
--- Name (erste Überschrift) und Typzeile abtrennen
+-- Split off the name (first heading) and the type line
 local function header_parts(body)
   local name, typ, i = nil, nil, 1
   if body[i] and body[i].t == "Header" then name = body[i].content; i = i + 1 end
@@ -427,10 +428,10 @@ end
 
 local function spell(body)
   local name, typ, rest = header_parts(body)
-  if not name then fail("Zauber ohne Namen (erste Überschrift im Callout fehlt)") end
+  if not name then fail("Spell without a name (first heading in the callout is missing)") end
   local f = rest[1] and rest[1].t == "BulletList" and spell_fields(rest[1])
   if not f then
-    warn("Zauber '" .. stringify(name) .. "': Liste mit Zeitaufwand, Reichweite, Komponenten, Wirkungsdauer fehlt", "# " .. stringify(name))
+    warn("Spell '" .. stringify(name) .. "': the list with casting time, range, components, duration is missing", "# " .. stringify(name))
     return pandoc.Blocks { raw("\\DndItemHeader{" .. tex(name) .. "}{" .. tex(typ or {}) .. "}") } .. rest
   end
   local args = { tex(name), tex(typ or {}), f[1] or "", f[2] or "", f[3] or "", f[4] or "" }
@@ -441,13 +442,13 @@ end
 
 local function item(body)
   local name, typ, rest = header_parts(body)
-  if not name then fail("Gegenstand ohne Namen (erste Überschrift im Callout fehlt)") end
+  if not name then fail("Item without a name (first heading in the callout is missing)") end
   return pandoc.Blocks { raw("\\DndItemHeader{" .. tex(name) .. "}{" .. tex(typ or {}) .. "}") } .. rest
 end
 
 local function feat(body)
   local name, typ, rest = header_parts(body)
-  if not name then fail("Talent ohne Namen (erste Überschrift im Callout fehlt)") end
+  if not name then fail("Feat without a name (first heading in the callout is missing)") end
   local opt = typ and ("[" .. tex(typ) .. "]") or ""
   return pandoc.Blocks { raw("\\DndFeatHeader{" .. tex(name) .. "}" .. opt) } .. rest
 end
@@ -455,7 +456,7 @@ end
 local function spelllist(title, body)
   local out = pandoc.Blocks {}
   if #title > 0 then out:insert(raw("\\subsubsection*{" .. tex(title) .. "}")) end
-  -- in einer minipage, weil multicols im zweispaltigen Satz sonst über Seiten zerfällt
+  -- in a minipage, because multicols in two-column mode would otherwise fall apart across pages
   out:insert(raw("\\noindent\\begin{minipage}{\\linewidth}"))
   out:extend(env("multicols", "{2}", body))
   out:insert(raw("\\end{minipage}"))
@@ -463,7 +464,7 @@ local function spelllist(title, body)
 end
 
 ---------------------------------------------------------------------------
--- Platzhalter für Bilder und Karten: > [!placeholder|map wide 8cm] Titel / > [!placeholder|12x6cm] Titel
+-- Placeholders for images and maps: > [!placeholder|map wide 8cm] Title / > [!placeholder|12x6cm] Title
 
 local placeholders = 0
 
@@ -481,52 +482,76 @@ local function placeholder(opts, title, body)
   local label = opts.map and (de and "Karte" or "Map") or (de and "Bild" or "Art")
   local desc = pandoc.write(pandoc.Pandoc(body), "latex"):gsub("^%s+", ""):gsub("%s+$", "")
   placeholders = placeholders + 1
-  io.stderr:write(message("Platzhalter: " .. label .. (#title > 0 and (" „" .. stringify(title) .. "“") or ""),
+  io.stderr:write(message("Placeholder: " .. label .. (#title > 0 and (' "' .. stringify(title) .. '"') or ""),
     #title > 0 and stringify(title) or nil) .. "\n")
   return pandoc.Blocks { raw("\\DndPlaceholder{" .. (de and "comma" or "period") .. "}{" .. label .. "}{" .. width
     .. "}{" .. height .. "}{" .. tex(title) .. "}{" .. desc .. "}") }
 end
 
 ---------------------------------------------------------------------------
--- Charakterbogen (> [!charakterbogen]): zwei Seiten im Aufbau des PHB-Bogens (dnd-extras.sty).
--- Werte als Liste "Schlüssel: Wert", Texte unter ### Überschriften. Modifikatoren, Rettungswürfe,
--- Fertigkeiten, Initiative, passive Wahrnehmung, Zauber-SG und Angriffsbonus rechnet der Filter aus.
--- shortcut: nur deutsche Schlüssel und Beschriftungen, englische bei Bedarf in SHEET_KEYS/SHEET_SECTIONS ergänzen.
+-- Character sheet (> [!character]): two pages laid out like the PHB sheet (dnd-extras.sty).
+-- Values as a list "key: value", texts below ### headings. The filter calculates modifiers, saving throws,
+-- skills, initiative, passive perception, spell save DC and spell attack bonus.
+-- Keys and section names work in English and German, the printed labels follow lang.
 
-local SHEET_ABIL = { { "ST", "Stärke" }, { "GE", "Geschicklichkeit" }, { "KO", "Konstitution" },
-  { "IN", "Intelligenz" }, { "WE", "Weisheit" }, { "CH", "Charisma" } }
-local SHEET_ABIL_IDX = { st = 1, ge = 2, ko = 3, ["in"] = 4, we = 5, ch = 6,
-  ["stärke"] = 1, geschicklichkeit = 2, konstitution = 3, intelligenz = 4, weisheit = 5, charisma = 6 }
-local SHEET_SKILLS = { { "Akrobatik", 2 }, { "Arkane Kunde", 4 }, { "Athletik", 1 }, { "Auftreten", 6 },
-  { "Einschüchtern", 6 }, { "Fingerfertigkeit", 2 }, { "Geschichte", 4 }, { "Heilkunde", 5 }, { "Heimlichkeit", 2 },
-  { "Mit Tieren umgehen", 5 }, { "Motiv erkennen", 5 }, { "Nachforschungen", 4 }, { "Naturkunde", 4 },
-  { "Religion", 4 }, { "Täuschen", 6 }, { "Überlebenskunst", 5 }, { "Überzeugen", 6 }, { "Wahrnehmung", 5 } }
+local SHEET_ABIL = {
+  de = { { "ST", "Stärke" }, { "GE", "Geschicklichkeit" }, { "KO", "Konstitution" }, { "IN", "Intelligenz" }, { "WE", "Weisheit" }, { "CH", "Charisma" } },
+  en = { { "Str", "Strength" }, { "Dex", "Dexterity" }, { "Con", "Constitution" }, { "Int", "Intelligence" }, { "Wis", "Wisdom" }, { "Cha", "Charisma" } },
+}
+local SHEET_ABIL_IDX = {}
+for _, abil in pairs(SHEET_ABIL) do
+  for i, a in ipairs(abil) do SHEET_ABIL_IDX[lower(a[1])] = i; SHEET_ABIL_IDX[lower(a[2])] = i end
+end
+-- { German, English, ability }, in the order of the German sheet
+local SHEET_SKILLS = { { "Akrobatik", "Acrobatics", 2 }, { "Arkane Kunde", "Arcana", 4 }, { "Athletik", "Athletics", 1 },
+  { "Auftreten", "Performance", 6 }, { "Einschüchtern", "Intimidation", 6 }, { "Fingerfertigkeit", "Sleight of Hand", 2 },
+  { "Geschichte", "History", 4 }, { "Heilkunde", "Medicine", 5 }, { "Heimlichkeit", "Stealth", 2 },
+  { "Mit Tieren umgehen", "Animal Handling", 5 }, { "Motiv erkennen", "Insight", 5 }, { "Nachforschungen", "Investigation", 4 },
+  { "Naturkunde", "Nature", 4 }, { "Religion", "Religion", 4 }, { "Täuschen", "Deception", 6 },
+  { "Überlebenskunst", "Survival", 5 }, { "Überzeugen", "Persuasion", 6 }, { "Wahrnehmung", "Perception", 5 } }
+local SHEET_SKILLS_EN = { table.unpack(SHEET_SKILLS) }
+table.sort(SHEET_SKILLS_EN, function(a, b) return a[2] < b[2] end)
 local SHEET_KEYS = {
+  class = "class", background = "background", player = "player", race = "race", species = "race", alignment = "alignment",
+  experience = "xp", ["experience points"] = "xp", xp = "xp", abilities = "abilities", ["ability scores"] = "abilities",
+  ["saving throws"] = "saves", skills = "skills", expertise = "expertise", ["armor class"] = "ac", ac = "ac",
+  initiative = "init", ["hit points"] = "hp", hp = "hp", ["hit dice"] = "hd", speed = "speed", inspiration = "insp",
+  attack = "attack", coins = "coins", age = "age", height = "height", weight = "weight", eyes = "eyes", skin = "skin",
+  hair = "hair", ["spellcasting class"] = "spellclass", ["spellcasting ability"] = "spellability", ["spell slots"] = "slots",
   klasse = "class", hintergrund = "background", spieler = "player", volk = "race", gesinnung = "alignment",
   erfahrung = "xp", erfahrungspunkte = "xp", ep = "xp", attribute = "abilities", ["rettungswürfe"] = "saves",
-  fertigkeiten = "skills", expertise = "expertise", ["rüstungsklasse"] = "ac", rk = "ac", initiative = "init",
-  trefferpunkte = "hp", tp = "hp", ["trefferwürfel"] = "hd", bewegungsrate = "speed", inspiration = "insp",
+  fertigkeiten = "skills", ["rüstungsklasse"] = "ac", rk = "ac",
+  trefferpunkte = "hp", tp = "hp", ["trefferwürfel"] = "hd", bewegungsrate = "speed",
   angriff = "attack", ["münzen"] = "coins", alter = "age", ["größe"] = "height", gewicht = "weight",
   augen = "eyes", haut = "skin", haare = "hair", zauberklasse = "spellclass", zauberattribut = "spellability",
   ["zauberplätze"] = "slots",
 }
 local SHEET_SECTIONS = {
+  ["proficiencies and languages"] = "otherprof", ["other proficiencies and languages"] = "otherprof", equipment = "equipment",
+  ["personality traits"] = "personality", ideals = "ideals", bonds = "bonds", flaws = "flaws",
+  ["features and traits"] = "features", appearance = "appearance", backstory = "backstory",
+  ["allies and organizations"] = "allies", ["additional features"] = "morefeatures", treasure = "treasure", spells = "spells",
   ["übungen und sprachen"] = "otherprof", ["andere übungen und sprachen"] = "otherprof", ["ausrüstung"] = "equipment",
   ["persönlichkeitsmerkmale"] = "personality", ideale = "ideals", bindungen = "bonds", makel = "flaws",
   ["merkmale und fähigkeiten"] = "features", aussehen = "appearance", hintergrundgeschichte = "backstory",
   ["verbündete und organisationen"] = "allies", ["weitere merkmale"] = "morefeatures", ["schätze"] = "treasure",
   zauber = "spells",
 }
+-- The template stores coins under the German abbreviations
+local SHEET_COINS = { cp = "km", sp = "sm", ep = "em", gp = "gm", pp = "pm" }
 
 local function sheet(body, opts)
   local blank = opts.leer or opts.blank
+  local de = stringify(meta.lang or ""):match("^de")
+  local ABIL, SKILLS = de and SHEET_ABIL.de or SHEET_ABIL.en, de and SHEET_SKILLS or SHEET_SKILLS_EN
+  local function skill_label(s) return s[de and 1 or 2] .. " \\DndSheetAbbr{" .. ABIL[s[3]][1] .. "}" end
   local name, f, attacks, sections, cur = nil, {}, {}, {}, nil
   for _, b in ipairs(body) do
     if b.t == "Header" and not name then
       name = tex(b.content)
     elseif b.t == "Header" then
       cur = SHEET_SECTIONS[lower(stringify(b.content))]
-      if not cur then warn("Charakterbogen: unbekannter Abschnitt '" .. stringify(b.content) .. "'", "# " .. stringify(b.content)) end
+      if not cur then warn("Character sheet: unknown section '" .. stringify(b.content) .. "'", "# " .. stringify(b.content)) end
       if cur then sections[cur] = pandoc.Blocks {} end
     elseif cur then
       sections[cur]:insert(b)
@@ -537,9 +562,9 @@ local function sheet(body, opts)
         local label = s:match("^([^:]+):")
         local key = label and SHEET_KEYS[lower(label:gsub("^%s+", ""):gsub("%s+$", ""))]
         if not key then
-          warn("Charakterbogen: unbekannter Eintrag '" .. s .. "'", label or s)
+          warn("Character sheet: unknown entry '" .. s .. "'", label or s)
         else
-          -- Wert ohne "Label:" (Label auch fett möglich)
+          -- value without "Label:" (the label may also be bold)
           local val = s:gsub("^[^:]+:%s*", "")
           while ils[1] and not (ils[1].t == "Str" and ils[1].text:match(":$")) and ils[1].t ~= "Strong" do ils:remove(1) end
           ils:remove(1)
@@ -549,7 +574,7 @@ local function sheet(body, opts)
       end
     end
   end
-  if not name and not blank then fail("Charakterbogen ohne Namen (erste Überschrift im Callout fehlt)") end
+  if not name and not blank then fail("Character sheet without a name (first heading in the callout is missing)") end
   name = name or ""
   local function txt(k) return f[k] and f[k].text or "" end
 
@@ -560,7 +585,7 @@ local function sheet(body, opts)
   for i = 1, 6 do scores[i] = 10 end
   for a, n in txt("abilities"):gmatch("(%a+)%s*(%d+)") do
     local i = SHEET_ABIL_IDX[lower(a)]
-    if i then scores[i] = tonumber(n) else warn("Charakterbogen: unbekanntes Attribut '" .. a .. "'") end
+    if i then scores[i] = tonumber(n) else warn("Character sheet: unknown ability '" .. a .. "'") end
   end
   for i = 1, 6 do mods[i] = math.floor((scores[i] - 10) / 2) end
   local function list(k)
@@ -569,52 +594,54 @@ local function sheet(body, opts)
     return set
   end
   local saves, skills, expertise = list("saves"), list("skills"), list("expertise")
-  local known = {}
-  for _, s in ipairs(SHEET_SKILLS) do known[lower(s[1])] = true end
-  for k in pairs(skills) do if not known[k] then warn("Charakterbogen: unbekannte Fertigkeit '" .. k .. "'") end end
+  local known, save_idx = {}, {}
+  for _, s in ipairs(SHEET_SKILLS) do known[lower(s[1])] = true; known[lower(s[2])] = true end
+  for k in pairs(skills) do if not known[k] then warn("Character sheet: unknown skill '" .. k .. "'") end end
+  for k in pairs(saves) do if SHEET_ABIL_IDX[k] then save_idx[SHEET_ABIL_IDX[k]] = true end end
 
   local out = { "\\DndSheetOpen", "\\begingroup" }
+  if de then out[#out + 1] = "\\DndSheetGerman" end
   local function set(k, v) out[#out + 1] = "\\DndSheetSet{" .. k .. "}{" .. v .. "}" end
   set("name", name)
   for _, k in ipairs { "class", "background", "player", "race", "alignment", "xp", "ac", "hp", "hd", "speed",
     "insp", "age", "height", "weight", "eyes", "skin", "hair", "spellclass" } do
     if f[k] then set(k, f[k].tex) end
   end
-  -- "Kämpfer 1" → Klasse und Stufe getrennt setzen
+  -- "Fighter 1" → set class and level separately
   local cname, clevel = txt("class"):match("^(.-)%s+(%d+)$")
   if cname then set("class", "\\DndSheetLevel{" .. tex(pandoc.Inlines(cname)) .. "}{" .. clevel .. "}") end
   if blank then
-    -- Kopiervorlage: nichts ausrechnen, alle Felder bleiben zum Ausfüllen leer
+    -- Blank for copying: calculate nothing, all fields stay empty to be filled in
     local abil, sv, sk = {}, {}, {}
-    for _, a in ipairs(SHEET_ABIL) do
+    for _, a in ipairs(ABIL) do
       abil[#abil + 1] = "\\DndSheetAbility{" .. a[2] .. "}{\\strut}{\\strut}"
       sv[#sv + 1] = "\\DndSheetProf{0}{}{" .. a[2] .. "}"
     end
-    for _, s in ipairs(SHEET_SKILLS) do
-      sk[#sk + 1] = "\\DndSheetProf{0}{}{" .. s[1] .. " \\DndSheetAbbr{" .. SHEET_ABIL[s[2]][1] .. "}}"
+    for _, s in ipairs(SKILLS) do
+      sk[#sk + 1] = "\\DndSheetProf{0}{}{" .. skill_label(s) .. "}"
     end
     set("abilities", table.concat(abil))
     set("saves", table.concat(sv))
     set("skills", table.concat(sk))
-    if not sections.spells then set("spells", "") end  -- leerer Zauberkasten auf Seite 2
+    if not sections.spells then set("spells", "") end  -- empty spell box on page 2
   end
   if not blank then
   set("prof", signed(pb))
   local abil, sv = {}, {}
-  for i, a in ipairs(SHEET_ABIL) do
+  for i, a in ipairs(ABIL) do
     abil[#abil + 1] = "\\DndSheetAbility{" .. a[2] .. "}{" .. signed(mods[i]) .. "}{" .. scores[i] .. "}"
-    local p = (saves[lower(a[2])] or saves[lower(a[1])]) and 1 or 0
+    local p = save_idx[i] and 1 or 0
     sv[#sv + 1] = "\\DndSheetProf{" .. p .. "}{" .. signed(mods[i] + p * pb) .. "}{" .. a[2] .. "}"
   end
   set("abilities", table.concat(abil))
   set("saves", table.concat(sv))
   local sk, perception = {}, mods[5]
-  for _, s in ipairs(SHEET_SKILLS) do
-    local k = lower(s[1])
-    local p = expertise[k] and 2 or (skills[k] and 1 or 0)
-    local bonus = mods[s[2]] + p * pb
-    if k == "wahrnehmung" then perception = bonus end
-    sk[#sk + 1] = "\\DndSheetProf{" .. p .. "}{" .. signed(bonus) .. "}{" .. s[1] .. " \\DndSheetAbbr{" .. SHEET_ABIL[s[2]][1] .. "}}"
+  for _, s in ipairs(SKILLS) do
+    local k, k2 = lower(s[1]), lower(s[2])
+    local p = (expertise[k] or expertise[k2]) and 2 or ((skills[k] or skills[k2]) and 1 or 0)
+    local bonus = mods[s[3]] + p * pb
+    if k2 == "perception" then perception = bonus end
+    sk[#sk + 1] = "\\DndSheetProf{" .. p .. "}{" .. signed(bonus) .. "}{" .. skill_label(s) .. "}"
   end
   set("skills", table.concat(sk))
   set("passive", tostring(10 + perception))
@@ -623,24 +650,24 @@ local function sheet(body, opts)
   for _, a in ipairs(attacks) do
     local cells = {}
     for c in (a.text .. "|"):gmatch("%s*(.-)%s*|") do cells[#cells + 1] = tex(pandoc.Inlines(c)) end
-    -- jede zweite Zeile farbig hinterlegt
+    -- colored background for every other row
     rows[#rows + 1] = (#rows % 2 == 0 and "\\DndSheetRowA " or "") .. table.concat({ cells[1] or "", cells[2] or "", cells[3] or "" }, " & ") .. "\\\\"
   end
   set("attacks", table.concat(rows))
-  for c, n in txt("coins"):gmatch("(%a+)%s*(%d+)") do set("coin" .. lower(c), n) end
+  for c, n in txt("coins"):gmatch("(%a+)%s*(%d+)") do set("coin" .. (SHEET_COINS[lower(c)] or lower(c)), n) end
   local sa = SHEET_ABIL_IDX[lower(txt("spellability"))]
   if sa then
-    set("spellability", SHEET_ABIL[sa][2])
+    set("spellability", ABIL[sa][2])
     set("spelldc", tostring(8 + pb + mods[sa]))
     set("spellatk", signed(pb + mods[sa]))
   end
   local slots = {}
-  for g, n in txt("slots"):gmatch("(%d+)%.?%s*[%a]*%s*:?%s*(%d+)") do slots[#slots + 1] = "\\DndSheetSlots{" .. g .. "}{" .. n .. "}" end
+  for g, n in txt("slots"):gmatch("(%d+)%.?[%s%a]*:?%s*(%d+)") do slots[#slots + 1] = "\\DndSheetSlots{" .. g .. "}{" .. n .. "}" end
   if #slots > 0 then set("slots", table.concat(slots, "\\quad ")) end
   end
   local keys = {}
   for k in pairs(sections) do keys[#keys + 1] = k end
-  table.sort(keys)  -- feste Reihenfolge, damit die Testausgabe stabil bleibt
+  table.sort(keys)  -- fixed order, so that the test output stays stable
   for _, k in ipairs(keys) do
     set(k, (pandoc.write(pandoc.Pandoc(sections[k]), "latex"):gsub("^%s+", ""):gsub("%s+$", "")))
   end
@@ -651,8 +678,8 @@ local function sheet(body, opts)
 end
 
 ---------------------------------------------------------------------------
--- Raster (> [!raster|hex 1,5cm] Titel): eine leere Seite mit Quadrat- oder Hexraster als Kopiervorlage.
--- Die Zeilen im Callout stehen klein oben rechts (z. B. der Maßstab).
+-- Grid (> [!grid|hex 1.5cm] Title): an empty page with a square or hex grid for copying.
+-- The lines of the callout are set in small type at the top right (e.g. the scale).
 
 local function grid(opts, title, body)
   local size, count
@@ -664,17 +691,17 @@ local function grid(opts, title, body)
     end
   end
   local caption = pandoc.write(pandoc.Pandoc(body), "latex"):gsub("^%s+", ""):gsub("%s+$", "")
-  size = size or (count and "\\maxdimen" or "1in") -- nur Anzahl: Felder so groß, wie auf die Seite passt
+  size = size or (count and "\\maxdimen" or "1in") -- count only: cells as large as the page allows
   return pandoc.Blocks { raw("\\DndGrid" .. (count and "[" .. count .. "]" or "") .. "{" .. (opts.hex and "hex" or "square") .. "}{" .. size .. "}{"
     .. tex(title) .. "}{" .. caption .. "}") }
 end
 
 ---------------------------------------------------------------------------
--- Rechtliches (> [!rechtliches|5.2.1]): Namensnennung für das SRD und Hinweis zur Fan-Richtlinie.
--- Den Wortlaut je SRD-Version gibt Wizards auf Seite 1 des deutschen SRD vor, nicht umformulieren.
--- shortcut: nur deutscher Text, englischen ergänzen, sobald ein Buch mit lang: en ihn braucht.
+-- Legal notice (> [!legal|5.2.1]): attribution for the SRD and Fan Content Policy notice.
+-- Wizards prescribes the wording for each SRD version on page 1 of the SRD, do not rephrase it.
+-- The language follows lang.
 
-local SRD_NOTICE = {
+local SRD_NOTICE = { de = {
   ["5.1"] = "Dieses Werk enthält Material aus dem Systemreferenzdokument 5.1 („SRD 5.1”) von Wizards of the Coast LLC, "
     .. "das unter \\url{https://dnd.wizards.com/de/resources/systems-reference-document} verfügbar ist. "
     .. "Das SRD 5.1 ist lizenziert gemäß der Lizenz Creative Commons Namensnennung 4.0 International, "
@@ -683,44 +710,56 @@ local SRD_NOTICE = {
     .. "verfügbar unter \\url{https://www.dndbeyond.com/srd}. "
     .. "Das SRD 5.2.1 ist lizenziert gemäß Creative Commons Namensnennung 4.0 International Public License "
     .. "(verfügbar unter \\url{https://creativecommons.org/licenses/by/4.0/legalcode.de}).",
-}
+}, en = {
+  ["5.1"] = "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC "
+    .. "and available at \\url{https://dnd.wizards.com/resources/systems-reference-document}. "
+    .. "The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License "
+    .. "available at \\url{https://creativecommons.org/licenses/by/4.0/legalcode}.",
+  ["5.2.1"] = "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, "
+    .. "available at \\url{https://www.dndbeyond.com/srd}. "
+    .. "The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, "
+    .. "available at \\url{https://creativecommons.org/licenses/by/4.0/legalcode}.",
+} }
 
-local srd_named = {} -- im Buch genannte SRD-Versionen, für die Prüfung vor der Veröffentlichung
+local srd_named = {} -- SRD versions named in the book, for the pre-release check
 
 local function legal(opts, title, body)
   local versions = {}
   for o in pairs(opts) do
     if o:match("^%d") then
-      if not SRD_NOTICE[o] then fail("Rechtliches: unbekannte SRD-Version '" .. o .. "' (möglich: 5.1, 5.2.1)") end
+      if not SRD_NOTICE.de[o] then fail("Legal notice: unknown SRD version '" .. o .. "' (possible: 5.1, 5.2.1)") end
       versions[#versions + 1] = o
     end
   end
   table.sort(versions)
   if #versions == 0 then versions[1] = "5.1" end
-  local fan = not opts["nur-srd"]
-  if fan and not meta.title then warn("Rechtliches: title fehlt im Frontmatter der Buch-Notiz") end
+  local de = stringify(meta.lang or ""):match("^de")
+  local fan = not (opts["srd-only"] or opts["nur-srd"])
+  if fan and not meta.title then warn("Legal notice: title is missing from the frontmatter of the book note") end
   local out = pandoc.Blocks { raw("\\footnotesize\\urlstyle{same}") }
-  for _, v in ipairs(versions) do srd_named[v] = true; out:insert(raw(SRD_NOTICE[v] .. "\\par")) end
-  if fan then out:insert(raw((meta.title and tex(pandoc.Inlines(meta.title)) or "Dieses Werk")
-    .. " ist ein inoffizieller Fan-Inhalt im Rahmen der Richtlinie für Fan-Inhalte. "
+  for _, v in ipairs(versions) do srd_named[v] = true; out:insert(raw(SRD_NOTICE[de and "de" or "en"][v] .. "\\par")) end
+  if fan then out:insert(raw((meta.title and tex(pandoc.Inlines(meta.title)) or (de and "Dieses Werk" or "This work")) .. (de
+    and " ist ein inoffizieller Fan-Inhalt im Rahmen der Richtlinie für Fan-Inhalte. "
     .. "Nicht von Wizards gefördert/gesponsert. Bestandteile des enthaltenen Materials sind Eigentum von "
-    .. "Wizards of the Coast. ©Wizards of the Coast LLC.\\par")) end
+    .. "Wizards of the Coast. ©Wizards of the Coast LLC."
+    or " is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. "
+    .. "Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.") .. "\\par")) end
   out:extend(body)
-  return box("rechtliches", opts, #title > 0 and title or pandoc.Inlines("Rechtliches"), out)
+  return box("legal", opts, #title > 0 and title or pandoc.Inlines(de and "Rechtliches" or "Legal"), out)
 end
 
 ---------------------------------------------------------------------------
 
--- Blöcke der Toolchain, für den Vorschlag bei Tippfehlern
-local KNOWN = { "monster", "spell", "item", "feat", "spelllist", "placeholder", "charakterbogen", "character",
-  "raster", "grid", "rechtliches", "legal", "anhang", "table",
-  "descriptive", "readaloud", "read-aloud", "sidebar", "quote", "regel", "rule", "sl" }
--- Callouts, die Obsidian selbst kennt: nie ein Tippfehler
+-- Blocks of the toolchain, for the suggestion when there is a typo
+local KNOWN = { "monster", "spell", "item", "feat", "spelllist", "placeholder", "character", "charakterbogen",
+  "grid", "raster", "legal", "rechtliches", "appendix", "anhang", "table",
+  "descriptive", "readaloud", "read-aloud", "sidebar", "quote", "rule", "regel", "gm", "sl" }
+-- Callouts that Obsidian itself knows: never a typo
 local OBSIDIAN = {}
 for w in ([[note abstract summary tldr info todo tip hint important success check done question help faq
   warning caution attention failure fail missing danger error bug example quote cite]]):gmatch("%S+") do OBSIDIAN[w] = true end
 
--- Zahl der Tippfehler zwischen zwei Wörtern (Levenshtein)
+-- Number of typos between two words (Levenshtein)
 local function distance(a, b)
   local row = {}
   for j = 0, #b do row[j] = j end
@@ -737,13 +776,13 @@ end
 
 local function check_kind(kind)
   if OBSIDIAN[kind] then return end
-  local best, dist = nil, #kind > 5 and 3 or 2 -- höchstens 2 Tippfehler, bei kurzen Wörtern 1
+  local best, dist = nil, #kind > 5 and 3 or 2 -- at most 2 typos, 1 for short words
   for _, k in ipairs(KNOWN) do
     local d = distance(kind, k)
     if d == 0 then return end
     if d < dist then best, dist = k, d end
   end
-  if best then warn("Unbekannter Block [!" .. kind .. "], meintest du [!" .. best .. "]?", "[!" .. kind) end
+  if best then warn("Unknown block [!" .. kind .. "], did you mean [!" .. best .. "]?", "[!" .. kind) end
 end
 
 local function callout(bq)
@@ -774,7 +813,7 @@ local inline_pass = {
       local name = stringify(s)
       local v = meta[name]
       if v == nil then
-        warn("Variable nicht im Frontmatter der Buch-Notiz: $[" .. name .. "]", "$[" .. name .. "]")
+        warn("Variable not in the frontmatter of the book note: $[" .. name .. "]", "$[" .. name .. "]")
         return pandoc.Str("$[" .. name .. "]")
       end
       return utils.type(v) == "Inlines" and v or pandoc.Inlines(stringify(v))
@@ -788,10 +827,10 @@ local inline_pass = {
   end,
 }
 
--- Prüfung vor der Veröffentlichung (dnd-build --release)
+-- Pre-release check (dnd-build --release)
 local function check_release()
   for _, key in ipairs { "title", "author" } do
-    if not meta[key] or stringify(meta[key]) == "" then warn("Veröffentlichung: " .. key .. " fehlt im Frontmatter der Buch-Notiz") end
+    if not meta[key] or stringify(meta[key]) == "" then warn("Release: " .. key .. " is missing from the frontmatter of the book note") end
   end
   if srd_named["5.2.1"] or stringify(meta.copyright or ""):find("SRD 5.2.1", 1, true) then return end
   local imported
@@ -799,14 +838,14 @@ local function check_release()
     if pandoc.path.filename(file) == "SRD-Lizenz.md" then return end
     local fh = not imported and io.open(file, "r")
     if fh then
-      -- diese Zeile schreibt scripts/srd-import.py in jede Notiz
+      -- scripts/srd-import.py writes this line into every note
       if fh:read("a"):find("Quelle: SRD 5.2.1", 1, true) then imported = file end
       fh:close()
     end
   end
   if imported then
-    warn("Veröffentlichung: Texte aus dem SRD 5.2.1 ohne Namensnennung (z. B. " .. pandoc.path.filename(imported)
-      .. "), es fehlt > [!rechtliches|5.2.1] oder ![[SRD-Lizenz]]")
+    warn("Release: text from the SRD 5.2.1 without attribution (e.g. " .. pandoc.path.filename(imported)
+      .. "), add > [!legal|5.2.1] or ![[SRD-Lizenz]]")
   end
 end
 
@@ -815,12 +854,12 @@ function Pandoc(doc)
   for _, f in ipairs(meta["dnd-sources"] or {}) do sources[#sources + 1] = stringify(f) end
   meta["dnd-sources"] = nil
   doc = doc:walk(inline_pass)
-  -- Innerste Callouts zuerst (walk arbeitet von innen nach außen)
+  -- Innermost callouts first (walk works from the inside out)
   doc = doc:walk { BlockQuote = callout }
   if os.getenv("DND_RELEASE") == "1" then check_release() end
   if used_index then doc.meta["index"] = true end
   if meta.wide and stringify(meta.wide) == "here" then doc.meta["wide-here"] = true end
-  -- Liste offener Bilder am Buchende, nur wenn es Platzhalter gibt
+  -- List of missing images at the end of the book, only if there are placeholders
   if meta["placeholder-list"] and placeholders > 0 then
     doc.meta["placeholder-list"] = stringify(meta.lang or ""):match("^de") and "Offene Bilder" or "Missing Art"
   else
