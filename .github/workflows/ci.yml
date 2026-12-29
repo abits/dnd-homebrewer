@@ -47,8 +47,10 @@ jobs:
           name: obsidian-screenshots
           path: _build/obsidian/screenshots
           if-no-files-found: ignore
+          retention-days: 7
 
       - uses: actions/upload-artifact@v7
         with:
           name: pdfs
           path: _build/**/*.pdf
+          retention-days: 7
