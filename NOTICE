@@ -36,9 +36,11 @@ TeX Live packages installed via tlmgr (sources on CTAN, https://ctan.org/pkg/<na
   bookman (URW fonts), gillius, kpfonts, initials, cfr-initials, fontawesome5,
   babel-german, contour, enumitem, environ, fontaxes, gensymb, hang, lettrine,
   lipsum, multitoc, numprint, pdfcol, ragged2e, sttools, tcolorbox, tikzfill,
-  titlesec, tocloft, trimspaces, xkeyval, makeindex, hyphen-german, hyphen-english.
+  titlesec, tocloft, trimspaces, xkeyval, hyphen-german, hyphen-english.
   Licenses per package on CTAN and in texmf-dist/doc of the TeX Live tree.
   Font Awesome Free (fontawesome5): fonts SIL OFL 1.1, icons CC BY 4.0,
   https://fontawesome.com/license/free
 
 just (Ubuntu package): CC0-1.0, https://github.com/casey/just
+
+xindy (Ubuntu package, runs on GNU CLISP): GPL-2.0-or-later, https://ctan.org/pkg/xindy

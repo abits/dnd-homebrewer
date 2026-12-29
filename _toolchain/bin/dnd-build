@@ -173,7 +173,18 @@ for pattern in "$@"; do
       -L "$tc/filters/dnd-blocks.lua" \
       -L "$tc/filters/dnd-layout.lua" \
       -o "$out/$name.tex"
-    latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" "$out/$name.tex"
+    # xindy instead of makeindex: sorts umlauts and accents by the rules of the book language
+    case "$(sed -n 's/^\\usepackage\[\(.*\)\]{babel}$/\1/p' "$out/$name.tex")" in
+      *german*|*austrian*) idxlang=german-duden ;;
+      french*) idxlang=french ;;
+      spanish*) idxlang=spanish-modern ;;
+      italian*) idxlang=italian ;;
+      portuguese*|brazilian*) idxlang=portuguese ;;
+      russian*) idxlang=russian ;;
+      *) idxlang=english ;;
+    esac
+    latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$out" \
+      -e "\$makeindex = 'texindy -q -C utf8 -L $idxlang -o %D %S'" "$out/$name.tex"
     # Without patterns, babel silently typesets without hyphenation (e.g. hyphen-german missing from the image)
     if grep -q "No hyphenation patterns were preloaded" "$out/$name.log"; then
       echo "[dnd-build] No hyphenation patterns installed for the language of the book (tlmgr install hyphen-<language>)" >&2

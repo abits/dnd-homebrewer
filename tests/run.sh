@@ -86,5 +86,10 @@ expect "Starter kit" "No problems" "$build" --check "examples/start/books/*.md"
 mkdir -p "$tmp/templates/.obsidian"
 for t in examples/start/_templates/*.md; do sed 's/{{title}}/Test/g' "$t" > "$tmp/templates/$(basename "$t")"; done
 expect "Templates" "No problems" "$build" --check "$tmp/templates/*.md"
+# Index: xindy sorts umlauts like their base letter, also in subentries and next to entries with a sort key
+printf -- '---\nlang: de\n---\n\n[Lost]{.idx} [Lächelnd]{.idx} [Mutter]{.idx} [Mühlhof]{.idx} \\index{Ort!Zaun}\\index{Ort!Übung}\\index{Laden@Läden}\n' > "$tmp/index.md"
+DND_OUT="$tmp/out" "$build" "$tmp/index.md" > "$tmp/index.log" 2>&1 || tail -20 "$tmp/index.log"
+expect "Index sorting" "Lächelnd Läden Lost Mühlhof Mutter Ort Übung Zaun" \
+  bash -c "sed -nE 's/^ *.(sub)?item ([^,]*).*/\2/p' '$tmp/out/index.ind' | paste -sd' '"
 cmp examples/start/.obsidian/snippets/dnd-callouts.css examples/vault/.obsidian/snippets/dnd-callouts.css || fail=1
 exit $fail

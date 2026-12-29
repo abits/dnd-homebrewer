@@ -101,6 +101,7 @@ You need:
 
 - [Pandoc 3.14](https://github.com/jgm/pandoc/releases/tag/3.14) or newer
 - TeX Live with `pdflatex` and `latexmk`, plus the packages from the [`Dockerfile`](../Dockerfile) (`tlmgr install …`). The easiest way is `texlive-full`.
+- `xindy` for books with an index (`tlmgr install xindy`, on Debian/Ubuntu `apt install xindy`)
 - [`just`](https://github.com/casey/just) (optional)
 
 ```sh

@@ -46,7 +46,7 @@ inputs:
 runs:
   using: docker
   # Set to the new version before every release, otherwise @vX.Y.Z pins nothing (release.yml checks this)
-  image: docker://ghcr.io/abits/dnd-homebrewer:v1.12.0
+  image: docker://ghcr.io/abits/dnd-homebrewer:v1.13.0
   env:
     DND_OUT: ${{ inputs.output }}
     DND_LANG: ${{ inputs.lang }}
