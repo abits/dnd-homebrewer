@@ -81,3 +81,4 @@ jobs:
         with:
           name: action-pdfs
           path: _build/**/*.pdf
+          retention-days: 7
